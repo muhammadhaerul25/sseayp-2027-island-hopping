@@ -40,11 +40,36 @@
     }
 
     body {
-      background: radial-gradient(circle at top left, #FDF8EC 0%, #E7DBC1 100%);
+      background: #E8EDE3;
       font-family: var(--font-sans);
       color: var(--text-main);
       min-height: 100vh;
       padding: 14px;
+      position: relative;
+    }
+
+    /* Full-Viewport Ambient World Layers (buttery-smooth cross-fade per Phase 1 / 2 / 3) */
+    .ambient-world {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .ambient-world.vibe-1 {
+      background: radial-gradient(circle at 18% 12%, #F8F6EC 0%, #DFEBDF 52%, #C4DBCC 100%);
+    }
+    .ambient-world.vibe-2 {
+      background: radial-gradient(circle at 50% 10%, #593320 0%, #371F14 55%, #23120B 100%);
+    }
+    .ambient-world.vibe-3 {
+      background: radial-gradient(circle at 50% 8%, #1C624A 0%, #0E3A2B 55%, #072219 100%);
+    }
+    body[data-stage="1"] .ambient-world.vibe-1,
+    body[data-stage="2"] .ambient-world.vibe-2,
+    body[data-stage="3"] .ambient-world.vibe-3 {
+      opacity: 1;
     }
 
     .app-shell {
@@ -56,6 +81,19 @@
       border-radius: 22px;
       box-shadow: 0 22px 55px rgba(42, 32, 24, 0.16);
       overflow: hidden;
+      transition: border-color 0.75s ease, box-shadow 0.75s ease;
+    }
+    .app-shell[data-stage="1"] {
+      border-color: rgba(23, 87, 67, 0.28);
+      box-shadow: 0 22px 55px rgba(15, 61, 46, 0.14);
+    }
+    .app-shell[data-stage="2"] {
+      border-color: #C79263;
+      box-shadow: 0 26px 65px rgba(0, 0, 0, 0.42);
+    }
+    .app-shell[data-stage="3"] {
+      border-color: var(--turmeric);
+      box-shadow: 0 26px 68px rgba(0, 0, 0, 0.36), 0 0 0 4px rgba(247, 201, 87, 0.24);
     }
 
     /* ---------------- CLEAN LINEAR TOPBAR (NO CLUTTER MENUS) ---------------- */
@@ -363,22 +401,34 @@
       position: relative;
       overflow: hidden;
       min-height: 575px;
-      transition: background 0.6s ease;
-      background: radial-gradient(circle at top left, #FAF3E3 0%, #F3E8D0 100%);
+      transition: background 0.75s ease;
+      background: radial-gradient(circle at top left, #FAF6EA 0%, #EFEAD8 100%);
     }
 
     .stage-shell-frame[data-stage="1"] {
-      background: radial-gradient(circle at top left, #FAF3E3 0%, #F3E8D0 100%);
+      background: radial-gradient(circle at top left, #FAF7EE 0%, #ECF1E6 100%);
     }
     .stage-shell-frame[data-stage="2"] {
-      background-color: #F2E3CE;
+      background-color: #EBD3B4;
       background-image:
-        linear-gradient(rgba(184, 82, 46, 0.055) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(184, 82, 46, 0.055) 1px, transparent 1px);
-      background-size: 28px 28px;
+        radial-gradient(circle at 50% 0%, rgba(255, 224, 178, 0.45), transparent 65%),
+        linear-gradient(rgba(138, 66, 31, 0.08) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(138, 66, 31, 0.08) 1px, transparent 1px);
+      background-size: 100% 100%, 26px 26px, 26px 26px;
     }
     .stage-shell-frame[data-stage="3"] {
-      background: radial-gradient(circle at top center, #FFFDF6 0%, #FDF2D5 55%, #E6F2EB 100%);
+      background: radial-gradient(circle at top center, #FFFDF7 0%, #FCECC4 56%, #DFF1E7 100%);
+    }
+
+    /* Subtle Phase Vibe Card Framing */
+    .stage-shell-frame[data-stage="2"] .kitchen-left,
+    .stage-shell-frame[data-stage="2"] .kitchen-right {
+      background: #FFFBF3;
+      border-color: #D5AF86;
+      box-shadow: 0 10px 26px rgba(75, 46, 30, 0.12);
+    }
+    .stage-shell-frame[data-stage="3"] .reward-ticket {
+      box-shadow: 0 18px 42px rgba(217, 142, 4, 0.24);
     }
 
     .stage-wrap {
@@ -391,29 +441,29 @@
     }
 
     /* Directional Page Slide Animations */
-    .stage-wrap.page-out-left  { animation: pageOutLeft  0.34s cubic-bezier(0.4, 0, 1, 1) forwards; }
-    .stage-wrap.page-out-right { animation: pageOutRight 0.34s cubic-bezier(0.4, 0, 1, 1) forwards; }
-    .stage-wrap.page-in-right  { animation: pageInRight  0.52s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
-    .stage-wrap.page-in-left   { animation: pageInLeft   0.52s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+    .stage-wrap.page-out-left  { animation: pageOutLeft  0.38s cubic-bezier(0.4, 0, 1, 1) forwards; }
+    .stage-wrap.page-out-right { animation: pageOutRight 0.38s cubic-bezier(0.4, 0, 1, 1) forwards; }
+    .stage-wrap.page-in-right  { animation: pageInRight  0.58s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+    .stage-wrap.page-in-left   { animation: pageInLeft   0.58s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
 
     @keyframes pageOutLeft  {
       from { opacity: 1; transform: translateX(0) scale(1); }
-      to   { opacity: 0; transform: translateX(-56px) scale(0.98); }
+      to   { opacity: 0; transform: translateX(-64px) scale(0.97); }
     }
     @keyframes pageOutRight {
       from { opacity: 1; transform: translateX(0) scale(1); }
-      to   { opacity: 0; transform: translateX(56px) scale(0.98); }
+      to   { opacity: 0; transform: translateX(64px) scale(0.97); }
     }
     @keyframes pageInRight {
-      from { opacity: 0; transform: translateX(64px) scale(0.98); }
+      from { opacity: 0; transform: translateX(72px) scale(0.97); }
       to   { opacity: 1; transform: translateX(0) scale(1); }
     }
     @keyframes pageInLeft {
-      from { opacity: 0; transform: translateX(-64px) scale(0.98); }
+      from { opacity: 0; transform: translateX(-72px) scale(0.97); }
       to   { opacity: 1; transform: translateX(0) scale(1); }
     }
 
-    /* Chapter Transition Overlay between Stage 1 -> 2 -> 3 */
+    /* Chapter Transition Curtain between Phase 1 -> 2 -> 3 */
     .stage-curtain {
       position: absolute;
       inset: 0;
@@ -423,16 +473,44 @@
       align-items: center;
       justify-content: center;
       text-align: center;
-      gap: 10px;
-      padding: 24px;
+      gap: 11px;
+      padding: 28px;
       pointer-events: none;
       opacity: 0;
-      transition: opacity 0.32s ease;
+      transform: scale(0.96);
+      backdrop-filter: blur(8px);
+      transition: opacity 0.36s ease, transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
     }
-    .stage-curtain.show { opacity: 1; }
-    .stage-curtain[data-to="1"] { background: rgba(250, 243, 227, 0.94); color: var(--spice-brown); }
-    .stage-curtain[data-to="2"] { background: rgba(58, 35, 22, 0.93); color: #FFFDF7; }
-    .stage-curtain[data-to="3"] { background: rgba(15, 61, 46, 0.94); color: #FFFDF7; }
+    .stage-curtain.show {
+      opacity: 1;
+      transform: scale(1);
+    }
+    .stage-curtain[data-to="1"] { background: rgba(242, 246, 238, 0.96); color: var(--emerald-dark); }
+    .stage-curtain[data-to="2"] { background: rgba(54, 30, 18, 0.95); color: #FFFDF7; }
+    .stage-curtain[data-to="3"] { background: rgba(13, 54, 40, 0.96); color: #FFFDF7; }
+
+    .curtain-bar-track {
+      width: 190px;
+      height: 5px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.22);
+      overflow: hidden;
+      margin-top: 4px;
+    }
+    .stage-curtain[data-to="1"] .curtain-bar-track { background: rgba(23, 87, 67, 0.16); }
+    .curtain-bar-fill {
+      height: 100%;
+      width: 100%;
+      border-radius: 999px;
+      background: var(--turmeric-light);
+      transform-origin: left center;
+      animation: curtainSweep 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .stage-curtain[data-to="1"] .curtain-bar-fill { background: var(--emerald); }
+    @keyframes curtainSweep {
+      from { transform: scaleX(0); }
+      to   { transform: scaleX(1); }
+    }
 
     .curtain-badge {
       font-size: 11px;
@@ -1814,7 +1892,10 @@
     }
   </style>
 </head>
-<body>
+<body data-stage="1">
+  <div class="ambient-world vibe-1" aria-hidden="true"></div>
+  <div class="ambient-world vibe-2" aria-hidden="true"></div>
+  <div class="ambient-world vibe-3" aria-hidden="true"></div>
   <div class="app-shell" id="appShell" data-stage="1">
     <!-- TOP BAR: CLEAN SINGLE-FOCUS HEADER -->
     <header class="topbar">
@@ -2489,12 +2570,13 @@
         <div class="curtain-icon">${meta.icon}</div>
         <div class="curtain-title">${meta.title}</div>
         <div class="curtain-sub">${meta.sub}</div>
+        <div class="curtain-bar-track"><div class="curtain-bar-fill"></div></div>
       `;
       curtain.classList.add('show');
       playTone(isForward ? (s === 3 ? 740 : 620) : 480, 0.1, 'triangle', 0.08);
 
       // 2. Smoothly shift room ambiance & swap rendered stage mid-curtain
-      const holdMs = isForward ? 760 : 480;
+      const holdMs = isForward ? 920 : 560;
       stageSlideTimers.push(setTimeout(() => {
         currentStage = s;
         giftClaimedView = false;
@@ -2726,6 +2808,7 @@
     function updateHeaderStepper() {
       const shell = document.getElementById('appShell');
       const frame = document.getElementById('stageFrame');
+      document.body.dataset.stage = String(currentStage);
       if (shell) shell.dataset.stage = String(currentStage);
       if (frame) frame.dataset.stage = String(currentStage);
 
