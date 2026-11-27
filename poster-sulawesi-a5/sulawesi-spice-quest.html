@@ -1,0 +1,2714 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dis(h)cover Sulawesi — 3D Interactive Learning &amp; Spice Game</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    :root {
+      --bg-cream: #FAF3E3;
+      --bg-card: #FFFDF7;
+      --bg-soft-green: #EDF4F0;
+      --bg-soft-gold: #FDF6E4;
+      --bg-soft-terra: #FBF0EA;
+
+      --emerald: #175743;
+      --emerald-dark: #0F3D2E;
+      --turmeric: #D98E04;
+      --turmeric-light: #F7C957;
+      --terracotta: #B8522E;
+      --spice-brown: #4B2E1E;
+      --text-main: #2A2018;
+      --text-muted: #5F5044;
+      --border-warm: #E3D5BC;
+
+      --font-display: 'Playfair Display', Georgia, serif;
+      --font-sans: 'Plus Jakarta Sans', 'Segoe UI', system-ui, sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: radial-gradient(circle at top left, #FDF8EC 0%, #E9DEC5 100%);
+      font-family: var(--font-sans);
+      color: var(--text-main);
+      min-height: 100vh;
+      padding: 14px;
+    }
+
+    .app-shell {
+      max-width: 1200px;
+      margin: 0 auto;
+      background: var(--bg-cream);
+      border: 2px solid var(--border-warm);
+      border-radius: 22px;
+      box-shadow: 0 22px 55px rgba(42, 32, 24, 0.16);
+      overflow: hidden;
+    }
+
+    /* ---------------- TOP BAR ---------------- */
+    .topbar {
+      background: linear-gradient(135deg, #0D3628 0%, #175743 100%);
+      color: #FFFDF7;
+      padding: 12px 22px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand { display: flex; flex-direction: column; gap: 2px; }
+
+    .brand-eyebrow {
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: var(--turmeric-light);
+    }
+
+    .brand-title {
+      font-family: var(--font-display);
+      font-size: 21px;
+      font-weight: 800;
+      line-height: 1.1;
+    }
+
+    .nav-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      align-items: center;
+    }
+
+    .tab-btn {
+      background: rgba(255, 255, 255, 0.12);
+      color: #FFFDF7;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      padding: 7px 13px;
+      border-radius: 999px;
+      font-family: var(--font-sans);
+      font-size: 12.2px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .tab-btn:hover { background: rgba(255, 255, 255, 0.24); transform: translateY(-1px); }
+    .tab-btn.active {
+      background: var(--turmeric-light);
+      color: var(--emerald-dark);
+      border-color: var(--turmeric-light);
+      box-shadow: 0 4px 12px rgba(247, 201, 87, 0.35);
+    }
+
+    /* ---------------- GAMIFIED XP & PASSPORT HUD ---------------- */
+    .passport-hud {
+      background: var(--bg-card);
+      border-bottom: 1.5px solid var(--border-warm);
+      padding: 8px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .xp-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .rank-badge {
+      background: linear-gradient(135deg, #D98E04, #F7C957);
+      color: #3D2300;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+      box-shadow: 0 2px 8px rgba(217, 142, 4, 0.25);
+    }
+
+    .xp-bar-wrap {
+      width: 95px;
+      height: 10px;
+      background: #ECE2CE;
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--border-warm);
+    }
+
+    .xp-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--emerald), #2C9B76);
+      transition: width 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .xp-text {
+      font-size: 11.5px;
+      font-weight: 800;
+      color: var(--emerald-dark);
+    }
+
+    .stamps-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .stamp-chip {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 999px;
+      border: 1px dashed var(--border-warm);
+      color: var(--text-muted);
+      background: #F6EFE0;
+      cursor: pointer;
+      transition: all 0.25s ease;
+    }
+
+    .stamp-chip:hover { border-color: var(--emerald); }
+
+    .stamp-chip.unlocked {
+      background: var(--bg-soft-green);
+      color: var(--emerald-dark);
+      border: 1px solid var(--emerald);
+      animation: stampPop 0.35s ease;
+    }
+
+    @keyframes stampPop {
+      0% { transform: scale(1.25) rotate(-5deg); }
+      100% { transform: scale(1) rotate(0); }
+    }
+
+    .sound-btn {
+      background: var(--bg-cream);
+      border: 1px solid var(--border-warm);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+      color: var(--spice-brown);
+    }
+
+    /* ---------------- VIEW PANELS ---------------- */
+    .view-panel { display: none; padding: 18px; }
+    .view-panel.active { display: block; animation: fadeSlide 0.18s ease forwards; }
+
+    @keyframes fadeSlide {
+      from { opacity: 0.85; transform: translateY(3px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ============================================================
+       MODE 1: 3D DIORAMA INTERACTIVE SULAWESI MAP
+       ============================================================ */
+    .map-viewport-wrap {
+      position: relative;
+      height: 595px;
+      background:
+        radial-gradient(circle at 48% 45%, #FBF6EA 0%, #E7D9BC 100%);
+      border: 1.5px solid var(--border-warm);
+      border-radius: 16px;
+      overflow: hidden;
+      user-select: none;
+      perspective: 1200px;
+    }
+
+    /* Subtle sea-chart latitude/longitude lines */
+    .map-viewport-wrap::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(to right, rgba(23, 87, 67, 0.045) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(23, 87, 67, 0.045) 1px, transparent 1px);
+      background-size: 46px 46px;
+      pointer-events: none;
+    }
+
+    .map-stage-drag {
+      width: 100%;
+      height: 100%;
+      cursor: grab;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transform-style: preserve-3d;
+    }
+
+    .map-stage-drag.dragging { cursor: grabbing; }
+
+    /* 3D Diorama Platform */
+    .diorama-world {
+      position: relative;
+      width: 470px;
+      height: 520px;
+      transform-style: preserve-3d;
+      transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: transform;
+    }
+
+    .diorama-world.no-anim { transition: none; }
+
+    /* Raised Wooden / Map Tabletop Board */
+    .diorama-board {
+      position: absolute;
+      inset: 14px 20px;
+      background: radial-gradient(circle at 50% 48%, #FAF2DE 0%, #EADAC0 100%);
+      border: 2px solid #CDB893;
+      border-radius: 26px;
+      transform: translateZ(0px);
+      box-shadow:
+        0 18px 0 #C5AE86,
+        0 26px 44px rgba(42, 32, 24, 0.28),
+        inset 0 0 28px rgba(184, 82, 46, 0.06);
+      transform-style: preserve-3d;
+    }
+
+    /* Compass Rose Accent on Board */
+    .compass-rose {
+      position: absolute;
+      bottom: 22px;
+      right: 24px;
+      width: 58px;
+      height: 58px;
+      opacity: 0.32;
+      pointer-events: none;
+      transform: translateZ(2px);
+    }
+
+    /* Extruded Floating Island Layer */
+    .island-layer {
+      position: absolute;
+      inset: 12px 26px;
+      transform-style: preserve-3d;
+      transform: translateZ(22px);
+    }
+
+    .island-shadow {
+      position: absolute;
+      inset: 12px 26px;
+      transform: translateZ(3px) translate(10px, 14px);
+      filter: blur(8px) brightness(0) opacity(0.22);
+      pointer-events: none;
+    }
+
+    .island-shadow img,
+    .island-layer img.sulawesi-base {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+      pointer-events: none;
+    }
+
+    /* 3D Floating Pin Markers with Vertical Stem */
+    .hotspot-3d {
+      position: absolute;
+      transform-style: preserve-3d;
+      transform: translate(-50%, -50%) translateZ(46px) rotateX(-22deg);
+      cursor: pointer;
+      z-index: 8;
+      transition: transform 0.25s ease;
+    }
+
+    .hotspot-3d:hover,
+    .hotspot-3d.selected {
+      transform: translate(-50%, -50%) translateZ(62px) rotateX(-16deg) scale(1.08);
+    }
+
+    .pin-stem {
+      position: absolute;
+      left: 50%;
+      top: 100%;
+      width: 2.5px;
+      height: 22px;
+      background: linear-gradient(to bottom, rgba(42, 32, 24, 0.7), rgba(42, 32, 24, 0.05));
+      transform: translateX(-50%);
+      pointer-events: none;
+    }
+
+    .pin-pill {
+      border: 2px solid #FFFDF7;
+      border-radius: 999px;
+      padding: 7px 13px;
+      font-family: var(--font-sans);
+      font-size: 11.5px;
+      font-weight: 800;
+      color: #FFFDF7;
+      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.26);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+      position: relative;
+    }
+
+    .pin-pill::after {
+      content: "";
+      position: absolute;
+      inset: -5px;
+      border-radius: 999px;
+      border: 2px solid currentColor;
+      opacity: 0.45;
+      animation: pulseRing 2.1s infinite;
+      pointer-events: none;
+    }
+
+    @keyframes pulseRing {
+      0% { transform: scale(0.95); opacity: 0.65; }
+      75% { transform: scale(1.16); opacity: 0; }
+      100% { transform: scale(1.16); opacity: 0; }
+    }
+
+    .hotspot-3d.north { top: 13%; left: 77%; }
+    .hotspot-3d.north .pin-pill { background: linear-gradient(135deg, #D98E04, #EAA520); color: #FFFDF7; }
+
+    .hotspot-3d.south { top: 82%; left: 26%; }
+    .hotspot-3d.south .pin-pill { background: linear-gradient(135deg, #B8522E, #D0633D); color: #FFFDF7; }
+
+    .hotspot-3d.central { top: 53%; left: 25%; }
+    .hotspot-3d.central .pin-pill { background: linear-gradient(135deg, #175743, #23765B); color: #FFFDF7; }
+
+    .hotspot-3d.east { top: 61%; left: 64%; }
+    .hotspot-3d.east .pin-pill { background: linear-gradient(135deg, #6B3F24, #875232); color: #FFFDF7; }
+
+    .hotspot-3d.selected .pin-pill {
+      outline: 3px solid var(--emerald-dark);
+    }
+
+    /* Floating Map Header Overlay */
+    .map-overlay-intro {
+      position: absolute;
+      top: 14px;
+      left: 14px;
+      background: rgba(255, 253, 247, 0.94);
+      backdrop-filter: blur(6px);
+      border: 1px solid var(--border-warm);
+      border-radius: 14px;
+      padding: 11px 14px;
+      max-width: 315px;
+      z-index: 12;
+      box-shadow: 0 8px 20px rgba(42, 32, 24, 0.1);
+      transition: opacity 0.25s ease;
+    }
+
+    .map-overlay-intro h2 {
+      font-family: var(--font-display);
+      font-size: 16px;
+      color: var(--emerald-dark);
+      margin-bottom: 3px;
+    }
+
+    .map-overlay-intro p {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      line-height: 1.38;
+    }
+
+    /* Bottom-Left 3D Controls */
+    .map-controls {
+      position: absolute;
+      bottom: 14px;
+      left: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      z-index: 12;
+    }
+
+    .zoom-pill {
+      display: inline-flex;
+      background: rgba(255, 253, 247, 0.96);
+      border: 1px solid var(--border-warm);
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.09);
+    }
+
+    .zoom-btn {
+      background: transparent;
+      border: none;
+      padding: 8px 11px;
+      font-family: var(--font-sans);
+      font-size: 12.5px;
+      font-weight: 800;
+      color: var(--emerald-dark);
+      cursor: pointer;
+      border-right: 1px solid var(--border-warm);
+    }
+
+    .zoom-btn:last-child { border-right: none; }
+    .zoom-btn:hover { background: var(--bg-soft-green); }
+    .zoom-btn.active-mode { background: var(--emerald); color: #FFFDF7; }
+
+    .zoom-level-tag {
+      padding: 8px 9px;
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--text-muted);
+      border-right: 1px solid var(--border-warm);
+      min-width: 46px;
+      text-align: center;
+    }
+
+    .region-quick-bar { display: flex; flex-wrap: wrap; gap: 6px; }
+
+    .quick-chip {
+      background: rgba(255, 253, 247, 0.95);
+      border: 1px solid var(--border-warm);
+      border-radius: 999px;
+      padding: 6px 11px;
+      font-family: var(--font-sans);
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--text-main);
+      cursor: pointer;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.06);
+      transition: all 0.2s ease;
+    }
+
+    .quick-chip:hover, .quick-chip.active {
+      background: var(--emerald);
+      color: #FFFDF7;
+      border-color: var(--emerald);
+    }
+
+    /* Slide-In Floating Detail Drawer */
+    .detail-drawer {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      bottom: 14px;
+      width: 430px;
+      max-width: calc(100% - 28px);
+      background: rgba(255, 253, 247, 0.97);
+      backdrop-filter: blur(8px);
+      border: 1.5px solid var(--border-warm);
+      border-radius: 14px;
+      padding: 18px;
+      z-index: 15;
+      box-shadow: -8px 10px 30px rgba(42, 32, 24, 0.18);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 11px;
+      overflow-y: auto;
+      transform: translateX(115%);
+      opacity: 0;
+      pointer-events: none;
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
+    }
+
+    .detail-drawer.open { transform: translateX(0); opacity: 1; pointer-events: auto; }
+
+    .drawer-top-bar { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+
+    .close-drawer-btn {
+      background: var(--bg-cream);
+      border: 1px solid var(--border-warm);
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-size: 11.5px;
+      font-weight: 800;
+      color: var(--text-muted);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .close-drawer-btn:hover { background: var(--bg-soft-terra); color: var(--terracotta); }
+
+    .detail-badge {
+      display: inline-block;
+      font-size: 10.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      padding: 4px 9px;
+      border-radius: 999px;
+      margin-bottom: 5px;
+    }
+
+    .badge-gold { background: var(--bg-soft-gold); color: #8A5800; border: 1px solid #E5B94C; }
+    .badge-terra { background: var(--bg-soft-terra); color: var(--terracotta); border: 1px solid rgba(184,82,46,0.4); }
+    .badge-green { background: var(--bg-soft-green); color: var(--emerald-dark); border: 1px solid rgba(23,87,67,0.3); }
+
+    .detail-title {
+      font-family: var(--font-display);
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--spice-brown);
+      line-height: 1.12;
+    }
+
+    .detail-sub { font-size: 12px; font-weight: 700; color: var(--text-muted); margin-top: 2px; }
+
+    .detail-photo {
+      width: 100%;
+      height: 165px;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1.5px solid var(--border-warm);
+      background: radial-gradient(circle, #FAF3E3 0%, #EFE4CC 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 8px;
+    }
+
+    .detail-photo img {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+      display: block;
+      filter: drop-shadow(0 6px 12px rgba(42, 32, 24, 0.16));
+    }
+
+    .detail-facts { list-style: none; font-size: 12.2px; line-height: 1.44; }
+    .detail-facts li { margin-bottom: 5px; }
+    .detail-facts strong { color: var(--emerald-dark); }
+
+    .prompt-callout {
+      background: var(--emerald);
+      color: #FFFDF7;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 12px;
+      line-height: 1.4;
+    }
+
+    .prompt-callout strong { color: var(--turmeric-light); }
+
+    .primary-btn {
+      background: var(--terracotta);
+      color: #FFFDF7;
+      border: none;
+      padding: 10px 15px;
+      border-radius: 10px;
+      font-family: var(--font-sans);
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      box-shadow: 0 4px 12px rgba(184, 82, 46, 0.22);
+    }
+
+    .primary-btn:hover { filter: brightness(1.08); transform: translateY(-1px); }
+    .primary-btn.emerald { background: var(--emerald); box-shadow: 0 4px 12px rgba(23, 87, 67, 0.22); }
+    .primary-btn.gold { background: var(--turmeric); color: #FFFDF7; }
+    .primary-btn:disabled { opacity: 0.45; cursor: not-allowed; transform: none; box-shadow: none; }
+
+    /* ============================================================
+       MODE 2: 3D SPICE MIXING & GRINDING LAB
+       ============================================================ */
+    .mission-switch {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .mission-pills { display: flex; flex-wrap: wrap; gap: 8px; }
+
+    .mission-btn {
+      background: var(--bg-card);
+      border: 1.5px solid var(--border-warm);
+      padding: 9px 16px;
+      border-radius: 12px;
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--text-main);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .mission-btn.active {
+      background: var(--emerald);
+      color: #FFFDF7;
+      border-color: var(--emerald);
+      box-shadow: 0 4px 12px rgba(23, 87, 67, 0.2);
+    }
+
+    .lab-layout {
+      display: grid;
+      grid-template-columns: 1.12fr 1fr;
+      gap: 18px;
+      align-items: stretch;
+    }
+
+    @media (max-width: 860px) {
+      .lab-layout { grid-template-columns: 1fr; }
+      .map-viewport-wrap { height: 640px; }
+      .detail-drawer { width: calc(100% - 28px); top: auto; height: 65%; }
+    }
+
+    .tray-card, .cauldron-card {
+      background: var(--bg-card);
+      border: 1.5px solid var(--border-warm);
+      border-radius: 16px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .section-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .section-head h2 { font-family: var(--font-display); font-size: 19px; color: var(--emerald-dark); }
+
+    .ghost-btn {
+      background: transparent;
+      border: 1px solid var(--border-warm);
+      color: var(--text-muted);
+      padding: 6px 11px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .ghost-btn:hover { background: var(--bg-cream); color: var(--text-main); }
+
+    .spices-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      perspective: 900px;
+    }
+
+    .spice-tile {
+      background: linear-gradient(180deg, #FFFDF8 0%, #F7EEDF 100%);
+      border: 1.5px solid var(--border-warm);
+      border-radius: 13px;
+      padding: 10px 8px;
+      text-align: center;
+      cursor: pointer;
+      transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      position: relative;
+      box-shadow: 0 4px 0 #DFCFAF, 0 6px 12px rgba(42, 32, 24, 0.06);
+      transform-style: preserve-3d;
+    }
+
+    .spice-tile:hover {
+      border-color: var(--emerald);
+      transform: translateY(-4px) rotateX(6deg);
+      box-shadow: 0 7px 0 #DFCFAF, 0 12px 20px rgba(23, 87, 67, 0.14);
+    }
+
+    .spice-tile:active {
+      transform: translateY(1px);
+      box-shadow: 0 2px 0 #DFCFAF;
+    }
+
+    .spice-tile.picked {
+      background: linear-gradient(180deg, #F0F8F3 0%, #DFEFE6 100%);
+      border-color: var(--emerald);
+      box-shadow: 0 3px 0 #9AC3B0;
+    }
+
+    .spice-tile.picked::after {
+      content: "✓";
+      position: absolute;
+      top: 6px;
+      right: 8px;
+      background: var(--emerald);
+      color: #fff;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      font-size: 11px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .spice-tile.wrong-shake {
+      animation: shake 0.35s ease;
+      border-color: var(--terracotta);
+      background: var(--bg-soft-terra);
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-5px); }
+      75% { transform: translateX(5px); }
+    }
+
+    .spice-tile img {
+      height: 54px;
+      width: 68px;
+      object-fit: contain;
+      filter: drop-shadow(0 4px 5px rgba(42,32,24,0.16));
+    }
+
+    .spice-name { font-size: 12px; font-weight: 800; color: var(--spice-brown); line-height: 1.15; }
+    .spice-role-mini { font-size: 10.5px; color: var(--text-muted); line-height: 1.2; }
+
+    .feedback-toast {
+      background: var(--bg-soft-gold);
+      border: 1px solid #E5B94C;
+      border-radius: 10px;
+      padding: 11px 13px;
+      font-size: 12.5px;
+      line-height: 1.45;
+      color: var(--spice-brown);
+      min-height: 46px;
+      display: block;
+    }
+
+    .feedback-toast.error { background: var(--bg-soft-terra); border-color: var(--terracotta); color: #7E250B; }
+    .feedback-toast.success { background: var(--bg-soft-green); border-color: var(--emerald); color: var(--emerald-dark); }
+
+    .process-steps { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; }
+
+    .step-pill {
+      text-align: center;
+      padding: 6px 4px;
+      border-radius: 8px;
+      font-size: 10.5px;
+      font-weight: 800;
+      background: #F1E9D8;
+      color: var(--text-muted);
+      line-height: 1.15;
+    }
+
+    .step-pill.current { background: var(--turmeric-light); color: var(--spice-brown); }
+    .step-pill.done { background: var(--emerald); color: #FFFDF7; }
+
+    /* Interactive Cooking Stove & Wok/Pot */
+    .stove-scene {
+      position: relative;
+      width: 240px;
+      height: 175px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .steam-layer {
+      display: flex;
+      gap: 14px;
+      height: 32px;
+      align-items: flex-end;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+
+    .steam-layer.active { opacity: 1; }
+
+    .steam-puff {
+      width: 10px;
+      height: 22px;
+      border-radius: 999px;
+      background: rgba(255, 253, 247, 0.78);
+      filter: blur(2px);
+      animation: steamRise 1.1s ease-in-out infinite;
+    }
+
+    .steam-puff:nth-child(2) { animation-delay: 0.25s; height: 28px; }
+    .steam-puff:nth-child(3) { animation-delay: 0.5s; }
+
+    @keyframes steamRise {
+      0% { transform: translateY(6px) scale(0.8); opacity: 0.2; }
+      50% { opacity: 0.85; }
+      100% { transform: translateY(-16px) scale(1.2); opacity: 0; }
+    }
+
+    .wok-pot {
+      width: 196px;
+      height: 76px;
+      background: linear-gradient(180deg, #4B413A 0%, #2B2420 100%);
+      border-radius: 10px 10px 76px 76px;
+      border-top: 7px solid #6E6057;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 10px 20px rgba(0,0,0,0.22);
+      transition: transform 0.15s ease;
+    }
+
+    .wok-pot.stirring {
+      transform: rotate(-3deg) scale(1.03);
+    }
+
+    .wok-contents {
+      width: 150px;
+      height: 30px;
+      border-radius: 50%;
+      margin-top: -18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      font-size: 11px;
+      font-weight: 800;
+      box-shadow: inset 0 4px 10px rgba(0,0,0,0.25);
+      transition: all 0.3s ease;
+    }
+
+    .spatula-3d {
+      position: absolute;
+      top: -28px;
+      right: 26px;
+      width: 16px;
+      height: 62px;
+      background: linear-gradient(180deg, #C98A4B 0%, #8C5828 100%);
+      border-radius: 6px;
+      transform: rotate(26deg);
+      transform-origin: bottom center;
+      transition: transform 0.15s ease;
+      box-shadow: 3px 6px 10px rgba(0,0,0,0.25);
+      pointer-events: none;
+    }
+
+    .spatula-3d.stir {
+      transform: rotate(-18deg) translateX(-22px);
+    }
+
+    .burner-base {
+      width: 160px;
+      height: 22px;
+      background: #332E2B;
+      border-radius: 8px;
+      margin-top: 6px;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      box-shadow: 0 6px 0 #1E1A18;
+    }
+
+    .flame-dot {
+      width: 10px;
+      height: 12px;
+      border-radius: 50% 50% 25% 25%;
+      background: #554D48;
+      transition: all 0.25s ease;
+    }
+
+    .burner-base.lit .flame-dot {
+      background: radial-gradient(circle at 50% 70%, #FFE066 0%, #FF6B2B 70%);
+      box-shadow: 0 0 10px #FF8A3D;
+      animation: flicker 0.35s ease infinite alternate;
+    }
+
+    @keyframes flicker {
+      from { transform: scaleY(0.92); }
+      to { transform: scaleY(1.15); }
+    }
+
+    .prep-checklist {
+      display: grid;
+      gap: 7px;
+      width: 100%;
+      max-width: 370px;
+      text-align: left;
+    }
+
+    .prep-step-btn {
+      background: var(--bg-card);
+      border: 1.5px solid var(--border-warm);
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-main);
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.2s ease;
+      box-shadow: 0 2px 0 #E3D5BC;
+    }
+
+    .prep-step-btn:hover:not(:disabled) {
+      border-color: var(--emerald);
+      transform: translateY(-1px);
+    }
+
+    .prep-step-btn.done {
+      background: var(--bg-soft-green);
+      border-color: var(--emerald);
+      color: var(--emerald-dark);
+      box-shadow: none;
+      cursor: default;
+    }
+
+    .prep-step-btn:disabled:not(.done) {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .mortar-stage {
+      flex: 1;
+      background: radial-gradient(circle at center, #FAF3E3 0%, #EADAC0 100%);
+      border: 1.5px dashed var(--border-warm);
+      border-radius: 14px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 12px;
+      min-height: 295px;
+      perspective: 800px;
+    }
+
+    /* 3D Stone Cobek + Pestle (Ulekan) */
+    .cobek-scene {
+      position: relative;
+      width: 215px;
+      height: 150px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transform-style: preserve-3d;
+      cursor: pointer;
+    }
+
+    .mortar-bowl {
+      width: 190px;
+      height: 122px;
+      background: radial-gradient(ellipse at 50% 35%, #8D7F73 0%, #594E45 65%, #3B332C 100%);
+      border-radius: 50% 50% 46% 46% / 36% 36% 64% 64%;
+      border-top: 9px solid #A89A8D;
+      position: relative;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      padding: 12px 18px;
+      box-shadow:
+        0 14px 0 #3A322B,
+        0 22px 30px rgba(42, 32, 24, 0.28),
+        inset 0 12px 20px rgba(0, 0, 0, 0.35);
+      transform: rotateX(18deg);
+      transition: transform 0.2s ease;
+    }
+
+    .cobek-scene:active .mortar-bowl {
+      transform: rotateX(22deg) scale(0.97);
+    }
+
+    .pestle-3d {
+      position: absolute;
+      top: -12px;
+      right: 18px;
+      width: 26px;
+      height: 82px;
+      background: linear-gradient(90deg, #9C8E82 0%, #6E6257 60%, #494038 100%);
+      border-radius: 14px 14px 20px 20px;
+      transform: rotate(28deg);
+      transform-origin: bottom center;
+      box-shadow: 6px 10px 16px rgba(0,0,0,0.3);
+      pointer-events: none;
+      transition: transform 0.15s ease;
+      z-index: 6;
+    }
+
+    .pestle-3d.thump {
+      transform: rotate(10deg) translate(-28px, 24px) scale(1.05);
+    }
+
+    .mortar-bowl img.mini-in {
+      width: 34px;
+      height: 34px;
+      object-fit: contain;
+      filter: drop-shadow(0 3px 4px rgba(0,0,0,0.35));
+      animation: dropIn 0.25s ease;
+    }
+
+    @keyframes dropIn {
+      from { opacity: 0; transform: translateY(-20px) scale(0.65); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .grind-meter-wrap {
+      width: 220px;
+      background: #E2D5BC;
+      height: 12px;
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid #C8B48E;
+    }
+
+    .grind-meter-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--turmeric), var(--terracotta));
+      transition: width 0.2s ease;
+    }
+
+    .paste-blob {
+      width: 140px;
+      height: 140px;
+      border-radius: 50%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      box-shadow: 0 12px 28px rgba(0,0,0,0.2), inset 0 -10px 18px rgba(0,0,0,0.12);
+      animation: dropIn 0.35s ease;
+    }
+
+    .paste-white {
+      background: radial-gradient(circle at 35% 30%, #FFFDF5 0%, #EADBC0 70%, #D3BC96 100%);
+      color: var(--spice-brown);
+      border: 4px solid #C8AF84;
+    }
+
+    .paste-yellow {
+      background: radial-gradient(circle at 35% 30%, #FFE680 0%, #E8A317 70%, #C67C00 100%);
+      color: #3A2200;
+      border: 4px solid #B06D00;
+    }
+
+    .dish-reveal img {
+      width: 230px;
+      height: 165px;
+      object-fit: contain;
+      filter: drop-shadow(0 12px 20px rgba(42, 32, 24, 0.22));
+      animation: dropIn 0.4s ease;
+    }
+
+    /* ============================================================
+       MODE 3: 3D INTERACTIVE LEARNING DECK & SCENARIO QUIZ
+       ============================================================ */
+    .learn-grid {
+      display: grid;
+      grid-template-columns: 1.05fr 1fr;
+      gap: 18px;
+      align-items: stretch;
+    }
+
+    @media (max-width: 860px) {
+      .learn-grid { grid-template-columns: 1fr; }
+    }
+
+    .learn-box {
+      background: var(--bg-card);
+      border: 1.5px solid var(--border-warm);
+      border-radius: 16px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    /* 3D Flip Flashcards */
+    .flashcards-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      perspective: 1000px;
+    }
+
+    .flip-card {
+      height: 162px;
+      cursor: pointer;
+      perspective: 1000px;
+    }
+
+    .flip-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transform-style: preserve-3d;
+      transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .flip-card.flipped .flip-inner {
+      transform: rotateY(180deg);
+    }
+
+    .flip-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      border-radius: 14px;
+      padding: 13px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      border: 1.5px solid var(--border-warm);
+      box-shadow: 0 6px 14px rgba(42, 32, 24, 0.08);
+    }
+
+    .flip-front {
+      background: linear-gradient(155deg, #FFFDF8 0%, #F5ECD7 100%);
+    }
+
+    .flip-back {
+      background: linear-gradient(155deg, #175743 0%, #0F3D2E 100%);
+      color: #FFFDF7;
+      transform: rotateY(180deg);
+      border-color: var(--emerald-dark);
+    }
+
+    .flip-tag {
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--terracotta);
+    }
+
+    .flip-back .flip-tag { color: var(--turmeric-light); }
+
+    .flip-q {
+      font-family: var(--font-display);
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--emerald-dark);
+      line-height: 1.3;
+    }
+
+    .flip-a {
+      font-size: 11.8px;
+      line-height: 1.4;
+      color: #F4F9F6;
+    }
+
+    .flip-hint {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .flip-back .flip-hint { color: #CBE2D7; }
+
+    /* ============================================================
+       MODE 3: KAHOOT-STYLE SULAWESI QUIZ GAME
+       ============================================================ */
+    .quiz-arena {
+      max-width: 880px;
+      margin: 0 auto;
+      background: var(--bg-card);
+      border: 1.5px solid var(--border-warm);
+      border-radius: 18px;
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      box-shadow: 0 10px 28px rgba(42, 32, 24, 0.08);
+    }
+
+    .quiz-hud-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .quiz-stats {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .streak-pill {
+      background: #FFF3D1;
+      color: #8A5800;
+      border: 1px solid #E5B94C;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 5px 11px;
+      border-radius: 999px;
+    }
+
+    .streak-pill.hot {
+      background: linear-gradient(135deg, #D98E04, #B8522E);
+      color: #FFFDF7;
+      border-color: #B8522E;
+      animation: stampPop 0.3s ease;
+    }
+
+    .timer-track {
+      width: 100%;
+      height: 10px;
+      background: #EDE3CF;
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--border-warm);
+    }
+
+    .timer-fill {
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(90deg, #2C9B76, #D98E04, #B8522E);
+      transition: width 0.25s linear;
+    }
+
+    .quiz-q {
+      font-family: var(--font-display);
+      font-size: 22px;
+      color: var(--emerald-dark);
+      line-height: 1.28;
+      text-align: center;
+      padding: 6px 10px;
+    }
+
+    .quiz-grid-2x2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    @media (max-width: 720px) {
+      .quiz-grid-2x2 { grid-template-columns: 1fr; }
+    }
+
+    .opt-tile {
+      border: none;
+      border-radius: 14px;
+      padding: 15px 16px;
+      font-family: var(--font-sans);
+      font-size: 13.5px;
+      font-weight: 800;
+      color: #FFFDF7;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-align: left;
+      transition: transform 0.16s ease, filter 0.16s ease, opacity 0.2s ease;
+      min-height: 68px;
+    }
+
+    .opt-tile:hover:not(:disabled) {
+      transform: translateY(-2px);
+      filter: brightness(1.06);
+    }
+
+    .opt-tile:active:not(:disabled) { transform: translateY(1px); }
+
+    .opt-tile.c0 { background: linear-gradient(135deg, #B8522E, #CE623C); box-shadow: 0 5px 0 #87371B; }
+    .opt-tile.c1 { background: linear-gradient(135deg, #175743, #23765B); box-shadow: 0 5px 0 #0D3628; }
+    .opt-tile.c2 { background: linear-gradient(135deg, #C77E00, #E09815); box-shadow: 0 5px 0 #8A5600; }
+    .opt-tile.c3 { background: linear-gradient(135deg, #4B2E1E, #6A432D); box-shadow: 0 5px 0 #2F1C11; }
+
+    .opt-shape {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.22);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .opt-tile.dimmed { opacity: 0.36; }
+    .opt-tile.is-correct {
+      outline: 4px solid #1E8E5A;
+      transform: scale(1.02);
+    }
+    .opt-tile.is-wrong {
+      opacity: 0.55;
+      outline: 3px solid #D9381E;
+    }
+
+    .opt-btn {
+      text-align: left;
+      background: var(--bg-cream);
+      border: 1.5px solid var(--border-warm);
+      border-radius: 12px;
+      padding: 11px 14px;
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-main);
+      cursor: pointer;
+      transition: all 0.2s ease;
+      box-shadow: 0 3px 0 #E3D5BC;
+    }
+
+    .opt-btn:hover:not(:disabled) { border-color: var(--emerald); transform: translateY(-1px); }
+
+    /* ============================================================
+       MODE 4: 4-ITEM SULAWESI BOOTH TASTING MENU
+       ============================================================ */
+    .booth-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      perspective: 1000px;
+    }
+
+    @media (max-width: 920px) {
+      .booth-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    @media (max-width: 540px) {
+      .booth-grid { grid-template-columns: 1fr; }
+    }
+
+    .tasting-card {
+      background: linear-gradient(180deg, #FFFDF8 0%, #F7EEDF 100%);
+      border: 1.5px solid var(--border-warm);
+      border-radius: 16px;
+      padding: 15px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+      cursor: pointer;
+      transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+      box-shadow: 0 5px 0 #DFCFAF, 0 8px 18px rgba(42, 32, 24, 0.08);
+    }
+
+    .tasting-card:hover {
+      transform: translateY(-5px) rotateX(4deg);
+      border-color: var(--emerald);
+      box-shadow: 0 9px 0 #DFCFAF, 0 14px 24px rgba(23, 87, 67, 0.14);
+    }
+
+    .tasting-card.selected {
+      border-color: var(--terracotta);
+      background: linear-gradient(180deg, #FFFDF8 0%, #FBF0EA 100%);
+      box-shadow: 0 5px 0 #D9A18D, 0 12px 22px rgba(184, 82, 46, 0.16);
+    }
+
+    .tasting-icon {
+      height: 76px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-warm);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 8px;
+    }
+
+    .tasting-icon svg { width: 58px; height: 58px; }
+
+    .tasting-detail-panel {
+      margin-top: 16px;
+      background: var(--bg-card);
+      border: 1.5px solid var(--border-warm);
+      border-radius: 16px;
+      padding: 18px 20px;
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 18px;
+      align-items: center;
+    }
+
+    @media (max-width: 820px) {
+      .tasting-detail-panel { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- TOP BAR -->
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-eyebrow">SSEAYP 2027 • PLS 3 • Dis(h)cover Indonesia</span>
+        <h1 class="brand-title">Sulawesi 3D Interactive Learning &amp; Spice Quest</h1>
+      </div>
+      <nav class="nav-tabs">
+        <button class="tab-btn active" data-tab="map">🗺️ 3D Map Diorama</button>
+        <button class="tab-btn" data-tab="booth">🍽️ Booth Menu (4)</button>
+        <button class="tab-btn" data-tab="lab">🥣 Cooking Game (5 Steps)</button>
+        <button class="tab-btn" data-tab="quiz">🎯 Quiz Game</button>
+        <a class="tab-btn" href="poster-sulawesi-a5.html" target="_blank">📄 A5 Poster</a>
+        <a class="tab-btn" href="slide-sulawesi-16x9.html" target="_blank">🖼️ 16:9 Slide</a>
+      </nav>
+    </header>
+
+    <!-- GAMIFIED XP & PASSPORT HUD -->
+    <div class="passport-hud">
+      <div class="xp-group">
+        <span class="rank-badge" id="rankBadge">🌱 Spice Apprentice</span>
+        <div class="xp-bar-wrap" title="Earn XP by exploring 3D spots, grinding spices, flipping cards, and answering scenarios!">
+          <div class="xp-bar-fill" id="xpFill"></div>
+        </div>
+        <span class="xp-text" id="xpText">0 XP</span>
+        <span style="color:var(--border-warm);">|</span>
+        <span style="font-size:12px; font-weight:800; color:var(--emerald-dark);" id="stampCount">0 / 4 Stamps</span>
+      </div>
+
+      <div class="stamps-row">
+        <button class="stamp-chip" id="chip-south" onclick="focusSpot('south')">🥣 South: Coto</button>
+        <button class="stamp-chip" id="chip-north" onclick="focusSpot('north')">🌿 North: Woku</button>
+        <button class="stamp-chip" id="chip-central" onclick="focusSpot('central')">🏔️ Toraja &amp; Spots</button>
+        <button class="stamp-chip" id="chip-east" onclick="focusSpot('east')">🌾 Zero-Waste</button>
+        <button class="sound-btn" id="soundToggle" title="Toggle interactive sound effects">🔊 Sound ON</button>
+      </div>
+    </div>
+
+    <!-- =========================================================
+         MODE 1: 3D DIORAMA INTERACTIVE SULAWESI MAP
+         ========================================================= -->
+    <section class="view-panel active" id="tab-map">
+      <div class="map-viewport-wrap" id="mapViewport">
+        <div class="map-overlay-intro" id="mapIntroBox">
+          <h2>3D Sulawesi Spice Diorama</h2>
+          <p>
+            Drag anywhere to <strong>tilt &amp; orbit in 3D</strong>, scroll to zoom, or click any floating pin to fly into that region!
+          </p>
+        </div>
+
+        <div class="map-stage-drag" id="mapDragArea">
+          <div class="diorama-world" id="dioramaWorld">
+            <div class="diorama-board">
+              <svg class="compass-rose" viewBox="0 0 64 64" aria-hidden="true">
+                <circle cx="32" cy="32" r="28" fill="none" stroke="#175743" stroke-width="1.5" stroke-dasharray="3,2"/>
+                <polygon points="32,6 37,28 32,24 27,28" fill="#B8522E"/>
+                <polygon points="32,58 37,36 32,40 27,36" fill="#175743"/>
+                <polygon points="6,32 28,27 24,32 28,37" fill="#175743"/>
+                <polygon points="58,32 36,27 40,32 36,37" fill="#175743"/>
+              </svg>
+            </div>
+
+            <div class="island-shadow">
+              <img src="assets/sulawesi-map.png" alt="" />
+            </div>
+
+            <div class="island-layer">
+              <img class="sulawesi-base" src="assets/sulawesi-map.png" alt="3D Sulawesi Island Map" />
+
+              <div class="hotspot-3d north" data-spot="north">
+                <div class="pin-pill">🌿 Minahasa (North)</div>
+                <div class="pin-stem"></div>
+              </div>
+
+              <div class="hotspot-3d central" data-spot="central">
+                <div class="pin-pill">🏔️ Toraja &amp; Spots</div>
+                <div class="pin-stem"></div>
+              </div>
+
+              <div class="hotspot-3d east" data-spot="east">
+                <div class="pin-pill">🌾 Local Staples</div>
+                <div class="pin-stem"></div>
+              </div>
+
+              <div class="hotspot-3d south" data-spot="south">
+                <div class="pin-pill">🥣 Makassar (South)</div>
+                <div class="pin-stem"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="map-controls">
+          <div class="zoom-pill">
+            <button class="zoom-btn active-mode" id="toggle3DBtn" title="Toggle 3D Tilt vs Top-Down View">📐 3D Tilt</button>
+            <button class="zoom-btn" id="zoomInBtn" title="Zoom In">＋</button>
+            <span class="zoom-level-tag" id="zoomTag">100%</span>
+            <button class="zoom-btn" id="zoomOutBtn" title="Zoom Out">－</button>
+            <button class="zoom-btn" id="resetViewBtn" title="Reset to Full Sulawesi Island">⟲ Full Island</button>
+          </div>
+          <div class="region-quick-bar">
+            <button class="quick-chip" data-jump="north">Minahasa</button>
+            <button class="quick-chip" data-jump="central">Toraja</button>
+            <button class="quick-chip" data-jump="east">Staples</button>
+            <button class="quick-chip" data-jump="south">Makassar</button>
+          </div>
+        </div>
+
+        <aside class="detail-drawer" id="detailDrawer" aria-hidden="true"></aside>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         MODE 1B: 4-ITEM SULAWESI BOOTH TASTING MENU
+         ========================================================= -->
+    <section class="view-panel" id="tab-booth">
+      <div class="section-head" style="margin-bottom:14px;">
+        <div>
+          <h2>🍽️ At Our Sulawesi Booth: 4 Authentic Items</h2>
+          <p style="font-size:12.5px; color:var(--text-muted); margin-top:2px;">
+            Click any item in our 4-course lineup (Main Dish, Drink, Snack &amp; Dessert) to inspect its story, MSME origin &amp; allergen check (+20 XP each)!
+          </p>
+        </div>
+        <button class="primary-btn emerald" onclick="switchTab('lab')">🥣 Mix Raw Spices in 3D Lab →</button>
+      </div>
+      <div class="booth-grid" id="boothGrid"></div>
+      <div class="tasting-detail-panel" id="boothDetail"></div>
+    </section>
+
+    <!-- =========================================================
+         MODE 2: 3D SPICE GRINDER & COOKING LAB
+         ========================================================= -->
+    <section class="view-panel" id="tab-lab">
+      <div class="mission-switch">
+        <div class="mission-pills">
+          <button class="mission-btn active" data-mission="coto">🥣 Cook Coto Makassar (White Paste)</button>
+          <button class="mission-btn" data-mission="woku">🌿 Cook Ayam Woku (Yellow Paste)</button>
+        </div>
+        <div style="display:flex; gap:8px;">
+          <button class="ghost-btn" id="autoFillBtn">⚡ Auto-Fill Spices</button>
+          <button class="ghost-btn" id="resetLabBtn">↺ Reset Lab</button>
+        </div>
+      </div>
+
+      <div class="lab-layout">
+        <div class="tray-card">
+          <div class="section-head">
+            <h2>1. Pick Spices for the Cobek</h2>
+            <span id="pickedCounter" style="font-size:12px; font-weight:800; color:var(--emerald);">0 / 7 added</span>
+          </div>
+          <div class="spices-grid" id="spicesGrid"></div>
+          <div class="feedback-toast" id="labFeedback">
+            Click spices above to drop them into the 3D stone mortar (<em>cobek</em>)!
+          </div>
+        </div>
+
+        <div class="cauldron-card">
+          <div class="process-steps">
+            <div class="step-pill current" id="step1Pill">1. Spices</div>
+            <div class="step-pill" id="step2Pill">2. Grind</div>
+            <div class="step-pill" id="step3Pill">3. Sauté</div>
+            <div class="step-pill" id="step4Pill">4. Simmer</div>
+            <div class="step-pill" id="step5Pill">5. Serve!</div>
+          </div>
+          <div class="mortar-stage" id="mortarStage"></div>
+          <div id="labActions" style="display:flex; justify-content:center; gap:8px; flex-wrap:wrap;">
+            <button class="primary-btn emerald" id="processBtn" disabled>
+              Add all required ingredients first
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         MODE 3: KAHOOT-STYLE SULAWESI QUIZ GAME
+         ========================================================= -->
+    <section class="view-panel" id="tab-quiz">
+      <div class="quiz-arena" id="quizContainer"></div>
+    </section>
+  </div>
+
+  <script>
+    /* ============================================================
+       SOUND FX (OFFLINE WEB AUDIO SYNTH) & XP GAMIFICATION
+       ============================================================ */
+    let soundOn = true;
+    let xp = 0;
+    const xpGoals = [
+      { min: 0, label: '🌱 Spice Apprentice' },
+      { min: 100, label: '🧭 Sulawesi Explorer' },
+      { min: 220, label: '🥣 Master Spice Blender' },
+      { min: 350, label: '🌏 Gastro-Diplomacy Ambassador' }
+    ];
+    const unlocked = new Set();
+    const xpAwarded = new Set();
+
+    let audioCtx = null;
+    function playTone(freq = 520, dur = 0.08, type = 'sine', vol = 0.07) {
+      if (!soundOn) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + dur);
+      } catch (e) {}
+    }
+
+    function addXP(amount, onceKey = null) {
+      if (onceKey && xpAwarded.has(onceKey)) return;
+      if (onceKey) xpAwarded.add(onceKey);
+      xp += amount;
+      const pct = Math.min(100, Math.round((xp / 400) * 100));
+      document.getElementById('xpFill').style.width = `${pct}%`;
+      document.getElementById('xpText').textContent = `${xp} XP`;
+      const rank = [...xpGoals].reverse().find(r => xp >= r.min) || xpGoals[0];
+      document.getElementById('rankBadge').textContent = rank.label;
+    }
+
+    function unlockStamp(key) {
+      if (!unlocked.has(key)) {
+        unlocked.add(key);
+        addXP(40, `stamp_${key}`);
+        playTone(660, 0.12, 'triangle', 0.08);
+        setTimeout(() => playTone(880, 0.14, 'triangle', 0.07), 90);
+      }
+      const chip = document.getElementById(`chip-${key}`);
+      if (chip) chip.classList.add('unlocked');
+      document.getElementById('stampCount').textContent = `${unlocked.size} / 4 Stamps`;
+    }
+
+    document.getElementById('soundToggle').addEventListener('click', (e) => {
+      soundOn = !soundOn;
+      e.target.textContent = soundOn ? '🔊 Sound ON' : '🔇 Muted';
+      if (soundOn) playTone(587, 0.08);
+    });
+
+    /* ============================================================
+       DATA DEFINITIONS
+       ============================================================ */
+    const MAP_SPOTS = {
+      north: {
+        badgeClass: 'badge-gold',
+        badgeText: 'North Sulawesi • Typically Bumbu Kuning (Yellow Paste)',
+        title: 'Ayam Woku (Minahasa)',
+        sub: 'Bright, Spicy & Bursting with Fresh Aromatic Leaves',
+        img: 'assets/ayam-woku.png',
+        facts: [
+          '<strong>Foundational Paste:</strong> Built on <em>Bumbu Dasar Kuning</em> (turmeric, ginger, shallots, garlic, candlenuts &amp; chilies).',
+          '<strong>Key Local Wisdom:</strong> Simmered with abundant fresh leaves—kaffir lime leaf, turmeric leaf, pandan, lemongrass &amp; lemon basil (<em>kemangi</em>).',
+          '<strong>Allergen &amp; Dietary:</strong> Halal • Nut-Free • Dairy-Free • Gluten-Free.'
+        ],
+        prompt: '💬 <strong>Cross-Cultural Exchange:</strong> Does your home country have a chicken or seafood dish cooked with lots of fresh aromatic leaves?',
+        mission: 'woku',
+        stampKey: 'north',
+        cam: { scale: 1.95, x: -320, y: 265, rx: 14, ry: -6 }
+      },
+      south: {
+        badgeClass: 'badge-terra',
+        badgeText: 'South Sulawesi • Typically Bumbu Putih (White Paste)',
+        title: 'Coto Makassar',
+        sub: 'Warm, Nutty Beef Spice Soup • Served as Rare MSME Instant Pack',
+        img: 'assets/coto-makassar.png',
+        facts: [
+          '<strong>Foundational Paste:</strong> Built on <em>Bumbu Dasar Putih</em> (shallots, garlic, candlenut) enriched with coriander, cumin, galangal, lemongrass &amp; <strong>roasted peanuts</strong>.',
+          '<strong>On-Board Booth Lineup:</strong> Featured as <strong>Coto Makassar Instant</strong> (rare local MSME open-PO craft!), paired with <em>Sarabba Instant</em>, <em>Kacang Disko</em> &amp; <em>Coklat Macoa</em>.',
+          '<strong>Allergen Alert:</strong> ⚠ Contains <strong>Peanuts</strong> &amp; <strong>Coconut</strong> (if paired with Burasa) • Halal.'
+        ],
+        prompt: '💬 <strong>Cross-Cultural Exchange:</strong> How does your culture reduce food waste when cooking meat, or wrap rice/snacks without plastic?',
+        mission: 'coto',
+        stampKey: 'south',
+        cam: { scale: 2.0, x: -90, y: -275, rx: 14, ry: 6 }
+      },
+      central: {
+        badgeClass: 'badge-green',
+        badgeText: 'Cultural Heritage • Iconic Sulawesi Destinations',
+        title: 'Sulawesi Culture &amp; Must-Visit Spots',
+        sub: 'From Highland Traditions to Coastal Coral Parks!',
+        img: 'assets/sulawesi-map.png',
+        facts: [
+          '<strong>Tana Toraja Highlands:</strong> Ancient cliffside architecture, coffee heritage, and communal harvest feasts.',
+          '<strong>Bunaken &amp; Losari:</strong> World-renowned marine biodiversity in the North and iconic sunset waterfront in Makassar.',
+          '<strong>Booth Activity:</strong> Taste our 4 authentic Sulawesi items &amp; collect your Sulawesi Passport Stamp!'
+        ],
+        prompt: '🔖 <strong>Booth Tip:</strong> After exploring our 4 Sulawesi items and spice stories, don’t forget to claim your Sulawesi Passport Stamp!',
+        mission: null,
+        stampKey: 'central',
+        cam: { scale: 1.85, x: -95, y: -20, rx: 16, ry: 5 }
+      },
+      east: {
+        badgeClass: 'badge-green',
+        badgeText: 'Food Security &amp; Zero-Waste Packaging',
+        title: 'Beyond Plain Rice: Sulawesi Local Staples',
+        sub: 'How Diverse Carbohydrates Strengthen Food Resilience',
+        img: 'assets/spices-strip.png',
+        facts: [
+          '<strong>Banana &amp; Coconut Leaf Wrappers:</strong> <em>Burasa</em> and <em>Ketupat</em> are steamed inside natural leaves—adding aroma while eliminating single-use plastic.',
+          '<strong>Sago &amp; Corn Traditions:</strong> Dishes like <em>Kapurung</em> (sago pearls with fish &amp; veggies) and <em>Binte Biluhuta</em> (corn soup) prove Indonesia’s food security doesn’t rely on rice alone.',
+          '<strong>Why It Matters:</strong> Relying on one staple crop creates climate &amp; price risks—local biodiversity keeps communities resilient.'
+        ],
+        prompt: '💬 <strong>Ask Yourself:</strong> What traditional staple besides rice or wheat exists in your country’s culinary history?',
+        mission: null,
+        stampKey: 'east',
+        cam: { scale: 1.85, x: -275, y: -95, rx: 16, ry: -5 }
+      }
+    };
+
+    const SPICES = [
+      { id: 'shallot', name: 'Shallots', img: 'assets/spices/shallot.png', role: 'Sweet-savory aromatic base' },
+      { id: 'garlic', name: 'Garlic', img: 'assets/spices/garlic.png', role: 'Deep umami foundation' },
+      { id: 'candlenut', name: 'Candlenut', img: 'assets/spices/candlenut.png', role: 'Creamy richness (dairy-free!)' },
+      { id: 'turmeric', name: 'Fresh Turmeric', img: 'assets/spices/turmeric.png', role: 'Golden yellow color & warmth' },
+      { id: 'lemongrass', name: 'Lemongrass', img: 'assets/spices/lemongrass.png', role: 'Bright citrusy aroma' },
+      { id: 'limeleaf', name: 'Kaffir Lime & Herbs', img: 'assets/spices/limeleaf.png', role: 'Fresh herbal lift (Minahasa)' },
+      { id: 'warmspices', name: 'Coriander & Cumin', img: 'assets/spices/warmspices.png', role: 'Earthy, warm spice depth' },
+      { id: 'peanuts', name: 'Roasted Peanuts', img: 'assets/spices/peanuts.png', role: 'Thick nutty broth (Allergen!)' },
+      { id: 'bananaleaf', name: 'Banana Leaf', img: 'assets/spices/bananaleaf.png', role: 'Plastic-free natural wrap/liner' }
+    ];
+
+    const MISSIONS = {
+      coto: {
+        title: 'Coto Makassar',
+        pasteName: 'Bumbu Dasar Putih + Spices',
+        pasteClass: 'paste-white',
+        pasteDesc: 'A creamy, savory white paste enriched with roasted peanuts, cumin, coriander &amp; lemongrass.',
+        dishImg: 'assets/coto-makassar.png',
+        dishSummary: 'Served hot with banana-leaf Burasa &amp; woven Ketupat! Remember: ⚠ Contains Peanuts &amp; Coconut (Burasa).',
+        required: ['shallot', 'garlic', 'candlenut', 'lemongrass', 'warmspices', 'peanuts', 'bananaleaf'],
+        stampKey: 'south'
+      },
+      woku: {
+        title: 'Ayam Woku',
+        pasteName: 'Bumbu Dasar Kuning + Fresh Herbs',
+        pasteClass: 'paste-yellow',
+        pasteDesc: 'A vibrant golden-turmeric paste layered with kaffir lime leaves, lemongrass &amp; fresh Minahasa herbs.',
+        dishImg: 'assets/ayam-woku.png',
+        dishSummary: 'Simmered on fresh banana leaves for an unforgettable herbal aroma! ✓ Halal, Nut-Free &amp; Dairy-Free.',
+        required: ['shallot', 'garlic', 'candlenut', 'turmeric', 'lemongrass', 'limeleaf', 'bananaleaf'],
+        stampKey: 'north'
+      }
+    };
+
+    const FLASHCARDS = [
+      {
+        id: 'fc1',
+        tag: 'Food Diversity',
+        q: 'Why does one island (Sulawesi) use both White & Yellow pastes?',
+        a: 'Geography shapes ingredients! South Sulawesi’s Coto uses warm dry spices & peanuts (White Paste), while North Sulawesi’s Woku uses turmeric & fresh rainforest herbs (Yellow Paste).'
+      },
+      {
+        id: 'fc2',
+        tag: 'Food Security',
+        q: 'Beyond plain rice: what traditional staples thrive in Sulawesi?',
+        a: 'Sago (Kapurung), corn (Binte Biluhuta), and compressed rice cakes (Burasa & Ketupat). Diverse staples keep diets resilient if one crop faces drought or price shocks.'
+      },
+      {
+        id: 'fc3',
+        tag: 'Zero-Waste Wisdom',
+        q: 'How is Coto Makassar an example of sustainable cooking?',
+        a: 'It practices nose-to-tail beef utilization (minimizing meat waste) and pairs with Burasa/Ketupat wrapped in biodegradable banana or coconut leaves instead of plastic!'
+      },
+      {
+        id: 'fc4',
+        tag: 'Allergen & Ship Safety',
+        q: 'What allergens should we check across our 4 Sulawesi booth items?',
+        a: 'Coto Makassar Instant & Kacang Disko contain PEANUTS (Kacang Disko also has wheat coating). Coklat Macoa may contain dairy/nut traces. Sarabba Instant is nut-free (check creamer/coconut).'
+      }
+    ];
+
+    const BOOTH_MENU = [
+      {
+        id: 'coto_instant',
+        num: '1. Main Dish (Makanan Berat)',
+        name: 'Coto Makassar Instant',
+        badge: 'Local MSME • Open-PO Craft',
+        badgeClass: 'badge-terra',
+        origin: 'Makassar, South Sulawesi',
+        story: 'Not instant noodles and not plain spice paste—this is an authentic, small-batch MSME (UMKM) ready-to-prepare Coto Makassar pack produced on limited open pre-orders so travelers can experience real Makassar broth cleanly on board.',
+        wisdom: 'Showcases Indonesia’s Bumbu Putih + roasted peanut culinary heritage while supporting small local food artisans.',
+        allergen: '⚠ Contains Peanuts • Halal (Beef)',
+        prompt: 'Ask guests: “Have you ever tried a thick soup thickened with roasted peanuts?”',
+        svg: `<svg viewBox="0 0 64 64"><ellipse cx="32" cy="44" rx="22" ry="7" fill="#D3BC96"/><path d="M12 28c0 12 8 18 20 18s20-6 20-18H12z" fill="#B8522E"/><ellipse cx="32" cy="28" rx="20" ry="6" fill="#7D4927"/><circle cx="26" cy="27" r="3" fill="#4B2E1E"/><circle cx="36" cy="29" r="3.2" fill="#4B2E1E"/><circle cx="31" cy="25" r="2.2" fill="#2F6F4E"/><path d="M24 14c0 4 4 4 4 8M34 12c0 4 4 4 4 8" stroke="#D98E04" stroke-width="2.2" stroke-linecap="round" fill="none"/></svg>`
+      },
+      {
+        id: 'sarabba',
+        num: '2. Traditional Drink (Minuman)',
+        name: 'Sarabba Instant',
+        badge: 'Spiced Wellness Drink',
+        badgeClass: 'badge-gold',
+        origin: 'Bugis-Makassar, South Sulawesi',
+        story: 'A comforting warm Bugis-Makassar spiced beverage crafted from crushed ginger, palm sugar (gula aren), and aromatic spices—packed hygienically in instant sachets for easy hot brewing on the ship.',
+        wisdom: 'Connects to Indonesia’s Jamu & herbal wellness wisdom: warming spices used traditionally by coastal communities.',
+        allergen: '✓ Nut-Free • Halal (Check creamer/coconut label)',
+        prompt: 'Ask guests: “Does your country have a traditional warm ginger or spiced night drink?”',
+        svg: `<svg viewBox="0 0 64 64"><rect x="18" y="24" width="24" height="26" rx="5" fill="#175743"/><path d="M42 29h5a5 5 0 0 1 0 10h-5" stroke="#175743" stroke-width="3.5" fill="none"/><ellipse cx="30" cy="25" rx="12" ry="4" fill="#C97B2E"/><path d="M25 14c0 4 3 4 3 7M33 13c0 4 3 4 3 7" stroke="#D98E04" stroke-width="2.2" stroke-linecap="round" fill="none"/><circle cx="30" cy="37" r="4" fill="#F7C957"/></svg>`
+      },
+      {
+        id: 'kacang_disko',
+        num: '3. Crunchy Snack',
+        name: 'Kacang Disko',
+        badge: 'Classic Sulawesi Treat',
+        badgeClass: 'badge-terra',
+        origin: 'Sulawesi (Makassar & Manado favorite)',
+        story: 'Crunchy whole peanuts coated in a savory-spicy seasoned batter (garlic, chili, salt, and flour) and fried until golden—a beloved local snack across Sulawesi that travels well in sealed packs.',
+        wisdom: 'Demonstrates how everyday local crops (peanuts & spices) transform into shareable regional snacks.',
+        allergen: '⚠ Contains Peanuts & Wheat/Gluten • Halal',
+        prompt: 'Ask guests: “What crunchy spiced nut or bean snack is popular in your country?”',
+        svg: `<svg viewBox="0 0 64 64"><path d="M12 34c0 11 9 17 20 17s20-6 20-17H12z" fill="#175743"/><ellipse cx="32" cy="34" rx="20" ry="6" fill="#EFE4CC"/><ellipse cx="24" cy="31" rx="6" ry="4" transform="rotate(-18 24 31)" fill="#D98E04" stroke="#8F5B00" stroke-width="1.2"/><ellipse cx="34" cy="28" rx="6" ry="4" transform="rotate(14 34 28)" fill="#E5A224" stroke="#8F5B00" stroke-width="1.2"/><ellipse cx="40" cy="33" rx="5.5" ry="3.8" transform="rotate(-10 40 33)" fill="#C97719" stroke="#8F5B00" stroke-width="1.2"/><circle cx="30" cy="34" r="1.5" fill="#B8522E"/></svg>`
+      },
+      {
+        id: 'coklat_macoa',
+        num: '4. Local Dessert',
+        name: 'Coklat Macoa',
+        badge: 'Sulawesi Cacao Craft',
+        badgeClass: 'badge-green',
+        origin: 'Sulawesi Cacao Heritage',
+        story: 'Artisan Indonesian chocolate highlighting Sulawesi—Indonesia’s largest cocoa-producing island—crafted into rich bite-sized treats that close our culinary journey on a sweet, locally rooted note.',
+        wisdom: 'Highlights Food Diversity & local value-adding: celebrating Sulawesi farmers from cacao pod to finished dessert.',
+        allergen: '✓ Halal (Check dairy/milk & possible nut traces on label)',
+        prompt: 'Ask guests: “Did you know Sulawesi is one of Southeast Asia’s top cacao-growing islands?”',
+        svg: `<svg viewBox="0 0 64 64"><rect x="16" y="14" width="32" height="38" rx="4" fill="#4B2E1E"/><rect x="20" y="18" width="10" height="10" rx="1.5" fill="#6D452F"/><rect x="34" y="18" width="10" height="10" rx="1.5" fill="#6D452F"/><rect x="20" y="31" width="10" height="10" rx="1.5" fill="#6D452F"/><rect x="34" y="31" width="10" height="10" rx="1.5" fill="#6D452F"/><path d="M15 36h34v16a3 3 0 0 1-3 3H18a3 3 0 0 1-3-3V36z" fill="#D98E04"/><rect x="22" y="42" width="20" height="5" rx="2" fill="#FFFDF7" opacity="0.7"/></svg>`
+      }
+    ];
+
+    const QUIZ_DATA = [
+      {
+        tag: '🌶️ Secret Ingredient',
+        q: 'Which surprising ingredient gives Coto Makassar its rich, creamy nutty broth?',
+        options: [
+          'Roasted Peanuts (Kacang Tanah)',
+          'Sweet Condensed Milk',
+          'Fresh Turmeric & Pandan',
+          'Coconut Vinegar'
+        ],
+        answer: 0,
+        explain: 'Bingo! Coto Makassar blends Bumbu Putih with coriander, cumin, and roasted peanuts — which is why we also flag the peanut allergen!'
+      },
+      {
+        tag: '🌿 North Sulawesi',
+        q: 'Ayam Woku from Minahasa gets its vibrant yellow hue and fresh aroma from which paste?',
+        options: [
+          'Bumbu Dasar Merah (Red Paste)',
+          'Bumbu Dasar Kuning (Yellow Paste) + Fresh Leaves',
+          'Bumbu Dasar Putih (White Paste)',
+          'Soy & Oyster Sauce'
+        ],
+        answer: 1,
+        explain: 'Yes! Turmeric-based Yellow Paste plus kaffir lime leaves, pandan, lemongrass, and lemon basil (kemangi) make Ayam Woku unforgettable!'
+      },
+      {
+        tag: '♻️ Zero-Waste Wisdom',
+        q: 'Why are Sulawesi’s Burasa & Ketupat wrapped in banana or young coconut leaves?',
+        options: [
+          'Only to dye the rice bright green',
+          'Because boiling rice in plastic is faster',
+          'They infuse natural aroma & replace single-use plastic!',
+          'To make the rice taste super spicy'
+        ],
+        answer: 2,
+        explain: 'Spot on! Natural leaf wrapping adds fragrance, keeps portions tidy, and practices plastic-free zero-waste culinary wisdom.'
+      },
+      {
+        tag: '⚠ Booth Allergen Check',
+        q: 'A PY friend with a PEANUT ALLERGY visits our Sulawesi booth. Which item is nut-free to offer first?',
+        options: [
+          'Kacang Disko (Crispy Spiced Peanuts)',
+          'Coto Makassar Instant (MSME)',
+          'Sarabba Instant (Warm Ginger & Palm Sugar Drink)',
+          'Peanut Sambal Dip'
+        ],
+        answer: 2,
+        explain: 'Great call! Both Coto Makassar Instant and Kacang Disko contain peanuts, whereas Sarabba Instant is a warming nut-free ginger drink!'
+      },
+      {
+        tag: '🍫 Sulawesi Cacao',
+        q: 'Why are we serving Coklat Macoa as our Sulawesi dessert?',
+        options: [
+          'Because chocolate is imported from Europe only',
+          'Sulawesi is Indonesia’s cacao heartland—supporting local farmers!',
+          'It is made out of sago pearls',
+          'It contains spicy bird’s eye chili only'
+        ],
+        answer: 1,
+        explain: 'Correct! Sulawesi is one of Southeast Asia’s largest cocoa-growing islands—Coklat Macoa celebrates local value-added artisan cacao!'
+      },
+      {
+        tag: '🥣 Rare MSME Craft',
+        q: 'What makes our Coto Makassar Instant special compared to regular instant noodles?',
+        options: [
+          'It is an authentic small-batch UMKM/MSME open-PO dish—not noodles!',
+          'It is served completely dry like crackers',
+          'It has zero spices inside',
+          'It is made from instant ramen seasoning'
+        ],
+        answer: 0,
+        explain: 'Yes! Our Coto Makassar Instant is a rare, small-batch local MSME open-PO craft bringing authentic Makassar flavor onto the ship!'
+      }
+    ];
+
+    /* ============================================================
+       TAB SWITCHING
+       ============================================================ */
+    function switchTab(tabId) {
+      document.querySelectorAll('.tab-btn[data-tab]').forEach(b => {
+        b.classList.toggle('active', b.dataset.tab === tabId);
+      });
+      document.querySelectorAll('.view-panel').forEach(p => {
+        p.classList.toggle('active', p.id === `tab-${tabId}`);
+      });
+    }
+
+    document.querySelectorAll('.tab-btn[data-tab]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        playTone(480, 0.06);
+        switchTab(btn.dataset.tab);
+      });
+    });
+
+    /* ============================================================
+       MODE 1: 3D DIORAMA MAP CAMERA LOGIC
+       ============================================================ */
+    const dioramaWorld = document.getElementById('dioramaWorld');
+    const mapDragArea = document.getElementById('mapDragArea');
+    const detailDrawer = document.getElementById('detailDrawer');
+    const zoomTag = document.getElementById('zoomTag');
+    const mapIntroBox = document.getElementById('mapIntroBox');
+    const toggle3DBtn = document.getElementById('toggle3DBtn');
+
+    let is3DMode = true;
+    let cam = { scale: 1, x: 0, y: 0, rx: 24, ry: -5 };
+
+    function applyCamera(instant = false) {
+      if (instant) dioramaWorld.classList.add('no-anim');
+      else dioramaWorld.classList.remove('no-anim');
+
+      cam.scale = Math.max(0.8, Math.min(2.6, cam.scale));
+      const rx = is3DMode ? cam.rx : 0;
+      const ry = is3DMode ? cam.ry : 0;
+
+      dioramaWorld.style.transform =
+        `translate3d(${cam.x}px, ${cam.y}px, 0px) scale(${cam.scale}) rotateX(${rx}deg) rotateY(${ry}deg)`;
+      zoomTag.textContent = `${Math.round(cam.scale * 100)}%`;
+    }
+
+    function resetToFullIsland() {
+      cam = { scale: 1, x: 0, y: 0, rx: 24, ry: -5 };
+      applyCamera(false);
+      detailDrawer.classList.remove('open');
+      detailDrawer.setAttribute('aria-hidden', 'true');
+      mapIntroBox.style.opacity = '1';
+      mapIntroBox.style.pointerEvents = 'auto';
+      document.querySelectorAll('.hotspot-3d').forEach(h => h.classList.remove('selected'));
+      document.querySelectorAll('.quick-chip').forEach(c => c.classList.remove('active'));
+    }
+
+    function focusSpot(spotKey) {
+      switchTab('map');
+      const data = MAP_SPOTS[spotKey];
+      if (!data) return;
+
+      playTone(550, 0.08);
+      unlockStamp(data.stampKey);
+
+      document.querySelectorAll('.hotspot-3d').forEach(h => {
+        h.classList.toggle('selected', h.dataset.spot === spotKey);
+      });
+      document.querySelectorAll('.quick-chip').forEach(c => {
+        c.classList.toggle('active', c.dataset.jump === spotKey);
+      });
+
+      const isMobile = window.innerWidth <= 860;
+      cam = isMobile
+        ? { scale: 1.55, x: data.cam.x * 0.45 + 50, y: data.cam.y * 0.55 - 80, rx: 14, ry: 0 }
+        : { ...data.cam };
+      applyCamera(false);
+      mapIntroBox.style.opacity = '0';
+      mapIntroBox.style.pointerEvents = 'none';
+
+      detailDrawer.innerHTML = `
+        <div class="drawer-top-bar">
+          <div>
+            <span class="detail-badge ${data.badgeClass}">${data.badgeText}</span>
+            <h2 class="detail-title">${data.title}</h2>
+            <div class="detail-sub">${data.sub}</div>
+          </div>
+          <button class="close-drawer-btn" onclick="resetToFullIsland()">✕ Zoom Out</button>
+        </div>
+
+        <div class="detail-photo">
+          <img src="${data.img}" alt="${data.title}" />
+        </div>
+
+        <ul class="detail-facts">
+          ${data.facts.map(f => `<li>${f}</li>`).join('')}
+        </ul>
+
+        <div class="prompt-callout">${data.prompt}</div>
+
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          ${data.mission ? `<button class="primary-btn" onclick="openMission('${data.mission}')">🥣 Grind Spices in 3D Lab →</button>` : ''}
+          <button class="primary-btn gold" onclick="switchTab('booth')">🍽️ 4-Item Booth Menu</button>
+          <button class="primary-btn emerald" onclick="resetToFullIsland()">🗺️ Full Island</button>
+        </div>
+      `;
+      detailDrawer.classList.add('open');
+      detailDrawer.setAttribute('aria-hidden', 'false');
+    }
+
+    document.querySelectorAll('.hotspot-3d').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        focusSpot(btn.dataset.spot);
+      });
+    });
+
+    document.querySelectorAll('.quick-chip').forEach(chip => {
+      chip.addEventListener('click', () => focusSpot(chip.dataset.jump));
+    });
+
+    toggle3DBtn.addEventListener('click', () => {
+      is3DMode = !is3DMode;
+      toggle3DBtn.classList.toggle('active-mode', is3DMode);
+      toggle3DBtn.textContent = is3DMode ? '📐 3D Tilt' : '🗺️ Flat 2D';
+      playTone(is3DMode ? 620 : 440, 0.07);
+      applyCamera(false);
+    });
+
+    document.getElementById('zoomInBtn').addEventListener('click', () => {
+      cam.scale = Math.min(2.6, cam.scale + 0.3);
+      applyCamera(false);
+    });
+
+    document.getElementById('zoomOutBtn').addEventListener('click', () => {
+      cam.scale = Math.max(0.8, cam.scale - 0.3);
+      if (cam.scale <= 1.05) { cam.x = 0; cam.y = 0; }
+      applyCamera(false);
+    });
+
+    document.getElementById('resetViewBtn').addEventListener('click', resetToFullIsland);
+
+    mapDragArea.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      const delta = e.deltaY < 0 ? 0.16 : -0.16;
+      cam.scale = Math.max(0.8, Math.min(2.6, cam.scale + delta));
+      if (cam.scale <= 1.02) { cam.x = 0; cam.y = 0; }
+      applyCamera(false);
+    }, { passive: false });
+
+    // Drag to pan + subtly orbit 3D angle!
+    let isDragging = false;
+    let dragStart = { x: 0, y: 0 };
+    let camStart = { x: 0, y: 0, rx: 24, ry: -5 };
+
+    mapDragArea.addEventListener('mousedown', (e) => {
+      if (e.target.closest('.hotspot-3d')) return;
+      isDragging = true;
+      mapDragArea.classList.add('dragging');
+      dragStart = { x: e.clientX, y: e.clientY };
+      camStart = { ...cam };
+    });
+
+    window.addEventListener('mousemove', (e) => {
+      if (!isDragging) return;
+      const dx = e.clientX - dragStart.x;
+      const dy = e.clientY - dragStart.y;
+      if (cam.scale <= 1.15 && is3DMode) {
+        // Orbit tilt when zoomed out
+        cam.ry = Math.max(-22, Math.min(22, camStart.ry + dx * 0.08));
+        cam.rx = Math.max(6, Math.min(42, camStart.rx - dy * 0.08));
+      } else {
+        cam.x = Math.max(-420, Math.min(420, camStart.x + dx));
+        cam.y = Math.max(-420, Math.min(420, camStart.y + dy));
+      }
+      applyCamera(true);
+    });
+
+    window.addEventListener('mouseup', () => {
+      if (!isDragging) return;
+      isDragging = false;
+      mapDragArea.classList.remove('dragging');
+    });
+
+    function openMission(missionKey) {
+      setMission(missionKey);
+      switchTab('lab');
+    }
+
+    /* ============================================================
+       MODE 2: 5-STEP INTERACTIVE COOKING GAME
+       1 = Gather Spices | 2 = Grind Cobek | 3 = Sauté Stove | 4 = Simmer & Wrap | 5 = Serve!
+       ============================================================ */
+    let activeMission = 'coto';
+    let picked = [];
+    let labStage = 1;
+    let grindPct = 0;
+    let stoveLit = false;
+    let sautePct = 0;
+    let simmerStepsDone = 0;
+    let allergenVerified = false;
+
+    const SIMMER_STEPS = {
+      coto: [
+        { icon: '🥩', label: 'Add beef & simmer in rich peanut-spice broth', note: 'Slow-simmering melds Bumbu Putih with roasted peanuts and warm spices.' },
+        { icon: '🌿', label: 'Wrap Burasa & Ketupat in banana & coconut leaves', note: 'Food Security + Zero-Waste: natural leaves replace single-use plastic!' },
+        { icon: '🍋', label: 'Garnish with fried shallots, scallions & fresh lime', note: 'Bright lime cuts the richness of the nutty broth!' }
+      ],
+      woku: [
+        { icon: '🍗', label: 'Add chicken pieces & coat in golden Bumbu Kuning', note: 'Turmeric & ginger infuse deep warmth into every piece.' },
+        { icon: '🌿', label: 'Toss in fresh kaffir lime, pandan & kemangi leaves', note: 'Signature Minahasa herbal freshness—never overcook the leaves!' },
+        { icon: '🍃', label: 'Line rustic earthenware dish with fresh banana leaf', note: 'Natural leaf liner adds fragrance and eliminates plastic serving ware.' }
+      ]
+    };
+
+    function setMission(m) {
+      activeMission = m;
+      picked = [];
+      labStage = 1;
+      grindPct = 0;
+      stoveLit = false;
+      sautePct = 0;
+      simmerStepsDone = 0;
+      allergenVerified = false;
+      document.querySelectorAll('.mission-btn').forEach(b => {
+        b.classList.toggle('active', b.dataset.mission === m);
+      });
+      setToast(`Step 1/5 — Pick the <strong>${MISSIONS[m].required.length} ingredients</strong> for <strong>${MISSIONS[m].title}</strong>!`, 'normal');
+      renderLab();
+    }
+
+    function setToast(html, type) {
+      const el = document.getElementById('labFeedback');
+      el.className = 'feedback-toast' + (type === 'error' ? ' error' : type === 'success' ? ' success' : '');
+      el.innerHTML = html;
+    }
+
+    function handleSpiceClick(spiceId, tileEl) {
+      if (labStage !== 1) return;
+      const mission = MISSIONS[activeMission];
+      const spice = SPICES.find(s => s.id === spiceId);
+
+      if (picked.includes(spiceId)) {
+        setToast(`<strong>${spice.name}</strong> is already inside the cobek (${spice.role}).`, 'normal');
+        return;
+      }
+
+      if (mission.required.includes(spiceId)) {
+        picked.push(spiceId);
+        playTone(540 + picked.length * 35, 0.07, 'sine', 0.06);
+        addXP(10, `spice_${activeMission}_${spiceId}`);
+        setToast(`✓ Added <strong>${spice.name}</strong> — <em>${spice.role}</em>! (+10 XP)`, 'success');
+        renderLab();
+      } else {
+        playTone(220, 0.14, 'sawtooth', 0.05);
+        tileEl.classList.add('wrong-shake');
+        setTimeout(() => tileEl.classList.remove('wrong-shake'), 380);
+        const other = activeMission === 'coto' ? 'Ayam Woku (North Sulawesi)' : 'Coto Makassar (South Sulawesi)';
+        setToast(`Oops! <strong>${spice.name}</strong> belongs to <strong>${other}</strong>, not ${mission.title}.`, 'error');
+      }
+    }
+
+    function thumpGrind() {
+      if (labStage !== 2) return;
+      const pestle = document.getElementById('pestle3d');
+      if (pestle) {
+        pestle.classList.add('thump');
+        setTimeout(() => pestle.classList.remove('thump'), 140);
+      }
+      playTone(180 + grindPct * 3, 0.08, 'triangle', 0.09);
+      grindPct = Math.min(100, grindPct + 25);
+      const fill = document.getElementById('grindFill');
+      if (fill) fill.style.width = `${grindPct}%`;
+      const pctLabel = document.getElementById('grindPctLabel');
+      if (pctLabel) pctLabel.textContent = `${grindPct}% Ground into Paste`;
+
+      if (grindPct >= 100) {
+        setTimeout(() => {
+          labStage = 3;
+          stoveLit = false;
+          sautePct = 0;
+          addXP(35, `paste_${activeMission}`);
+          playTone(700, 0.12, 'triangle', 0.08);
+          setToast(`✨ Step 2 Complete! <strong>${MISSIONS[activeMission].pasteName}</strong> is blended (+35 XP). Now light the stove &amp; sauté!`, 'success');
+          renderLab();
+        }, 240);
+      }
+    }
+
+    function toggleStove() {
+      if (labStage !== 3) return;
+      stoveLit = true;
+      playTone(320, 0.1, 'sine', 0.07);
+      setToast(`🔥 Burner ON (Medium Heat)! Now tap the wok <strong>3 times</strong> to stir &amp; release the aroma!`, 'normal');
+      renderLab();
+    }
+
+    function stirWok() {
+      if (labStage !== 3) return;
+      if (!stoveLit) {
+        toggleStove();
+        return;
+      }
+      const wok = document.getElementById('wokPot');
+      const spat = document.getElementById('spatula3d');
+      if (wok) { wok.classList.add('stirring'); setTimeout(() => wok.classList.remove('stirring'), 160); }
+      if (spat) { spat.classList.add('stir'); setTimeout(() => spat.classList.remove('stir'), 160); }
+      playTone(420 + sautePct * 2.5, 0.08, 'sine', 0.07);
+      sautePct = Math.min(100, sautePct + 34);
+      const fill = document.getElementById('sauteFill');
+      if (fill) fill.style.width = `${sautePct}%`;
+      const lbl = document.getElementById('sauteLabel');
+      if (lbl) lbl.textContent = `${sautePct}% Fragrant & Toasted`;
+
+      if (sautePct >= 100) {
+        setTimeout(() => {
+          labStage = 4;
+          simmerStepsDone = 0;
+          addXP(35, `saute_${activeMission}`);
+          playTone(760, 0.12, 'triangle', 0.08);
+          setToast(`🔥 Step 3 Complete! Aromatics are fragrant (+35 XP). Now simmer, wrap &amp; garnish!`, 'success');
+          renderLab();
+        }, 260);
+      }
+    }
+
+    function doSimmerStep(idx) {
+      if (labStage !== 4 || idx !== simmerStepsDone) return;
+      const stepObj = SIMMER_STEPS[activeMission][idx];
+      simmerStepsDone++;
+      playTone(580 + idx * 60, 0.09, 'triangle', 0.08);
+      addXP(15, `simmer_${activeMission}_${idx}`);
+      setToast(`${stepObj.icon} ${stepObj.note} (+15 XP)`, 'success');
+      renderLab();
+    }
+
+    function verifyAllergen(choice) {
+      const correctChoice = activeMission === 'coto' ? 'peanuts' : 'nutfree';
+      if (choice === correctChoice) {
+        allergenVerified = true;
+        playTone(784, 0.14, 'triangle', 0.09);
+        addXP(50, `serve_${activeMission}`);
+        unlockStamp(MISSIONS[activeMission].stampKey);
+        setToast(`🎉 Safety Verified &amp; Served! You unlocked the Sulawesi Passport Stamp (+50 XP)!`, 'success');
+        renderLab();
+      } else {
+        playTone(210, 0.14, 'sawtooth', 0.06);
+        setToast(
+          activeMission === 'coto'
+            ? `Careful! <strong>Coto Makassar</strong> uses roasted peanuts (and coconut milk in Burasa)—always warn guests!`
+            : `Check again! <strong>Ayam Woku</strong> uses turmeric &amp; fresh herbs—it is completely nut-free!`,
+          'error'
+        );
+      }
+    }
+
+    function renderLab() {
+      const mission = MISSIONS[activeMission];
+      const grid = document.getElementById('spicesGrid');
+      grid.innerHTML = '';
+
+      SPICES.forEach(sp => {
+        const btn = document.createElement('button');
+        btn.className = 'spice-tile' + (picked.includes(sp.id) ? ' picked' : '');
+        btn.innerHTML = `
+          <img src="${sp.img}" alt="${sp.name}" />
+          <div class="spice-name">${sp.name}</div>
+          <div class="spice-role-mini">${sp.role}</div>
+        `;
+        btn.addEventListener('click', () => handleSpiceClick(sp.id, btn));
+        grid.appendChild(btn);
+      });
+
+      document.getElementById('pickedCounter').textContent = `${picked.length} / ${mission.required.length} added`;
+
+      [1, 2, 3, 4, 5].forEach(n => {
+        const el = document.getElementById(`step${n}Pill`);
+        if (!el) return;
+        el.className = 'step-pill ' + (labStage === n ? (n === 5 && allergenVerified ? 'done' : 'current') : labStage > n ? 'done' : '');
+      });
+
+      const stage = document.getElementById('mortarStage');
+      const btn = document.getElementById('processBtn');
+
+      if (labStage === 1 || labStage === 2) {
+        const imgs = picked.map(id => {
+          const sp = SPICES.find(s => s.id === id);
+          return `<img class="mini-in" src="${sp.img}" alt="${sp.name}" title="${sp.name}" />`;
+        }).join('');
+
+        stage.innerHTML = `
+          <div class="cobek-scene" id="cobekScene" onclick="thumpGrind()">
+            <div class="pestle-3d" id="pestle3d"></div>
+            <div class="mortar-bowl" id="mortarBowl">
+              ${imgs || '<span style="color:#E7DCC8; font-size:12px; font-weight:700;">Empty 3D Stone Cobek</span>'}
+            </div>
+          </div>
+          ${labStage === 2 ? `
+            <div class="grind-meter-wrap"><div class="grind-meter-fill" id="grindFill" style="width:${grindPct}%"></div></div>
+            <p id="grindPctLabel" style="font-size:12.5px; font-weight:800; color:var(--terracotta);">${grindPct}% Ground — Tap the 3D Cobek or button to pound!</p>
+          ` : `
+            <p style="font-size:12.8px; color:var(--text-muted); max-width:340px;">
+              <strong>Step 1:</strong> Tap <strong>${mission.required.length} ingredients</strong> on the left tray to fill the 3D mortar.
+            </p>
+          `}
+        `;
+
+        if (labStage === 2) {
+          btn.disabled = false;
+          btn.textContent = '🔨 Pound & Grind Spices!';
+        } else if (picked.length === mission.required.length) {
+          btn.disabled = false;
+          btn.textContent = '🥣 Step 2: Grind in 3D Cobek →';
+        } else {
+          btn.disabled = true;
+          btn.textContent = `Add ${mission.required.length - picked.length} more ingredient(s)`;
+        }
+      } else if (labStage === 3) {
+        const pasteBg = activeMission === 'coto'
+          ? 'linear-gradient(135deg, #EADBC0, #C8AF84)'
+          : 'linear-gradient(135deg, #F7C957, #D98E04)';
+        stage.innerHTML = `
+          <div class="stove-scene" onclick="stirWok()">
+            <div class="steam-layer ${stoveLit ? 'active' : ''}">
+              <div class="steam-puff"></div><div class="steam-puff"></div><div class="steam-puff"></div>
+            </div>
+            <div class="wok-pot" id="wokPot">
+              <div class="spatula-3d" id="spatula3d"></div>
+              <div class="wok-contents" style="background:${pasteBg}; color:#3A2200;">
+                ${stoveLit ? 'Sizzling Paste!' : 'Paste Ready'}
+              </div>
+            </div>
+            <div class="burner-base ${stoveLit ? 'lit' : ''}">
+              <div class="flame-dot"></div><div class="flame-dot"></div><div class="flame-dot"></div><div class="flame-dot"></div><div class="flame-dot"></div>
+            </div>
+          </div>
+          <div class="grind-meter-wrap"><div class="grind-meter-fill" id="sauteFill" style="width:${sautePct}%"></div></div>
+          <p id="sauteLabel" style="font-size:12.5px; font-weight:800; color:var(--terracotta);">
+            ${stoveLit ? `${sautePct}% Fragrant — Tap the wok to stir &amp; sauté!` : 'Step 3: Light the stove flame to sauté your spice paste!'}
+          </p>
+        `;
+        btn.disabled = false;
+        btn.textContent = stoveLit ? '🥄 Stir Spice Paste in Wok!' : '🔥 Light Stove (Medium Heat)';
+      } else if (labStage === 4) {
+        const steps = SIMMER_STEPS[activeMission];
+        stage.innerHTML = `
+          <div style="font-family:var(--font-display); font-size:17px; font-weight:800; color:var(--emerald-dark);">
+            Step 4: Simmer, Wrap &amp; Garnish
+          </div>
+          <div class="prep-checklist">
+            ${steps.map((st, idx) => {
+              const isDone = idx < simmerStepsDone;
+              const isDisabled = idx > simmerStepsDone;
+              return `
+                <button class="prep-step-btn ${isDone ? 'done' : ''}" ${isDone || isDisabled ? 'disabled' : ''} onclick="doSimmerStep(${idx})">
+                  <span>${st.icon} ${st.label}</span>
+                  <span>${isDone ? '✓ Done' : idx === simmerStepsDone ? 'Tap →' : 'Wait'}</span>
+                </button>
+              `;
+            }).join('')}
+          </div>
+        `;
+        if (simmerStepsDone >= steps.length) {
+          btn.disabled = false;
+          btn.textContent = '🍽️ Step 5: Plate & Allergen Check →';
+        } else {
+          btn.disabled = true;
+          btn.textContent = `Complete cooking steps (${simmerStepsDone}/${steps.length})`;
+        }
+      } else if (labStage === 5) {
+        if (!allergenVerified) {
+          stage.innerHTML = `
+            <span class="detail-badge badge-gold">Step 5: Final Booth Safety Check</span>
+            <h3 style="font-family:var(--font-display); font-size:18px; color:var(--spice-brown);">
+              Before serving <em>${mission.title}</em> to your international guest, which allergen label applies?
+            </h3>
+            <div style="display:grid; gap:8px; width:100%; max-width:340px;">
+              <button class="opt-btn" onclick="verifyAllergen('peanuts')">⚠ Contains Peanuts (plus Coconut in Burasa) • Halal</button>
+              <button class="opt-btn" onclick="verifyAllergen('nutfree')">✓ Nut-Free • Dairy-Free • Gluten-Free • Halal</button>
+            </div>
+          `;
+          btn.disabled = true;
+          btn.textContent = 'Select the right allergen tag above';
+        } else {
+          stage.innerHTML = `
+            <div class="dish-reveal">
+              <img src="${mission.dishImg}" alt="${mission.title}" />
+            </div>
+            <div>
+              <span class="detail-badge badge-green">★ Dish Plated &amp; Stamp Unlocked!</span>
+              <h3 style="font-family:var(--font-display); font-size:21px; color:var(--spice-brown);">${mission.title} Served!</h3>
+              <p style="font-size:12.5px; color:var(--text-main); max-width:380px; line-height:1.42; margin-top:4px;">
+                ${mission.dishSummary}
+              </p>
+            </div>
+          `;
+          btn.disabled = false;
+          btn.textContent = activeMission === 'coto' ? '🌿 Cook Ayam Woku Next →' : '🥣 Cook Coto Makassar Next →';
+        }
+      }
+    }
+
+    document.getElementById('processBtn').addEventListener('click', () => {
+      if (labStage === 1) {
+        labStage = 2;
+        grindPct = 0;
+        setToast(`Step 2/5 — Tap the <strong>3D Cobek</strong> 4 times to grind the spices into paste!`, 'normal');
+        renderLab();
+      } else if (labStage === 2) {
+        thumpGrind();
+      } else if (labStage === 3) {
+        if (!stoveLit) toggleStove();
+        else stirWok();
+      } else if (labStage === 4) {
+        labStage = 5;
+        setToast(`Step 5/5 — Verify the allergen label before serving to your PY guest!`, 'normal');
+        renderLab();
+      } else {
+        setMission(activeMission === 'coto' ? 'woku' : 'coto');
+      }
+    });
+
+    document.querySelectorAll('.mission-btn').forEach(b => {
+      b.addEventListener('click', () => setMission(b.dataset.mission));
+    });
+
+    document.getElementById('resetLabBtn').addEventListener('click', () => setMission(activeMission));
+    document.getElementById('autoFillBtn').addEventListener('click', () => {
+      picked = [...MISSIONS[activeMission].required];
+      labStage = 1;
+      playTone(620, 0.08);
+      setToast(`⚡ All ${picked.length} spices added! Click <strong>Step 2: Grind in 3D Cobek</strong>.`, 'success');
+      renderLab();
+    });
+
+    /* ============================================================
+       MODE 3: KAHOOT-STYLE LIVE QUIZ GAME LOGIC
+       ============================================================ */
+    let qIndex = 0;
+    let score = 0;
+    let streak = 0;
+    let maxStreak = 0;
+    let answered = false;
+    let timerEnabled = false;
+    let timeLeft = 15;
+    let timerInterval = null;
+    const SHAPES = ['▲ A', '◆ B', '● C', '■ D'];
+
+    function clearQuizTimer() {
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+      }
+    }
+
+    function toggleQuizTimer() {
+      timerEnabled = !timerEnabled;
+      renderQuiz();
+    }
+
+    function renderQuiz() {
+      clearQuizTimer();
+      const wrap = document.getElementById('quizContainer');
+      if (!wrap) return;
+
+      if (qIndex >= QUIZ_DATA.length) {
+        const pct = Math.round((score / QUIZ_DATA.length) * 100);
+        wrap.innerHTML = `
+          <div style="text-align:center; padding:16px 8px;">
+            <span class="detail-badge badge-green">🏆 Quiz Game Complete!</span>
+            <h2 class="quiz-q" style="font-size:28px; margin-top:8px;">Final Score: ${score} / ${QUIZ_DATA.length} (${pct}%)</h2>
+            <p style="font-size:15px; font-weight:700; color:var(--terracotta); margin-bottom:12px;">
+              🔥 Best Streak: ${maxStreak} in a row!
+            </p>
+            <p style="font-size:14px; color:var(--text-muted); max-width:540px; margin:0 auto 20px auto; line-height:1.5;">
+              Awesome job exploring Sulawesi’s Coto Makassar Instant, Ayam Woku, Sarabba, Kacang Disko, Coklat Macoa &amp; Zero-Waste wisdom!
+            </p>
+            <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
+              <button class="primary-btn" onclick="qIndex=0; score=0; streak=0; maxStreak=0; answered=false; renderQuiz();">🔁 Play Quiz Again</button>
+              <button class="primary-btn gold" onclick="switchTab('booth')">🍽️ View 4 Booth Items</button>
+              <button class="primary-btn emerald" onclick="switchTab('map')">🗺️ Back to 3D Map</button>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      const item = QUIZ_DATA[qIndex];
+      timeLeft = 15;
+
+      wrap.innerHTML = `
+        <div class="quiz-hud-bar">
+          <div class="quiz-stats">
+            <span class="detail-badge badge-gold" style="margin:0;">Question ${qIndex + 1} / ${QUIZ_DATA.length}</span>
+            <span class="detail-badge badge-green" style="margin:0;">${item.tag}</span>
+            <span class="streak-pill ${streak >= 2 ? 'hot' : ''}">🔥 Streak: ${streak}</span>
+          </div>
+          <div style="display:flex; align-items:center; gap:8px;">
+            <span style="font-size:13px; font-weight:800; color:var(--emerald-dark);">Score: ${score}</span>
+            <button class="ghost-btn" onclick="toggleQuizTimer()">${timerEnabled ? '⏱️ 15s Timer ON' : '⏱️ Timer OFF'}</button>
+          </div>
+        </div>
+
+        ${timerEnabled ? `
+          <div class="timer-track"><div class="timer-fill" id="timerFill"></div></div>
+        ` : ''}
+
+        <h2 class="quiz-q">${item.q}</h2>
+
+        <div class="quiz-grid-2x2">
+          ${item.options.map((opt, idx) => `
+            <button class="opt-tile c${idx}" data-idx="${idx}">
+              <span class="opt-shape">${SHAPES[idx]}</span>
+              <span>${opt}</span>
+            </button>
+          `).join('')}
+        </div>
+
+        <div class="feedback-toast" id="quizFeedback" style="text-align:center;">
+          Pick an answer tile above! Correct answers earn <strong>+30 XP</strong> (plus streak bonus!).
+        </div>
+
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <button class="ghost-btn" onclick="qIndex=0; score=0; streak=0; answered=false; renderQuiz();">↺ Restart</button>
+          <button class="primary-btn emerald" id="nextQBtn" disabled>
+            ${qIndex + 1 === QUIZ_DATA.length ? '🏆 See Final Score →' : 'Next Question →'}
+          </button>
+        </div>
+      `;
+
+      function lockAnswer(chosenIdx, timedOut = false) {
+        if (answered) return;
+        answered = true;
+        clearQuizTimer();
+        const fb = document.getElementById('quizFeedback');
+        wrap.querySelectorAll('.opt-tile').forEach((b, i) => {
+          b.disabled = true;
+          if (i === item.answer) b.classList.add('is-correct');
+          else if (i === chosenIdx) b.classList.add('is-wrong');
+          else b.classList.add('dimmed');
+        });
+
+        if (!timedOut && chosenIdx === item.answer) {
+          score++;
+          streak++;
+          if (streak > maxStreak) maxStreak = streak;
+          const bonus = streak >= 2 ? 15 : 0;
+          addXP(30 + bonus, `quiz_${qIndex}`);
+          playTone(720, 0.1, 'triangle', 0.08);
+          setTimeout(() => playTone(880, 0.12, 'triangle', 0.07), 90);
+          fb.className = 'feedback-toast success';
+          fb.innerHTML = `<strong>🎉 Correct! (+${30 + bonus} XP)</strong> — ${item.explain}`;
+        } else {
+          streak = 0;
+          playTone(220, 0.15, 'sawtooth', 0.05);
+          fb.className = 'feedback-toast error';
+          fb.innerHTML = `<strong>${timedOut ? '⏰ Time’s Up!' : '😅 Not quite!'}</strong> — ${item.explain}`;
+        }
+        document.getElementById('nextQBtn').disabled = false;
+      }
+
+      wrap.querySelectorAll('.opt-tile').forEach(btn => {
+        btn.addEventListener('click', () => lockAnswer(Number(btn.dataset.idx), false));
+      });
+
+      document.getElementById('nextQBtn').addEventListener('click', () => {
+        qIndex++;
+        answered = false;
+        renderQuiz();
+      });
+
+      if (timerEnabled) {
+        const fillEl = document.getElementById('timerFill');
+        timerInterval = setInterval(() => {
+          timeLeft -= 0.25;
+          if (fillEl) fillEl.style.width = `${Math.max(0, (timeLeft / 15) * 100)}%`;
+          if (timeLeft <= 0) lockAnswer(-1, true);
+        }, 250);
+      }
+    }
+
+    /* ============================================================
+       MODE 1B: 4-ITEM BOOTH TASTING MENU LOGIC
+       ============================================================ */
+    let activeBoothItem = 'coto_instant';
+
+    function selectBoothItem(id, awardXP = true) {
+      activeBoothItem = id;
+      const item = BOOTH_MENU.find(x => x.id === id) || BOOTH_MENU[0];
+      if (awardXP) {
+        playTone(600, 0.08, 'triangle', 0.07);
+        addXP(20, `booth_${id}`);
+      }
+      renderBoothMenu();
+    }
+
+    function renderBoothMenu() {
+      const grid = document.getElementById('boothGrid');
+      const detail = document.getElementById('boothDetail');
+      if (!grid || !detail) return;
+
+      grid.innerHTML = BOOTH_MENU.map(item => `
+        <div class="tasting-card ${item.id === activeBoothItem ? 'selected' : ''}" onclick="selectBoothItem('${item.id}', true)">
+          <div class="tasting-icon">${item.svg}</div>
+          <div>
+            <span class="detail-badge ${item.badgeClass}" style="margin-bottom:4px;">${item.num}</span>
+            <h3 style="font-family:var(--font-display); font-size:16.5px; color:var(--spice-brown); line-height:1.15;">${item.name}</h3>
+            <p style="font-size:11px; font-weight:700; color:var(--text-muted); margin-top:3px;">${item.badge}</p>
+          </div>
+          <span style="font-size:11px; font-weight:800; color:var(--emerald);">Tap for details &amp; allergens →</span>
+        </div>
+      `).join('');
+
+      const cur = BOOTH_MENU.find(x => x.id === activeBoothItem) || BOOTH_MENU[0];
+      detail.innerHTML = `
+        <div>
+          <span class="detail-badge ${cur.badgeClass}">${cur.num} • ${cur.origin}</span>
+          <h3 style="font-family:var(--font-display); font-size:23px; color:var(--spice-brown); margin-bottom:6px;">${cur.name}</h3>
+          <p style="font-size:13px; line-height:1.48; color:var(--text-main); margin-bottom:8px;">${cur.story}</p>
+          <p style="font-size:12.5px; line-height:1.45; color:var(--emerald-dark);"><strong>Why It Fits Our Theme:</strong> ${cur.wisdom}</p>
+        </div>
+        <div style="display:flex; flex-direction:column; gap:10px;">
+          <div class="feedback-toast ${cur.allergen.includes('⚠') ? 'error' : 'success'}" style="min-height:auto;">
+            <strong>Allergen &amp; Dietary Check:</strong><br/>${cur.allergen}
+          </div>
+          <div class="prompt-callout">
+            💬 <strong>Host Conversation Starter:</strong><br/>${cur.prompt}
+          </div>
+        </div>
+      `;
+    }
+
+    /* ============================================================
+       INIT
+       ============================================================ */
+    applyCamera(true);
+    setMission('coto');
+    renderBoothMenu();
+    renderQuiz();
+
+    const params = new URLSearchParams(location.search);
+    const urlTab = params.get('tab');
+    const urlSpot = params.get('spot');
+    if (urlSpot && MAP_SPOTS[urlSpot]) {
+      focusSpot(urlSpot);
+    } else if (urlTab && ['map', 'booth', 'lab', 'quiz'].includes(urlTab)) {
+      switchTab(urlTab);
+      if (urlTab === 'lab' && params.get('demo') === '1') {
+        picked = [...MISSIONS.coto.required];
+        const stepParam = Number(params.get('step') || '2');
+        labStage = stepParam;
+        grindPct = 50;
+        stoveLit = true;
+        sautePct = 68;
+        simmerStepsDone = 1;
+        renderLab();
+      }
+    }
+  </script>
+</body>
+</html>

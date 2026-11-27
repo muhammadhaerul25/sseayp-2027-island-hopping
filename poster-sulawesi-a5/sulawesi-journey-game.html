@@ -1,0 +1,2645 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dis(h)cover Sulawesi — 3-Stage Culinary Journey</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    :root {
+      --bg-cream: #FAF3E3;
+      --bg-card: #FFFDF7;
+      --bg-soft-green: #EDF4F0;
+      --bg-soft-gold: #FDF6E4;
+      --bg-soft-terra: #FBF0EA;
+
+      --emerald: #175743;
+      --emerald-dark: #0F3D2E;
+      --turmeric: #D98E04;
+      --turmeric-light: #F7C957;
+      --terracotta: #B8522E;
+      --spice-brown: #4B2E1E;
+      --text-main: #2A2018;
+      --text-muted: #5F5044;
+      --border-warm: #E3D5BC;
+
+      --font-display: 'Playfair Display', Georgia, serif;
+      --font-sans: 'Plus Jakarta Sans', 'Segoe UI', system-ui, sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: radial-gradient(circle at top left, #FDF8EC 0%, #E7DBC1 100%);
+      font-family: var(--font-sans);
+      color: var(--text-main);
+      min-height: 100vh;
+      padding: 14px;
+    }
+
+    .app-shell {
+      max-width: 1160px;
+      margin: 0 auto;
+      background: var(--bg-cream);
+      border: 2px solid var(--border-warm);
+      border-radius: 22px;
+      box-shadow: 0 22px 55px rgba(42, 32, 24, 0.16);
+      overflow: hidden;
+    }
+
+    /* ---------------- CLEAN LINEAR TOPBAR (NO CLUTTER MENUS) ---------------- */
+    .topbar {
+      background: linear-gradient(135deg, #0D3628 0%, #175743 100%);
+      color: #FFFDF7;
+      padding: 13px 22px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand { display: flex; flex-direction: column; gap: 2px; }
+    .brand-eyebrow {
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: var(--turmeric-light);
+    }
+    .brand-title {
+      font-family: var(--font-display);
+      font-size: 21px;
+      font-weight: 800;
+      line-height: 1.1;
+    }
+
+    /* 3-Stage Journey Stepper */
+    .journey-stepper {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .j-step {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 800;
+      background: rgba(255, 255, 255, 0.12);
+      color: rgba(255, 253, 247, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      transition: all 0.25s ease;
+    }
+
+    .j-step.active {
+      background: var(--turmeric-light);
+      color: var(--emerald-dark);
+      border-color: var(--turmeric-light);
+      box-shadow: 0 4px 12px rgba(247, 201, 87, 0.35);
+    }
+
+    .j-step.done {
+      background: rgba(44, 155, 118, 0.35);
+      color: #FFFDF7;
+      border-color: #63C7A3;
+    }
+
+    .j-arrow { color: rgba(255, 255, 255, 0.45); font-size: 12px; font-weight: 800; }
+
+    .util-btns {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+
+    .util-btn {
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      color: #FFFDF7;
+      border-radius: 999px;
+      padding: 6px 11px;
+      font-family: var(--font-sans);
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .util-btn:hover { background: rgba(255, 255, 255, 0.26); }
+
+    /* ---------------- 10-MINUTE SESSION TIMER HUD ---------------- */
+    .timer-hud {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(10, 34, 25, 0.55);
+      border: 1px solid rgba(247, 201, 87, 0.45);
+      border-radius: 999px;
+      padding: 4px 6px 4px 11px;
+    }
+
+    .timer-clock {
+      font-family: var(--font-sans);
+      font-variant-numeric: tabular-nums;
+      font-size: 13.5px;
+      font-weight: 800;
+      color: #FFFDF7;
+      letter-spacing: 0.4px;
+      min-width: 60px;
+    }
+    .timer-clock.warn { color: var(--turmeric-light); }
+    .timer-clock.urgent { color: #FF8E72; animation: timerPulse 0.9s ease-in-out infinite; }
+    .timer-clock.ended { color: #8DE0C0; }
+
+    @keyframes timerPulse { 0%,100%{opacity:1} 50%{opacity:0.65} }
+
+    .timer-action-btn {
+      border: none;
+      border-radius: 999px;
+      padding: 5px 11px;
+      font-family: var(--font-sans);
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .timer-action-btn.start { background: var(--turmeric-light); color: var(--emerald-dark); }
+    .timer-action-btn.end { background: var(--terracotta); color: #FFFDF7; }
+    .timer-action-btn.reset { background: rgba(255,255,255,0.18); color: #FFFDF7; padding: 5px 8px; }
+    .timer-action-btn:hover { filter: brightness(1.08); transform: translateY(-1px); }
+
+    .stage-time-tag {
+      font-size: 9.5px;
+      font-weight: 800;
+      opacity: 0.82;
+      padding: 1px 5px;
+      border-radius: 999px;
+      background: rgba(0, 0, 0, 0.14);
+    }
+
+    /* ---------------- SUB-HUD: DISHES & 10-MIN PACING GUIDE ---------------- */
+    .status-strip {
+      background: var(--bg-card);
+      border-bottom: 1px solid var(--border-warm);
+      padding: 7px 22px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--emerald-dark);
+    }
+
+    .pacing-strip {
+      background: #F6EEE0;
+      border-bottom: 1.5px solid var(--border-warm);
+      padding: 7px 22px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 11.5px;
+    }
+
+    .pacing-guide-text {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+      color: var(--spice-brown);
+      flex: 1;
+      min-width: 280px;
+    }
+
+    .pacing-pill {
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-warm);
+      color: var(--emerald-dark);
+      white-space: nowrap;
+    }
+    .pacing-pill.live { background: #E4F5EC; border-color: var(--emerald); color: var(--emerald-dark); }
+    .pacing-pill.nudge { background: #FDECE6; border-color: var(--terracotta); color: #8F2D12; }
+    .pacing-pill.ended { background: #EDE3CF; border-color: #B8A586; color: var(--spice-brown); }
+
+    .pacing-timeline {
+      position: relative;
+      display: grid;
+      grid-template-columns: 3fr 4fr 3fr;
+      gap: 3px;
+      width: 340px;
+      flex-shrink: 0;
+      max-width: 100%;
+      background: #E2D5BC;
+      padding: 3px;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .pacing-progress-overlay {
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 0%;
+      background: linear-gradient(90deg, rgba(23, 87, 67, 0.22), rgba(217, 142, 4, 0.28));
+      pointer-events: none;
+      transition: width 0.6s linear;
+      z-index: 1;
+    }
+
+    .pacing-seg {
+      position: relative;
+      z-index: 2;
+      text-align: center;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 3px 6px;
+      border-radius: 999px;
+      color: var(--text-muted);
+      background: rgba(255, 253, 247, 0.6);
+      white-space: nowrap;
+      transition: all 0.25s ease;
+    }
+    .pacing-seg.active {
+      background: var(--emerald);
+      color: #FFFDF7;
+      box-shadow: 0 1px 4px rgba(23, 87, 67, 0.3);
+    }
+    .pacing-seg.done {
+      background: #CBE3D6;
+      color: var(--emerald-dark);
+    }
+
+    .badge-row { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; }
+
+    .dish-badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px dashed var(--border-warm);
+      background: #F6EFE0;
+      color: var(--text-muted);
+    }
+
+    .dish-badge.claimed {
+      background: var(--bg-soft-green);
+      color: var(--emerald-dark);
+      border: 1px solid var(--emerald);
+    }
+
+    /* ---------------- STAGE CONTAINER ---------------- */
+    .stage-wrap {
+      padding: 18px 20px;
+      min-height: 575px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    /* ============================================================
+       STAGE 1: MEET THE DISH & RECIPE CARD (3D MAP + 4 PATHS)
+       ============================================================ */
+    .stage1-grid {
+      display: grid;
+      grid-template-columns: 1.05fr 1.1fr;
+      gap: 18px;
+      align-items: stretch;
+    }
+
+    @media (max-width: 880px) {
+      .stage1-grid, .stage2-grid, .stage3-grid { grid-template-columns: 1fr !important; }
+    }
+
+    .map-card {
+      background: var(--bg-card);
+      border: 1.5px solid var(--border-warm);
+      border-radius: 16px;
+      padding: 16px;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 495px;
+      overflow: hidden;
+    }
+
+    .map-canvas-2d {
+      position: relative;
+      width: 100%;
+      max-width: 400px;
+      height: 390px;
+      background: radial-gradient(circle at center, #FBF6EA 0%, #F3E9D2 100%);
+      border: 1px solid var(--border-warm);
+      border-radius: 14px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .map-zoom-layer {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transform-origin: 50% 50%;
+      transition: transform 0.72s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: transform;
+    }
+
+    .map-stage-box {
+      position: relative;
+      height: 92%;
+      aspect-ratio: 632 / 765;
+      max-width: 92%;
+    }
+
+    .map-stage-box img.sulawesi-flat {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+      pointer-events: none;
+      filter: drop-shadow(0 6px 12px rgba(23, 87, 67, 0.12));
+    }
+
+    .map-lines-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      overflow: visible;
+    }
+
+    .pin-dot {
+      position: absolute;
+      width: 13px;
+      height: 13px;
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+      border: 2.5px solid #FFFDF7;
+      box-shadow: 0 2px 6px rgba(42, 32, 24, 0.35);
+      cursor: pointer;
+      padding: 0;
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+      z-index: 3;
+    }
+
+    .pin-dot::after {
+      content: '';
+      position: absolute;
+      inset: -6px;
+      border-radius: 50%;
+      border: 2px solid currentColor;
+      opacity: 0;
+      transform: scale(0.7);
+    }
+
+    .pin-dot.active {
+      transform: translate(-50%, -50%) scale(1.3);
+      box-shadow: 0 0 0 3px rgba(255, 253, 247, 0.9), 0 4px 12px rgba(42, 32, 24, 0.45);
+      z-index: 5;
+    }
+
+    .pin-dot.active::after {
+      animation: pinPulse 1.6s ease-out infinite;
+    }
+
+    @keyframes pinPulse {
+      0% { opacity: 0.85; transform: scale(0.75); }
+      100% { opacity: 0; transform: scale(1.9); }
+    }
+
+    .pin-2d {
+      position: absolute;
+      transform: translate(0, -50%);
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-family: var(--font-sans);
+      font-size: 10.5px;
+      font-weight: 800;
+      color: #FFFDF7;
+      border: 2px solid #FFFDF7;
+      box-shadow: 0 4px 10px rgba(42, 32, 24, 0.22);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: transform 0.22s ease, box-shadow 0.22s ease;
+      z-index: 4;
+    }
+
+    .pin-2d:hover, .pin-2d.active {
+      transform: translate(0, -50%) scale(1.07);
+      box-shadow: 0 6px 14px rgba(42, 32, 24, 0.32);
+      outline: 2.5px solid var(--emerald-dark);
+      z-index: 6;
+    }
+
+    .pin-coto { background: var(--terracotta); color: var(--terracotta); }
+    .pin-sarabba { background: var(--turmeric); color: var(--turmeric); }
+    .pin-kacang { background: var(--emerald); color: var(--emerald); }
+    .pin-macoa { background: var(--spice-brown); color: var(--spice-brown); }
+
+    .pin-2d.pin-coto, .pin-2d.pin-sarabba, .pin-2d.pin-kacang, .pin-2d.pin-macoa {
+      color: #FFFDF7;
+    }
+
+    .map-zoom-controls {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      display: flex;
+      gap: 6px;
+      z-index: 10;
+    }
+
+    .map-ctrl-btn {
+      background: rgba(255, 253, 247, 0.94);
+      border: 1px solid var(--border-warm);
+      color: var(--emerald-dark);
+      font-family: var(--font-sans);
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 5px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      box-shadow: 0 2px 8px rgba(42, 32, 24, 0.12);
+      transition: all 0.2s ease;
+    }
+
+    .map-ctrl-btn:hover {
+      background: var(--emerald);
+      color: #FFFDF7;
+    }
+
+    .selector-col {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .dish-cards-2x2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .pick-card {
+      background: var(--bg-card);
+      border: 1.5px solid var(--border-warm);
+      border-radius: 14px;
+      padding: 11px 12px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      text-align: left;
+      box-shadow: 0 3px 0 #E3D5BC;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .pick-card:hover { border-color: var(--emerald); transform: translateY(-2px); }
+
+    .pick-card.active {
+      border-color: var(--terracotta);
+      background: var(--bg-soft-terra);
+      box-shadow: 0 4px 0 #D9A18D;
+    }
+
+    .pick-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 10px;
+      background: var(--bg-cream);
+      border: 1px solid var(--border-warm);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      padding: 4px;
+    }
+
+    .pick-icon svg, .pick-icon img { width: 34px; height: 34px; object-fit: contain; }
+
+    .story-panel {
+      background: var(--bg-card);
+      border: 1.5px solid var(--border-warm);
+      border-radius: 16px;
+      padding: 15px 17px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 9px;
+      flex: 1;
+    }
+
+    .story-hero {
+      display: grid;
+      grid-template-columns: 122px 1fr;
+      gap: 14px;
+      align-items: center;
+    }
+
+    .story-food-img {
+      width: 122px;
+      height: 112px;
+      background: radial-gradient(circle, #FAF3E3 30%, #F2E6CC 100%);
+      border: 1px solid var(--border-warm);
+      border-radius: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 6px;
+    }
+
+    .story-food-img img {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 10.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      padding: 3.5px 9px;
+      border-radius: 999px;
+    }
+    .b-terra { background: var(--bg-soft-terra); color: var(--terracotta); border: 1px solid rgba(184,82,46,0.35); }
+    .b-gold { background: var(--bg-soft-gold); color: #8A5800; border: 1px solid #E5B94C; }
+    .b-green { background: var(--bg-soft-green); color: var(--emerald-dark); border: 1px solid rgba(23,87,67,0.3); }
+
+    .recipe-preview-box {
+      background: var(--bg-cream);
+      border: 1px dashed var(--terracotta);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 12px;
+      line-height: 1.42;
+    }
+
+    .primary-btn {
+      background: var(--terracotta);
+      color: #FFFDF7;
+      border: none;
+      padding: 12px 18px;
+      border-radius: 12px;
+      font-family: var(--font-sans);
+      font-size: 13.5px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 4px 12px rgba(184, 82, 46, 0.24);
+    }
+
+    .primary-btn:hover:not(:disabled) { filter: brightness(1.08); transform: translateY(-1px); }
+    .primary-btn.emerald { background: var(--emerald); box-shadow: 0 4px 12px rgba(23, 87, 67, 0.24); }
+    .primary-btn:disabled { opacity: 0.45; cursor: not-allowed; transform: none; box-shadow: none; }
+
+    .ghost-btn {
+      background: var(--bg-card);
+      border: 1px solid var(--border-warm);
+      color: var(--text-muted);
+      padding: 7px 12px;
+      border-radius: 9px;
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .ghost-btn:hover { background: var(--bg-cream); color: var(--text-main); }
+
+    /* ============================================================
+       STAGE 2: INTERACTIVE REAL COOKING GAME
+       ============================================================ */
+    .stage2-grid {
+      display: grid;
+      grid-template-columns: 1.02fr 1.04fr;
+      gap: 18px;
+      align-items: stretch;
+    }
+
+    .kitchen-left, .kitchen-right {
+      background: var(--bg-card);
+      border: 1.5px solid var(--border-warm);
+      border-radius: 16px;
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 11px;
+    }
+
+    .mini-steps-bar {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+
+    .m-step {
+      text-align: center;
+      padding: 6px 5px;
+      border-radius: 8px;
+      font-size: 10.8px;
+      font-weight: 800;
+      background: #F1E9D8;
+      color: var(--text-muted);
+      transition: all 0.25s ease;
+    }
+
+    .m-step.current {
+      background: var(--turmeric-light);
+      color: var(--spice-brown);
+      box-shadow: 0 2px 6px rgba(217, 142, 4, 0.25);
+      transform: translateY(-1px);
+    }
+    .m-step.done { background: var(--emerald); color: #FFFDF7; }
+
+    .ing-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 9px;
+    }
+
+    .ing-tile {
+      background: linear-gradient(180deg, #FFFDF8 0%, #F7EEDF 100%);
+      border: 1.5px solid var(--border-warm);
+      border-radius: 12px;
+      padding: 9px 7px;
+      text-align: center;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      position: relative;
+      transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease, box-shadow 0.2s ease;
+      box-shadow: 0 3px 0 #DFCFAF;
+    }
+
+    .ing-tile:hover:not(:disabled) {
+      border-color: var(--emerald);
+      transform: translateY(-3px);
+      box-shadow: 0 5px 0 #DFCFAF;
+    }
+    .ing-tile:active:not(:disabled) {
+      transform: translateY(1px);
+      box-shadow: 0 1px 0 #DFCFAF;
+    }
+    .ing-tile.picked {
+      background: var(--bg-soft-green);
+      border-color: var(--emerald);
+      box-shadow: 0 2px 0 #9AC3B0;
+    }
+    .ing-tile.picked::after {
+      content: "✓";
+      position: absolute; top: 5px; right: 7px;
+      width: 17px; height: 17px; border-radius: 50%;
+      background: var(--emerald); color: #fff;
+      font-size: 10.5px; font-weight: 800;
+      display: flex; align-items: center; justify-content: center;
+      animation: popIn 0.22s ease;
+    }
+
+    .ing-tile.wrong-shake { animation: shake 0.35s ease; border-color: var(--terracotta); background: var(--bg-soft-terra); }
+    @keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-5px) rotate(-2deg)} 75%{transform:translateX(5px) rotate(2deg)} }
+
+    .ing-tile img, .ing-tile svg { width: 48px; height: 46px; object-fit: contain; pointer-events: none; }
+    .ing-name { font-size: 11.4px; font-weight: 800; color: var(--spice-brown); line-height: 1.15; }
+    .ing-role { font-size: 9.8px; color: var(--text-muted); line-height: 1.18; }
+
+    .fly-chip {
+      position: fixed;
+      width: 48px;
+      height: 48px;
+      pointer-events: none;
+      z-index: 9999;
+      transition: transform 0.48s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.48s ease;
+      filter: drop-shadow(0 6px 10px rgba(42,32,24,0.28));
+    }
+
+    .feedback-box {
+      background: var(--bg-soft-gold);
+      border: 1px solid #E5B94C;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 12.2px;
+      line-height: 1.42;
+      color: var(--spice-brown);
+      transition: all 0.25s ease;
+    }
+    .feedback-box.error { background: var(--bg-soft-terra); border-color: var(--terracotta); color: #7E250B; }
+    .feedback-box.success { background: var(--bg-soft-green); border-color: var(--emerald); color: var(--emerald-dark); }
+
+    /* Interactive Kitchen Workbench Stage */
+    .action-canvas {
+      flex: 1;
+      position: relative;
+      background:
+        radial-gradient(circle at 50% 42%, #FFF9EB 0%, #EFE2C6 72%, #E2CFA8 100%);
+      border: 1.5px solid var(--border-warm);
+      border-radius: 14px;
+      padding: 14px 16px 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      text-align: center;
+      gap: 8px;
+      min-height: 325px;
+      overflow: hidden;
+      box-shadow: inset 0 -10px 0 #DECBA7;
+    }
+
+    .station-top-bar {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      z-index: 4;
+    }
+
+    .gesture-pill {
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(255, 253, 247, 0.9);
+      border: 1px solid var(--border-warm);
+      color: var(--terracotta);
+      box-shadow: 0 2px 6px rgba(42, 32, 24, 0.08);
+    }
+
+    .heat-dial-row {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      background: rgba(42, 32, 24, 0.08);
+      padding: 3px 6px;
+      border-radius: 999px;
+    }
+
+    .heat-btn {
+      border: none;
+      background: transparent;
+      font-family: var(--font-sans);
+      font-size: 10px;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 999px;
+      cursor: pointer;
+      color: var(--spice-brown);
+      transition: all 0.2s ease;
+    }
+    .heat-btn.active {
+      background: var(--terracotta);
+      color: #FFFDF7;
+      box-shadow: 0 2px 6px rgba(184, 82, 46, 0.3);
+    }
+
+    .cook-arena {
+      position: relative;
+      width: 280px;
+      height: 190px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      user-select: none;
+      touch-action: none;
+      z-index: 3;
+    }
+
+    .cook-vessel-wrap {
+      position: relative;
+      width: 245px;
+      height: 175px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .cook-vessel-wrap.hit { transform: scale(0.95) rotate(-2.5deg); }
+    .cook-vessel-wrap.swirl { transform: scale(1.02) rotate(2deg); }
+
+    .cook-svg {
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+      filter: drop-shadow(0 10px 16px rgba(42, 32, 24, 0.18));
+    }
+
+    .vessel-chips-layer {
+      position: absolute;
+      left: 50%;
+      top: 47%;
+      width: 128px;
+      height: 62px;
+      transform: translate(-50%, -50%);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      pointer-events: none;
+      transition: transform 0.25s ease, opacity 0.35s ease, filter 0.35s ease;
+    }
+
+    .mini-chip-img {
+      width: 28px; height: 28px; object-fit: contain;
+      filter: drop-shadow(0 2px 3px rgba(0,0,0,0.28));
+      animation: chipBounce 0.32s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    @keyframes chipBounce {
+      0% { opacity: 0; transform: scale(0.3) translateY(-18px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    /* Interactive Kitchen Tool (Pestle / Spoon / Spatula / Whisk) */
+    .kitchen-tool {
+      position: absolute;
+      left: 50%;
+      top: 28%;
+      width: 80px;
+      height: 80px;
+      margin-left: -40px;
+      margin-top: -40px;
+      pointer-events: none;
+      z-index: 7;
+      transition: transform 0.12s ease-out;
+      filter: drop-shadow(3px 6px 8px rgba(0,0,0,0.25));
+    }
+
+    /* FX Layer: Particles, Steam, Floating Callouts */
+    .fx-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 8;
+    }
+
+    .fx-particle {
+      position: absolute;
+      border-radius: 50%;
+      pointer-events: none;
+      animation: particleBurst 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes particleBurst {
+      0%   { opacity: 1; transform: translate(0, 0) scale(1); }
+      100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(0.25); }
+    }
+
+    .fx-word {
+      position: absolute;
+      font-family: var(--font-display);
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--terracotta);
+      text-shadow: 0 2px 0 #FFFDF7, 0 4px 10px rgba(42,32,24,0.2);
+      white-space: nowrap;
+      pointer-events: none;
+      animation: floatWord 0.78s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes floatWord {
+      0%   { opacity: 0; transform: translate(-50%, 6px) scale(0.7); }
+      25%  { opacity: 1; transform: translate(-50%, -8px) scale(1.1); }
+      100% { opacity: 0; transform: translate(-50%, -36px) scale(0.95); }
+    }
+
+    .steam-wisp {
+      position: absolute;
+      width: 14px;
+      height: 28px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255,255,255,0.75) 0%, rgba(255,255,255,0) 75%);
+      filter: blur(2px);
+      animation: steamRise 1.6s ease-out infinite;
+    }
+
+    @keyframes steamRise {
+      0%   { opacity: 0; transform: translateY(8px) scaleX(0.8); }
+      35%  { opacity: 0.75; }
+      100% { opacity: 0; transform: translateY(-42px) translateX(6px) scaleX(1.4); }
+    }
+
+    /* Plate / Step 4 Dish Reveal Inside Station */
+    .dish-plated-showcase {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      animation: popIn 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .dish-plated-showcase img {
+      width: 148px;
+      height: 122px;
+      object-fit: contain;
+      filter: drop-shadow(0 10px 18px rgba(42, 32, 24, 0.22));
+      animation: gentleFloat 2.4s ease-in-out infinite;
+    }
+
+    @keyframes gentleFloat {
+      0%, 100% { transform: translateY(0); }
+      50%      { transform: translateY(-4px); }
+    }
+
+    .meter-block {
+      width: 100%;
+      max-width: 300px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      z-index: 4;
+    }
+
+    .meter-wrap {
+      width: 100%;
+      height: 14px;
+      background: #DFD0B2;
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1.5px solid #C8B48E;
+      box-shadow: inset 0 2px 4px rgba(42,32,24,0.12);
+    }
+
+    .meter-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--turmeric), var(--terracotta), var(--emerald));
+      border-radius: 999px;
+      transition: width 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+      position: relative;
+    }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.65) translateY(-8px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    .flame-anim {
+      animation: flicker 0.28s ease infinite alternate;
+      transform-origin: center bottom;
+    }
+    @keyframes flicker { from{transform:scaleY(0.86) scaleX(0.96)} to{transform:scaleY(1.16) scaleX(1.04)} }
+
+    /* ============================================================
+       STAGE 3: CLAIM MATCHING REWARD!
+       ============================================================ */
+    .stage3-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.05fr;
+      gap: 20px;
+      align-items: stretch;
+    }
+
+    .reward-ticket {
+      background: linear-gradient(155deg, #FFFDF7 0%, #FDF2D6 100%);
+      border: 2.5px solid var(--turmeric);
+      border-radius: 18px;
+      padding: 22px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      box-shadow: 0 14px 32px rgba(217, 142, 4, 0.18);
+      position: relative;
+      animation: popIn 0.4s ease;
+    }
+
+    .reward-icon-big {
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;
+      background: #FFFDF7;
+      border: 2px solid var(--border-warm);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 8px 20px rgba(42,32,24,0.1);
+      padding: 14px;
+    }
+
+    .reward-icon-big svg, .reward-icon-big img { width: 88px; height: 88px; object-fit: contain; }
+
+    .reward-claim-box {
+      background: var(--emerald);
+      color: #FFFDF7;
+      border-radius: 12px;
+      padding: 12px 18px;
+      width: 100%;
+    }
+
+    .reward-next-col {
+      background: var(--bg-card);
+      border: 1.5px solid var(--border-warm);
+      border-radius: 18px;
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .booth-steps-list {
+      list-style: none;
+      display: grid;
+      gap: 9px;
+      font-size: 13px;
+      line-height: 1.42;
+    }
+
+    .booth-steps-list li {
+      background: var(--bg-cream);
+      border: 1px solid var(--border-warm);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+
+    .exchange-card {
+      background: var(--bg-soft-green);
+      border: 1px solid rgba(23, 87, 67, 0.3);
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 13px;
+      line-height: 1.45;
+      color: var(--emerald-dark);
+    }
+
+    /* Final "This Is Your Gift!" Reveal Screen */
+    .gift-finale {
+      max-width: 780px;
+      margin: 0 auto;
+      background: linear-gradient(155deg, #FFFDF8 0%, #FDF2D6 100%);
+      border: 2.5px solid var(--turmeric);
+      border-radius: 22px;
+      padding: 26px 28px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      box-shadow: 0 18px 42px rgba(217, 142, 4, 0.22);
+      animation: popIn 0.35s ease;
+    }
+
+    .gift-photo-stage {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 14px;
+      margin: 4px 0;
+    }
+
+    .gift-card-hero {
+      background: #FFFDF7;
+      border: 2px solid var(--border-warm);
+      border-radius: 18px;
+      padding: 14px 18px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 8px 20px rgba(42, 32, 24, 0.1);
+      min-width: 195px;
+    }
+
+    .gift-card-hero img {
+      width: 150px;
+      height: 130px;
+      object-fit: contain;
+      display: block;
+    }
+
+    .gift-card-hero .g-name {
+      font-family: var(--font-display);
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--spice-brown);
+    }
+
+    .gift-card-hero .g-sub {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--emerald);
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- TOP BAR: PURE LINEAR 3-STAGE STEPPER -->
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-eyebrow">SSEAYP 2027 • Peer Learning Seminar • Sulawesi</span>
+        <h1 class="brand-title">Dis(h)cover Sulawesi: Recipe-to-Reward Journey</h1>
+      </div>
+
+      <div class="journey-stepper">
+        <span class="j-step active" id="navS1" onclick="goToStage(1)" style="cursor:pointer;">1. Meet Dish &amp; Recipe <span class="stage-time-tag">~3m</span></span>
+        <span class="j-arrow">→</span>
+        <span class="j-step" id="navS2" onclick="goToStage(2)" style="cursor:pointer;">2. Cook Step-by-Step <span class="stage-time-tag">~4m</span></span>
+        <span class="j-arrow">→</span>
+        <span class="j-step" id="navS3" onclick="goToStage(3)" style="cursor:pointer;">3. Claim Reward <span class="stage-time-tag">~3m</span></span>
+      </div>
+
+      <div class="util-btns">
+        <div class="timer-hud" title="Overall 10-minute Sulawesi booth session timer">
+          <span class="timer-clock" id="timerDisplay">⏱ 10:00</span>
+          <button class="timer-action-btn start" id="timerToggleBtn" onclick="toggleSessionTimer()">▶ Start Timer</button>
+          <button class="timer-action-btn reset" id="timerResetBtn" onclick="resetSessionTimer()" title="Reset 10:00 timer" style="display:none;">↺</button>
+        </div>
+        <button class="util-btn" id="soundBtn">🔊 Sound ON</button>
+        <button class="util-btn" id="restartAllBtn" title="Return to Stage 1 for next participant">↺ Start Over</button>
+      </div>
+    </header>
+
+    <!-- REWARD PROGRESS STRIP -->
+    <div class="status-strip">
+      <span>🔖 Rewards Unlocked This Session (<span id="claimedCount">0</span> / 4):</span>
+      <div class="badge-row">
+        <span class="dish-badge" id="badge-coto">🥣 Coto Makassar</span>
+        <span class="dish-badge" id="badge-sarabba">☕ Sarabba</span>
+        <span class="dish-badge" id="badge-kacang">🥜 Kacang Disko</span>
+        <span class="dish-badge" id="badge-macoa">🍫 Coklat Macoa</span>
+      </div>
+    </div>
+
+    <!-- 10-MIN TIME MANAGEMENT & SECTION PACING GUIDE -->
+    <div class="pacing-strip" id="pacingStrip">
+      <div class="pacing-guide-text">
+        <span class="pacing-pill" id="pacingStatusBadge">10m Total • Ready</span>
+        <span id="pacingGuideMsg">Stage 1 (~3 min): Explore Sulawesi map origins &amp; hand out Recipe Cards.</span>
+      </div>
+      <div class="pacing-timeline" title="Overall 10-minute session timeline (3m + 4m + 3m)">
+        <div class="pacing-progress-overlay" id="pacingProgressBar"></div>
+        <div class="pacing-seg active" id="pSeg1">1. Intro &amp; Card (3m)</div>
+        <div class="pacing-seg" id="pSeg2">2. Cook Game (4m)</div>
+        <div class="pacing-seg" id="pSeg3">3. Reward &amp; Chat (3m)</div>
+      </div>
+    </div>
+
+    <!-- MAIN LINEAR STAGE VIEWPORT -->
+    <main class="stage-wrap" id="stageViewport"></main>
+  </div>
+
+  <script>
+    /* ============================================================
+       OFFLINE AUDIO FX
+       ============================================================ */
+    let soundOn = true;
+    let audioCtx = null;
+    function playTone(freq = 520, dur = 0.08, type = 'sine', vol = 0.07) {
+      if (!soundOn) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + dur);
+      } catch (e) {}
+    }
+
+    function playSizzleSfx() {
+      if (!soundOn) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const len = Math.floor(audioCtx.sampleRate * 0.14);
+        const buf = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
+        const data = buf.getChannelData(0);
+        for (let i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / len);
+        const src = audioCtx.createBufferSource();
+        src.buffer = buf;
+        const filter = audioCtx.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.frequency.value = 1850;
+        filter.Q.value = 1.6;
+        const gain = audioCtx.createGain();
+        gain.gain.setValueAtTime(0.06, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.14);
+        src.connect(filter);
+        filter.connect(gain);
+        gain.connect(audioCtx.destination);
+        src.start();
+      } catch (e) {}
+    }
+
+    function playCookSfx(kind, pct = 50) {
+      if (kind === 'pound') {
+        playTone(135 + pct * 0.6, 0.11, 'triangle', 0.12);
+        setTimeout(() => playTone(320 + pct * 2, 0.06, 'sine', 0.05), 25);
+      } else if (kind === 'stir') {
+        playSizzleSfx();
+        playTone(280 + pct * 2.5, 0.06, 'sine', 0.04);
+      } else if (kind === 'finish') {
+        playTone(520 + pct * 3, 0.12, 'triangle', 0.08);
+      } else if (kind === 'stepdone') {
+        playTone(660, 0.1, 'triangle', 0.09);
+        setTimeout(() => playTone(880, 0.16, 'triangle', 0.09), 95);
+      }
+    }
+
+    document.getElementById('soundBtn').addEventListener('click', (e) => {
+      soundOn = !soundOn;
+      e.target.textContent = soundOn ? '🔊 Sound ON' : '🔇 Muted';
+      if (soundOn) playTone(580, 0.08);
+    });
+
+    /* ============================================================
+       CUSTOM SVG INGREDIENT & DISH GRAPHICS
+       ============================================================ */
+    const SVGS = {
+      ginger: `<svg viewBox="0 0 64 64"><path d="M16 40c-4-4-2-12 5-13 4-7 13-9 17-3 6-4 13 1 11 8 5 4 2 13-6 13-5 4-13 3-17-2-4 2-9 0-10-3z" fill="#D49B4B" stroke="#8C5B1A" stroke-width="2"/><ellipse cx="44" cy="40" rx="5" ry="4" fill="#F7D57A"/></svg>`,
+      palmsugar: `<svg viewBox="0 0 64 64"><ellipse cx="26" cy="40" rx="12" ry="7" fill="#6E3B1A"/><path d="M14 40v-8c0-4 24-4 24 0v8" fill="#8C4B22"/><ellipse cx="26" cy="32" rx="12" ry="6" fill="#A65D2E"/><ellipse cx="43" cy="44" rx="10" ry="6" fill="#5D3115"/><path d="M33 44v-7c0-3 20-3 20 0v7" fill="#7D431D"/><ellipse cx="43" cy="37" rx="10" ry="5" fill="#9A5427"/></svg>`,
+      coconutmilk: `<svg viewBox="0 0 64 64"><rect x="18" y="20" width="28" height="32" rx="5" fill="#175743"/><ellipse cx="32" cy="20" rx="14" ry="5" fill="#FFFDF7" stroke="#175743" stroke-width="2"/><circle cx="32" cy="37" r="8" fill="#FFFDF7"/><circle cx="32" cy="37" r="4" fill="#6B3F24"/></svg>`,
+      chili: `<svg viewBox="0 0 64 64"><path d="M18 46c8 2 22-8 26-26 1-3-3-5-5-2-5 12-14 20-21 23-3 1-3 4 0 5z" fill="#D9381E"/><path d="M42 18c2-4 5-6 8-5" stroke="#175743" stroke-width="3" stroke-linecap="round" fill="none"/></svg>`,
+      flour: `<svg viewBox="0 0 64 64"><path d="M14 44c0 6 8 10 18 10s18-4 18-10H14z" fill="#B8522E"/><path d="M16 44c4-12 28-12 32 0z" fill="#FFFDF7" stroke="#E3D5BC" stroke-width="1.5"/><circle cx="28" cy="39" r="2" fill="#E3D5BC"/><circle cx="36" cy="40" r="1.5" fill="#E3D5BC"/></svg>`,
+      cacaobean: `<svg viewBox="0 0 64 64"><ellipse cx="32" cy="32" rx="15" ry="22" transform="rotate(-20 32 32)" fill="#7A3E1D" stroke="#4B2E1E" stroke-width="2"/><path d="M25 14c4 12 8 24 14 36M20 20c5 10 9 20 13 30" stroke="#4B2E1E" stroke-width="1.8" fill="none"/></svg>`,
+      sugar: `<svg viewBox="0 0 64 64"><rect x="18" y="28" width="14" height="14" rx="2" fill="#FFFDF7" stroke="#D8C9AD" stroke-width="1.5"/><rect x="31" y="32" width="14" height="14" rx="2" fill="#FAF0DA" stroke="#D8C9AD" stroke-width="1.5"/><rect x="24" y="18" width="14" height="14" rx="2" fill="#FFFDF7" stroke="#D8C9AD" stroke-width="1.5"/></svg>`,
+      butter: `<svg viewBox="0 0 64 64"><polygon points="14,34 42,22 52,30 24,42" fill="#FFE07D" stroke="#C98E04" stroke-width="1.5"/><polygon points="14,34 24,42 24,52 14,44" fill="#E8B432" stroke="#C98E04" stroke-width="1.5"/><polygon points="24,42 52,30 52,40 24,52" fill="#D99B16" stroke="#C98E04" stroke-width="1.5"/></svg>`,
+      sarabba_cup: `<svg viewBox="0 0 64 64"><rect x="18" y="24" width="24" height="26" rx="5" fill="#175743"/><path d="M42 29h5a5 5 0 0 1 0 10h-5" stroke="#175743" stroke-width="3.5" fill="none"/><ellipse cx="30" cy="25" rx="12" ry="4" fill="#C97B2E"/><path d="M25 14c0 4 3 4 3 7M33 13c0 4 3 4 3 7" stroke="#D98E04" stroke-width="2.2" stroke-linecap="round" fill="none"/><circle cx="30" cy="37" r="4" fill="#F7C957"/></svg>`,
+      kacang_bowl: `<svg viewBox="0 0 64 64"><path d="M12 34c0 11 9 17 20 17s20-6 20-17H12z" fill="#175743"/><ellipse cx="32" cy="34" rx="20" ry="6" fill="#EFE4CC"/><ellipse cx="24" cy="31" rx="6" ry="4" transform="rotate(-18 24 31)" fill="#D98E04" stroke="#8F5B00" stroke-width="1.2"/><ellipse cx="34" cy="28" rx="6" ry="4" transform="rotate(14 34 28)" fill="#E5A224" stroke="#8F5B00" stroke-width="1.2"/><ellipse cx="40" cy="33" rx="5.5" ry="3.8" transform="rotate(-10 40 33)" fill="#C97719" stroke="#8F5B00" stroke-width="1.2"/></svg>`,
+      macoa_bar: `<svg viewBox="0 0 64 64"><rect x="16" y="12" width="32" height="40" rx="4" fill="#4B2E1E"/><rect x="20" y="16" width="10" height="10" rx="1.5" fill="#6D452F"/><rect x="34" y="16" width="10" height="10" rx="1.5" fill="#6D452F"/><rect x="20" y="29" width="10" height="10" rx="1.5" fill="#6D452F"/><rect x="34" y="29" width="10" height="10" rx="1.5" fill="#6D452F"/><path d="M15 37h34v15a3 3 0 0 1-3 3H18a3 3 0 0 1-3-3V37z" fill="#D98E04"/><rect x="22" y="43" width="20" height="5" rx="2" fill="#FFFDF7" opacity="0.75"/></svg>`
+    };
+
+    /* ============================================================
+       4 SULAWESI RECIPES & MINI-GAMES
+       ============================================================ */
+    const DISHES = {
+      coto: {
+        id: 'coto',
+        cardNum: 'Recipe Card #1 • Main Dish',
+        name: 'Coto Makassar',
+        rewardName: 'Coto Makassar (Rare MSME Open-PO Pack)',
+        origin: 'Makassar, South Sulawesi',
+        badgeClass: 'b-terra',
+        pinClass: 'pin-coto',
+        pinLabel: '🥣 Coto Makassar',
+        dot: { x: 15.5, y: 83.0 },
+        labelPos: { x: 46, y: 74 },
+        lineColor: '#B8522E',
+        zoom: { scale: 1.52, tx: -2, ty: -27 },
+        iconImg: 'assets/coto-makassar.png',
+        rewardImg: 'assets/coto-makassar.png',
+        story: 'A rich, comforting beef broth built on Indonesia’s White Spice Paste (Bumbu Dasar Putih) and thickened with roasted peanuts. At our booth, we serve a rare small-batch local MSME (open-PO) ready-to-brew craft version—authentic Makassar soup, not noodles!',
+        themeLink: 'Zero-Waste & Food Security: Traditionally uses nose-to-tail beef cuts and pairs with Burasa & Ketupat wrapped in biodegradable banana or coconut leaves.',
+        allergen: '⚠ Allergen Alert: Contains Peanuts (and Coconut if paired with Burasa) • Halal (Beef)',
+        exchangeQ: '“Does your home country have a rich soup thickened with nuts or seeds, or rice wrapped in leaves?”',
+        ingredients: [
+          { id: 'shallot', name: 'Shallots', role: 'Aromatic base', img: 'assets/spices/shallot.png', ok: true },
+          { id: 'garlic', name: 'Garlic', role: 'Savory umami', img: 'assets/spices/garlic.png', ok: true },
+          { id: 'candlenut', name: 'Candlenut', role: 'Creamy depth', img: 'assets/spices/candlenut.png', ok: true },
+          { id: 'lemongrass', name: 'Lemongrass', role: 'Citrusy aroma', img: 'assets/spices/lemongrass.png', ok: true },
+          { id: 'warmspices', name: 'Coriander & Cumin', role: 'Warm spice body', img: 'assets/spices/warmspices.png', ok: true },
+          { id: 'peanuts', name: 'Roasted Peanuts', role: 'Signature thick broth', img: 'assets/spices/peanuts.png', ok: true },
+          { id: 'turmeric', name: 'Fresh Turmeric', role: 'Yellow paste root', img: 'assets/spices/turmeric.png', ok: false },
+          { id: 'cacaobean', name: 'Cacao Beans', role: 'Chocolate base', svg: SVGS.cacaobean, ok: false },
+          { id: 'flour', name: 'Crispy Flour', role: 'Snack coating', svg: SVGS.flour, ok: false }
+        ],
+        stepsLabel: ['1. Pick Spices', '2. Grind Cobek', '3. Sauté & Simmer', '4. Leaf Wrap'],
+        step2: {
+          mode: 'pound', vessel: 'cobek', tool: 'pestle',
+          title: 'Pound Spices in Stone Cobek',
+          sub: 'Tap or rub inside the cobek to crush spices into smooth Bumbu Putih!',
+          hint: '👆 Tap or Rub Cobek!',
+          fillColor: '#C89248',
+          particles: ['#E3B562', '#B8522E', '#F7D57A', '#8C5B1A'],
+          words: ['POUND!', 'CRUSH!', 'AROMA UP!', 'BUMBU PUTIH READY!'],
+          btn: '🔨 Pound & Crush Spices!'
+        },
+        step3: {
+          mode: 'stir', vessel: 'wok', tool: 'spatula', flames: true,
+          title: 'Sauté Paste & Simmer Broth',
+          sub: 'Swirl inside the wok (or tap Stir!) until nutty beef broth bubbles.',
+          hint: '🌀 Swirl in Wok or Tap!',
+          fillColor: '#9C5C2B',
+          particles: ['#FFE07D', '#D98E04', '#FFFDF7'],
+          words: ['SIZZLE!', 'TOASTING!', 'SIMMERING!', 'RICH BROTH!'],
+          btn: '🥄 Stir & Simmer Broth!'
+        },
+        step4: {
+          mode: 'finish', vessel: 'plate', tool: 'ladle',
+          title: 'Plate with Leaf-Wrapped Burasa',
+          sub: 'Tap to ladle hot Coto & pair banana-leaf Burasa and crispy shallots!',
+          hint: '✨ Tap to Garnish & Serve!',
+          fillColor: '#9C5C2B',
+          particles: ['#277A5E', '#D98E04', '#F7C957'],
+          words: ['POURING BROTH!', 'ADDING KETUPAT & BURASA!', 'DELICIOUS!'],
+          btn: '🌿 Ladle & Plate Coto!'
+        }
+      },
+
+      sarabba: {
+        id: 'sarabba',
+        cardNum: 'Recipe Card #2 • Traditional Drink',
+        name: 'Sarabba',
+        rewardName: 'Sarabba (Warm Spiced Ginger Sachet)',
+        origin: 'Gowa–Makassar, South Sulawesi',
+        badgeClass: 'b-gold',
+        pinClass: 'pin-sarabba',
+        pinLabel: '☕ Sarabba',
+        dot: { x: 18.5, y: 85.8 },
+        labelPos: { x: 46, y: 86 },
+        lineColor: '#D98E04',
+        zoom: { scale: 1.52, tx: -2, ty: -30 },
+        iconImg: 'assets/sarabba-instant.png',
+        rewardImg: 'assets/sarabba-instant.png',
+        story: 'Originated in the 17th-century Gowa–Tallo Sultanate and cherished across South Sulawesi, Sarabba is brewed from fresh ginger, local palm sugar (gula aren), and warming spices—packed hygienically so you can enjoy Sulawesi warmth on board.',
+        themeLink: 'Local Wellness & Food Diversity: Connects to Indonesia’s Jamu heritage, using coastal spices & palm sugar instead of refined imports.',
+        allergen: '✓ Nut-Free • Halal (Check coconut/creamer label on sachet)',
+        exchangeQ: '“What traditional warm ginger or spiced evening drink is popular in your country?”',
+        ingredients: [
+          { id: 'ginger', name: 'Fresh Ginger', role: 'Warming zing', svg: SVGS.ginger, ok: true },
+          { id: 'palmsugar', name: 'Gula Aren (Palm Sugar)', role: 'Caramel sweetness', svg: SVGS.palmsugar, ok: true },
+          { id: 'lemongrass', name: 'Lemongrass', role: 'Herbal lift', img: 'assets/spices/lemongrass.png', ok: true },
+          { id: 'warmspices', name: 'Pepper & Cinnamon', role: 'Cozy spice kick', img: 'assets/spices/warmspices.png', ok: true },
+          { id: 'coconutmilk', name: 'Coconut Milk', role: 'Silky finish', svg: SVGS.coconutmilk, ok: true },
+          { id: 'garlic', name: 'Garlic', role: 'Savory dish bulb', img: 'assets/spices/garlic.png', ok: false },
+          { id: 'peanuts', name: 'Roasted Peanuts', role: 'Nutty soup base', img: 'assets/spices/peanuts.png', ok: false },
+          { id: 'cacaobean', name: 'Cacao Beans', role: 'Chocolate base', svg: SVGS.cacaobean, ok: false },
+          { id: 'chili', name: 'Red Chili', role: 'Spicy snack heat', svg: SVGS.chili, ok: false }
+        ],
+        stepsLabel: ['1. Pick Herbs', '2. Crush Ginger', '3. Brew & Simmer', '4. Pour Mug'],
+        step2: {
+          mode: 'pound', vessel: 'mortar', tool: 'pestle',
+          title: 'Crush Fresh Ginger Root',
+          sub: 'Tap or rub the mortar to bruise fresh ginger & lemongrass!',
+          hint: '👆 Tap or Rub Mortar!',
+          fillColor: '#E5B94C',
+          particles: ['#F7D57A', '#D49B4B', '#277A5E'],
+          words: ['BRUISE!', 'GINGER ZING!', 'JUICY!', 'AROMATIC HERBS!'],
+          btn: '🔨 Crush Ginger & Herbs!'
+        },
+        step3: {
+          mode: 'stir', vessel: 'pot', tool: 'spoon', flames: true,
+          title: 'Brew with Gula Aren & Spices',
+          sub: 'Swirl inside the pot to melt palm sugar with cinnamon & pepper.',
+          hint: '🌀 Swirl Pot or Tap!',
+          fillColor: '#8C4B22',
+          particles: ['#D98E04', '#F7C957', '#6E3B1A'],
+          words: ['MELTING GULA AREN!', 'SPICE INFUSE!', 'WARMING!', 'STEAMING BREW!'],
+          btn: '🥄 Swirl & Simmer Sarabba!'
+        },
+        step4: {
+          mode: 'finish', vessel: 'mug', tool: 'ladle',
+          title: 'Pour Creamy Coconut Milk',
+          sub: 'Tap to pour silky coconut milk and garnish your steaming mug!',
+          hint: '✨ Tap to Pour & Garnish!',
+          fillColor: '#C47D3B',
+          particles: ['#FFFDF7', '#F7C957', '#175743'],
+          words: ['SILKY POUR!', 'LEMONGRASS SWIRL!', 'COZY WARMTH!'],
+          btn: '☕ Pour & Serve Sarabba!'
+        }
+      },
+
+      kacang: {
+        id: 'kacang',
+        cardNum: 'Recipe Card #3 • Crunchy Snack',
+        name: 'Kacang Disko',
+        rewardName: 'Kacang Disko (Crispy Spiced Peanut Pack)',
+        origin: 'Makassar, South Sulawesi',
+        badgeClass: 'b-terra',
+        pinClass: 'pin-kacang',
+        pinLabel: '🥜 Kacang Disko',
+        dot: { x: 16.5, y: 78.8 },
+        labelPos: { x: 46, y: 62 },
+        lineColor: '#175743',
+        zoom: { scale: 1.50, tx: -1, ty: -21 },
+        iconImg: 'assets/kacang-disko.png',
+        rewardImg: 'assets/kacang-disko.png',
+        story: 'Born in Makassar’s historic old-town heritage (popularized along Jalan Sulawesi since 1977), Kacang Disko coats whole crunchy peanuts in a savory-spicy garlic and chili batter before frying them golden.',
+        themeLink: 'Value-Added Local Crops: Shows how local peanuts and spices create shelf-stable MSME snacks without complex processing.',
+        allergen: '⚠ Allergen Alert: Contains Peanuts & Wheat/Gluten • Halal',
+        exchangeQ: '“What crunchy spiced nut or bean snack do people share with friends in your country?”',
+        ingredients: [
+          { id: 'peanuts', name: 'Whole Peanuts', role: 'Crunchy core', img: 'assets/spices/peanuts.png', ok: true },
+          { id: 'garlic', name: 'Garlic', role: 'Savory punch', img: 'assets/spices/garlic.png', ok: true },
+          { id: 'chili', name: 'Red Chili', role: 'Gentle heat', svg: SVGS.chili, ok: true },
+          { id: 'flour', name: 'Crispy Flour', role: 'Crunchy shell', svg: SVGS.flour, ok: true },
+          { id: 'shallot', name: 'Shallots', role: 'Sweet aroma', img: 'assets/spices/shallot.png', ok: true },
+          { id: 'cacaobean', name: 'Cacao Beans', role: 'Dessert bean', svg: SVGS.cacaobean, ok: false },
+          { id: 'palmsugar', name: 'Gula Aren', role: 'Drink sweetener', svg: SVGS.palmsugar, ok: false },
+          { id: 'lemongrass', name: 'Lemongrass', role: 'Soup stalk', img: 'assets/spices/lemongrass.png', ok: false },
+          { id: 'coconutmilk', name: 'Coconut Milk', role: 'Liquid base', svg: SVGS.coconutmilk, ok: false }
+        ],
+        stepsLabel: ['1. Pick Ingredients', '2. Coat Peanuts', '3. Fry Crispy', '4. Drain & Pack'],
+        step2: {
+          mode: 'stir', vessel: 'bowl', tool: 'spoon',
+          title: 'Toss & Coat in Spiced Batter',
+          sub: 'Swirl in the bowl to coat every peanut in crispy garlic-chili flour!',
+          hint: '🌀 Swirl Bowl or Tap!',
+          fillColor: '#E8B872',
+          particles: ['#FFFDF7', '#D9381E', '#E5A224'],
+          words: ['TOSS!', 'GARLIC COAT!', 'SPICE DUST!', 'EVENLY COATED!'],
+          btn: '🥣 Toss & Coat Peanuts!'
+        },
+        step3: {
+          mode: 'stir', vessel: 'wok', tool: 'spatula', flames: true,
+          title: 'Fry Until 100% Golden Crisp',
+          sub: 'Swirl the wok gently over heat to turn every peanut crunchy gold!',
+          hint: '🌀 Swirl to Fry Evenly!',
+          fillColor: '#D98E04',
+          particles: ['#FFE07D', '#D98E04', '#FFFDF7'],
+          words: ['SIZZLE!', 'CRISPING!', 'GOLDEN BROWN!', 'MAX CRUNCH!'],
+          btn: '🍳 Stir & Fry Golden!'
+        },
+        step4: {
+          mode: 'finish', vessel: 'pack', tool: 'strainer',
+          title: 'Drain Oil & Seal Fresh',
+          sub: 'Tap to shake off excess oil and seal crisp Kacang Disko!',
+          hint: '✨ Tap to Drain & Seal!',
+          fillColor: '#E5A224',
+          particles: ['#F7C957', '#175743', '#B8522E'],
+          words: ['DRAINING OIL!', 'CRUNCH CHECK!', 'SEALED FRESH!'],
+          btn: '📦 Shake & Seal Pack!'
+        }
+      },
+
+      macoa: {
+        id: 'macoa',
+        cardNum: 'Recipe Card #4 • Local Dessert',
+        name: 'Coklat Macoa',
+        rewardName: 'Coklat Macoa (Sulawesi Artisan Cacao Bar)',
+        origin: 'Polewali Mandar, West Sulawesi',
+        badgeClass: 'b-green',
+        pinClass: 'pin-macoa',
+        pinLabel: '🍫 Coklat Macoa',
+        dot: { x: 14.0, y: 63.5 },
+        labelPos: { x: 46, y: 50 },
+        lineColor: '#4B2E1E',
+        zoom: { scale: 1.50, tx: 0, ty: -12 },
+        iconImg: 'assets/coklat-macoa.png',
+        rewardImg: 'assets/coklat-macoa.png',
+        story: 'Crafted in Wonomulyo, Polewali Mandar, West Sulawesi—turning single-origin Mandar cacao (“Macoa”) harvested by local farming families into silky artisan chocolate from pod to bar.',
+        themeLink: 'Food Diversity & Farmer Empowerment: Keeping cacao value inside local Sulawesi communities builds sustainable livelihoods.',
+        allergen: '✓ Halal • Nut-Free Recipe (Check label for Milk/Dairy & trace warning)',
+        exchangeQ: '“Did you know Sulawesi grows most of Indonesia’s cacao? What local sweet treat is famous in your home country?”',
+        ingredients: [
+          { id: 'cacaobean', name: 'Sulawesi Cacao', role: 'Rich cocoa core', svg: SVGS.cacaobean, ok: true },
+          { id: 'sugar', name: 'Local Cane Sugar', role: 'Balanced sweetness', svg: SVGS.sugar, ok: true },
+          { id: 'butter', name: 'Cacao Butter', role: 'Silky melt', svg: SVGS.butter, ok: true },
+          { id: 'garlic', name: 'Garlic', role: 'Savory bulb', img: 'assets/spices/garlic.png', ok: false },
+          { id: 'chili', name: 'Red Chili', role: 'Snack spice', svg: SVGS.chili, ok: false },
+          { id: 'lemongrass', name: 'Lemongrass', role: 'Herbal stalk', img: 'assets/spices/lemongrass.png', ok: false },
+          { id: 'peanuts', name: 'Roasted Peanuts', role: 'Soup/snack nut', img: 'assets/spices/peanuts.png', ok: false },
+          { id: 'flour', name: 'Crispy Flour', role: 'Frying batter', svg: SVGS.flour, ok: false },
+          { id: 'candlenut', name: 'Candlenut', role: 'Curry thickener', img: 'assets/spices/candlenut.png', ok: false }
+        ],
+        stepsLabel: ['1. Pick Cacao', '2. Roast Beans', '3. Temper Smooth', '4. Mold Bar'],
+        step2: {
+          mode: 'stir', vessel: 'wok', tool: 'spatula', flames: true,
+          title: 'Roast Mandar Cacao Beans',
+          sub: 'Swirl inside the roaster to toast cacao beans from Polewali Mandar!',
+          hint: '🌀 Swirl Roaster or Tap!',
+          fillColor: '#5C341E',
+          particles: ['#7A3E1D', '#D49B4B', '#4B2E1E'],
+          words: ['ROASTING!', 'CACAO AROMA!', 'CRACKLE!', 'RICH ROAST!'],
+          btn: '🔥 Roast Cacao Beans!'
+        },
+        step3: {
+          mode: 'stir', vessel: 'bowl', tool: 'whisk',
+          title: 'Grind & Temper Until Glossy',
+          sub: 'Swirl continuously to melt cacao butter into silky mirror sheen!',
+          hint: '🌀 Swirl to Temper!',
+          fillColor: '#4B2E1E',
+          particles: ['#FFE07D', '#6D452F', '#D98E04'],
+          words: ['MELTING!', 'SILKY SWIRL!', 'GLOSSY TEMPER!', 'VELVET SMOOTH!'],
+          btn: '🍫 Whisk & Temper!'
+        },
+        step4: {
+          mode: 'finish', vessel: 'mold', tool: 'spoon',
+          title: 'Pour into Mold & Cool Bar',
+          sub: 'Tap to pour glossy cacao into the mold and unmold your Macoa bar!',
+          hint: '✨ Tap to Pour & Unmold!',
+          fillColor: '#4B2E1E',
+          particles: ['#D98E04', '#FFFDF7', '#175743'],
+          words: ['POURING CACAO!', 'CHILL & SET!', 'ARTISAN BAR READY!'],
+          btn: '✨ Mold & Unmold Bar!'
+        }
+      }
+    };
+
+    /* ============================================================
+       LINEAR 3-STAGE JOURNEY STATE
+       ============================================================ */
+    let currentStage = 1; // 1 = Meet Dish, 2 = Cook Step-by-Step, 3 = Claim Reward
+    let selectedDishId = 'coto';
+    const claimedRewards = new Set();
+    let giftClaimedView = false;
+    let isMapZoomed = false;
+
+    // Stage 2 state
+    let cookStep = 1; // 1..4
+    let pickedIds = [];
+    let progressPct = 0;
+    let heatLevel = 2; // 1 = Low, 2 = Medium, 3 = High
+    let stepDoneReveal = false;
+    let cookStepTransitioning = false;
+    let isCookDragging = false;
+    let lastPtrPos = null;
+    let dragDistAccum = 0;
+    let toolAngle = 0;
+    let wordIdx = 0;
+
+    function getMapTransform() {
+      if (!isMapZoomed) return 'translate(0%, 0%) scale(1)';
+      const z = DISHES[selectedDishId].zoom;
+      return `translate(${z.tx}%, ${z.ty}%) scale(${z.scale})`;
+    }
+
+    function selectDish(id, fromMapPin = false) {
+      if (fromMapPin && selectedDishId === id) {
+        isMapZoomed = !isMapZoomed;
+      } else {
+        selectedDishId = id;
+        isMapZoomed = true;
+      }
+      playTone(isMapZoomed ? 580 : 440, 0.08);
+      if (currentStage === 1 && document.getElementById('mapZoomLayer')) {
+        syncStage1InPlace();
+      } else {
+        render();
+      }
+    }
+
+    function toggleMapZoom() {
+      isMapZoomed = !isMapZoomed;
+      playTone(isMapZoomed ? 580 : 440, 0.08);
+      if (currentStage === 1 && document.getElementById('mapZoomLayer')) {
+        syncStage1InPlace();
+      } else {
+        render();
+      }
+    }
+
+    function renderStoryPanelHtml(d) {
+      const reqCount = d.ingredients.filter(i => i.ok).length;
+      return `
+        <div class="story-panel">
+          <div class="story-hero">
+            <div class="story-food-img">
+              <img src="${d.iconImg}" alt="${d.name}" />
+            </div>
+            <div>
+              <span class="badge ${d.badgeClass}">${d.cardNum}</span>
+              <h2 style="font-family:var(--font-display); font-size:22px; color:var(--spice-brown); margin-top:4px; line-height:1.12;">${d.name}</h2>
+              <p style="font-size:12.2px; line-height:1.42; color:var(--text-main); margin-top:5px;">${d.story}</p>
+            </div>
+          </div>
+          <p style="font-size:11.8px; line-height:1.4; color:var(--emerald-dark);"><strong>Theme Connection:</strong> ${d.themeLink}</p>
+
+          <div class="recipe-preview-box">
+            <strong>📜 Your Physical Recipe Card Guide (${reqCount} Key Ingredients):</strong><br/>
+            ${d.ingredients.filter(i => i.ok).map(i => i.name).join(' • ')}
+          </div>
+
+          <div class="feedback-box ${d.allergen.includes('⚠') ? 'error' : 'success'}">
+            ${d.allergen}
+          </div>
+
+          <button class="primary-btn" onclick="goToStage(2)" style="width:100%; font-size:14px;">
+            📜 I Have My Recipe Card — Start Cooking ${d.name}! →
+          </button>
+        </div>
+      `;
+    }
+
+    function syncStage1InPlace() {
+      const d = DISHES[selectedDishId];
+      const zoomLayer = document.getElementById('mapZoomLayer');
+      if (zoomLayer) zoomLayer.style.transform = getMapTransform();
+
+      document.querySelectorAll('[data-dot]').forEach(el => {
+        el.classList.toggle('active', el.dataset.dot === selectedDishId);
+      });
+      document.querySelectorAll('[data-pin]').forEach(el => {
+        el.classList.toggle('active', el.dataset.pin === selectedDishId);
+      });
+      document.querySelectorAll('[data-card]').forEach(el => {
+        el.classList.toggle('active', el.dataset.card === selectedDishId);
+      });
+      document.querySelectorAll('[data-line]').forEach(el => {
+        const isActive = el.dataset.line === selectedDishId;
+        el.setAttribute('stroke-opacity', isActive ? '0.95' : '0.45');
+        el.setAttribute('stroke-width', isActive ? '1.35' : '0.8');
+      });
+
+      const originBadge = document.getElementById('originBadge');
+      if (originBadge) originBadge.innerHTML = `📍 Origin: ${d.origin}`;
+
+      const zoomBtn = document.getElementById('zoomToggleBtn');
+      if (zoomBtn) zoomBtn.innerHTML = isMapZoomed ? '🔍 Zoom Out (100%)' : '🔎 Zoom to Origin';
+
+      const storyWrap = document.getElementById('storyPanelContainer');
+      if (storyWrap) storyWrap.innerHTML = renderStoryPanelHtml(d);
+    }
+
+    function goToStage(s) {
+      currentStage = s;
+      giftClaimedView = false;
+      if (s === 2) {
+        cookStep = 1;
+        pickedIds = [];
+        progressPct = 0;
+        heatLevel = 2;
+        stepDoneReveal = false;
+        cookStepTransitioning = false;
+      }
+      playTone(s === 3 ? 780 : 600, 0.09, 'triangle', 0.08);
+      render();
+    }
+
+    function openGiftFinale() {
+      giftClaimedView = true;
+      playTone(660, 0.1, 'triangle', 0.08);
+      setTimeout(() => playTone(880, 0.14, 'triangle', 0.09), 100);
+      setTimeout(() => playTone(1046, 0.18, 'triangle', 0.08), 220);
+      render();
+    }
+
+    function startNewParticipant() {
+      claimedRewards.clear();
+      selectedDishId = 'coto';
+      goToStage(1);
+    }
+
+    /* ============================================================
+       10-MINUTE SESSION TIMER & SECTION TIME MANAGEMENT GUIDE
+       ============================================================ */
+    const TOTAL_SESSION_SEC = 600; // 10:00 total booth session
+    const SECTION_BUDGETS = {
+      1: { name: 'Intro & Recipe Card', targetMin: 3, startElapsed: 0, endElapsed: 180, tip: 'Explore Sulawesi origins on the map, share the story & hand out Recipe Cards.' },
+      2: { name: 'Interactive Cooking Game', targetMin: 4, startElapsed: 180, endElapsed: 420, tip: 'Guide guests to gather ingredients from the card, grind/stir & cook to 100%.' },
+      3: { name: 'Claim Reward & Cultural Chat', targetMin: 3, startElapsed: 420, endElapsed: 600, tip: 'Click "Finished!" for the gift photo reveal, hand out the treat & discuss the exchange question.' }
+    };
+
+    let timerRemainingSec = TOTAL_SESSION_SEC;
+    let timerState = 'idle'; // 'idle' | 'running' | 'ended'
+    let timerInterval = null;
+    let notifiedMilestones = new Set();
+
+    function formatClock(sec) {
+      const s = Math.max(0, Math.floor(sec));
+      const m = String(Math.floor(s / 60)).padStart(2, '0');
+      const r = String(s % 60).padStart(2, '0');
+      return `${m}:${r}`;
+    }
+
+    function toggleSessionTimer() {
+      if (timerState === 'running') {
+        endSessionTimer();
+      } else {
+        startSessionTimer();
+      }
+    }
+
+    function startSessionTimer() {
+      if (timerRemainingSec <= 0) timerRemainingSec = TOTAL_SESSION_SEC;
+      timerState = 'running';
+      if (timerInterval) clearInterval(timerInterval);
+      playTone(620, 0.09, 'triangle', 0.08);
+      setTimeout(() => playTone(820, 0.12, 'triangle', 0.08), 90);
+      timerInterval = setInterval(() => {
+        if (timerRemainingSec > 0) {
+          timerRemainingSec--;
+          checkTimerMilestones();
+          updateTimerAndPacingUI();
+        } else {
+          endSessionTimer(true);
+        }
+      }, 1000);
+      updateTimerAndPacingUI();
+    }
+
+    function endSessionTimer(autoFinished = false) {
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+      }
+      timerState = 'ended';
+      playTone(autoFinished ? 880 : 520, 0.14, 'triangle', 0.09);
+      if (autoFinished) {
+        setTimeout(() => playTone(660, 0.16, 'triangle', 0.09), 150);
+        setTimeout(() => playTone(990, 0.22, 'triangle', 0.09), 310);
+      }
+      updateTimerAndPacingUI();
+    }
+
+    function resetSessionTimer() {
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+      }
+      timerRemainingSec = TOTAL_SESSION_SEC;
+      timerState = 'idle';
+      notifiedMilestones.clear();
+      playTone(480, 0.07);
+      updateTimerAndPacingUI();
+    }
+
+    function checkTimerMilestones() {
+      const elapsed = TOTAL_SESSION_SEC - timerRemainingSec;
+      if (elapsed === 180 && !notifiedMilestones.has(180)) {
+        notifiedMilestones.add(180);
+        playTone(680, 0.1, 'triangle', 0.07);
+      } else if (elapsed === 420 && !notifiedMilestones.has(420)) {
+        notifiedMilestones.add(420);
+        playTone(760, 0.12, 'triangle', 0.08);
+      }
+    }
+
+    function updateTimerAndPacingUI() {
+      const clockEl = document.getElementById('timerDisplay');
+      const toggleBtn = document.getElementById('timerToggleBtn');
+      const resetBtn = document.getElementById('timerResetBtn');
+      const badgeEl = document.getElementById('pacingStatusBadge');
+      const msgEl = document.getElementById('pacingGuideMsg');
+      const barEl = document.getElementById('pacingProgressBar');
+
+      const elapsed = TOTAL_SESSION_SEC - timerRemainingSec;
+      const pctElapsed = Math.min(100, Math.round((elapsed / TOTAL_SESSION_SEC) * 100));
+      const secCfg = SECTION_BUDGETS[currentStage];
+
+      if (clockEl) {
+        clockEl.textContent = `⏱ ${formatClock(timerRemainingSec)}`;
+        clockEl.className = 'timer-clock' + (
+          timerState === 'ended' ? ' ended' :
+          timerRemainingSec <= 60 ? ' urgent' :
+          timerRemainingSec <= 180 ? ' warn' : ''
+        );
+      }
+
+      if (toggleBtn) {
+        if (timerState === 'running') {
+          toggleBtn.className = 'timer-action-btn end';
+          toggleBtn.textContent = '⏹ End Timer';
+        } else if (timerState === 'ended') {
+          toggleBtn.className = 'timer-action-btn start';
+          toggleBtn.textContent = timerRemainingSec > 0 ? '▶ Resume' : '▶ Restart 10m';
+        } else {
+          toggleBtn.className = 'timer-action-btn start';
+          toggleBtn.textContent = '▶ Start Timer';
+        }
+      }
+
+      if (resetBtn) {
+        resetBtn.style.display = (timerState === 'running' || elapsed > 0) ? 'inline-flex' : 'none';
+      }
+
+      if (barEl) {
+        barEl.style.width = `${pctElapsed}%`;
+      }
+
+      [1, 2, 3].forEach(n => {
+        const seg = document.getElementById(`pSeg${n}`);
+        if (seg) {
+          seg.className = 'pacing-seg ' + (currentStage === n ? 'active' : currentStage > n ? 'done' : '');
+        }
+      });
+
+      if (badgeEl && msgEl) {
+        if (timerState === 'idle') {
+          badgeEl.className = 'pacing-pill';
+          badgeEl.textContent = '10m Total • Ready';
+          msgEl.innerHTML = `<strong>Stage ${currentStage} Guide (~${secCfg.targetMin}m):</strong> ${secCfg.tip} Click <strong>▶ Start Timer</strong> when guests arrive!`;
+        } else if (timerState === 'ended') {
+          badgeEl.className = 'pacing-pill ended';
+          badgeEl.textContent = timerRemainingSec <= 0 ? '10:00 Complete!' : `Ended • ${formatClock(elapsed)} used`;
+          msgEl.innerHTML = timerRemainingSec <= 0
+            ? `🎉 <strong>10-Minute Session Complete!</strong> Wrap up cultural exchange &amp; click <em>Finished! Claim Your Gift</em>.`
+            : `✅ <strong>Session Timer Stopped</strong> (${formatClock(elapsed)} of 10:00 elapsed). Click <strong>↺</strong> to reset for the next group.`;
+        } else {
+          // Running: evaluate section pacing against elapsed time
+          const overSection = elapsed > secCfg.endElapsed;
+          const secLeft = Math.max(0, secCfg.endElapsed - elapsed);
+          if (overSection && currentStage < 3) {
+            badgeEl.className = 'pacing-pill nudge';
+            badgeEl.textContent = `⏰ Suggest Moving to Stage ${currentStage + 1}`;
+            msgEl.innerHTML = `<strong>${formatClock(elapsed)} elapsed:</strong> Stage ${currentStage} (~${secCfg.targetMin}m) window passed — wrap up &amp; guide guests to <strong>Stage ${currentStage + 1}</strong>!`;
+          } else {
+            badgeEl.className = 'pacing-pill live';
+            badgeEl.textContent = `Live • ${formatClock(secLeft)} left in Stage ${currentStage}`;
+            msgEl.innerHTML = `<strong>Stage ${currentStage} (~${secCfg.targetMin}m target):</strong> ${secCfg.tip}`;
+          }
+        }
+      }
+    }
+
+    function updateHeaderStepper() {
+      [1, 2, 3].forEach(n => {
+        const el = document.getElementById(`navS${n}`);
+        el.className = 'j-step ' + (currentStage === n ? 'active' : currentStage > n ? 'done' : '');
+      });
+      document.getElementById('claimedCount').textContent = claimedRewards.size;
+      Object.keys(DISHES).forEach(k => {
+        const b = document.getElementById(`badge-${k}`);
+        if (b) b.classList.toggle('claimed', claimedRewards.has(k));
+      });
+      updateTimerAndPacingUI();
+    }
+
+    function renderStage1() {
+      const d = DISHES[selectedDishId];
+
+      return `
+        <div class="stage1-grid">
+          <!-- Left: Clean Flat Editorial Sulawesi Map with Accurate Dots, Leader Lines & Smooth Zoom -->
+          <div class="map-card">
+            <div style="width:100%; display:flex; justify-content:space-between; align-items:center;">
+              <span class="badge b-green">Stage 1 of 3 • Explore &amp; Get Recipe Card</span>
+              <span style="font-size:11px; font-weight:700; color:var(--text-muted);">Click pin to zoom in / out</span>
+            </div>
+
+            <div class="map-canvas-2d">
+              <div class="map-zoom-layer" id="mapZoomLayer" style="transform: ${getMapTransform()};">
+                <div class="map-stage-box">
+                  <img class="sulawesi-flat" src="assets/sulawesi-map-clean.png" alt="Sulawesi Map"/>
+                  <svg class="map-lines-svg" id="mapLinesSvg" viewBox="0 0 100 100" preserveAspectRatio="none">
+                    ${Object.values(DISHES).map(item => `
+                      <line
+                        data-line="${item.id}"
+                        x1="${item.dot.x}" y1="${item.dot.y}"
+                        x2="${item.labelPos.x}" y2="${item.labelPos.y}"
+                        stroke="${item.lineColor}"
+                        stroke-width="${item.id === selectedDishId ? '1.35' : '0.8'}"
+                        stroke-opacity="${item.id === selectedDishId ? '0.95' : '0.45'}"
+                        stroke-dasharray="2.2,1.6"
+                        stroke-linecap="round"
+                      />
+                    `).join('')}
+                  </svg>
+                  ${Object.values(DISHES).map(item => `
+                    <button
+                      class="pin-dot ${item.pinClass} ${item.id === selectedDishId ? 'active' : ''}"
+                      data-dot="${item.id}"
+                      style="left:${item.dot.x}%; top:${item.dot.y}%;"
+                      title="${item.name} — ${item.origin}"
+                      onclick="selectDish('${item.id}', true)"
+                    ></button>
+                  `).join('')}
+                  ${Object.values(DISHES).map(item => `
+                    <button
+                      class="pin-2d ${item.pinClass} ${item.id === selectedDishId ? 'active' : ''}"
+                      data-pin="${item.id}"
+                      style="left:${item.labelPos.x}%; top:${item.labelPos.y}%;"
+                      onclick="selectDish('${item.id}', true)"
+                    >
+                      ${item.pinLabel}
+                    </button>
+                  `).join('')}
+                </div>
+              </div>
+              <div class="map-zoom-controls">
+                <button class="map-ctrl-btn" id="zoomToggleBtn" onclick="toggleMapZoom()">
+                  ${isMapZoomed ? '🔍 Zoom Out (100%)' : '🔎 Zoom to Origin'}
+                </button>
+              </div>
+            </div>
+
+            <div id="originBadge" style="font-size:11.5px; font-weight:700; color:var(--spice-brown); background:var(--bg-cream); padding:6px 14px; border-radius:999px; border:1px solid var(--border-warm);">
+              📍 Origin: ${d.origin}
+            </div>
+          </div>
+
+          <!-- Right: 4 Dish Cards + Explanation + Recipe Preview -->
+          <div class="selector-col">
+            <div class="dish-cards-2x2">
+              ${Object.values(DISHES).map(item => `
+                <button class="pick-card ${item.id === selectedDishId ? 'active' : ''}" data-card="${item.id}" onclick="selectDish('${item.id}', false)">
+                  <div class="pick-icon">
+                    ${item.iconImg ? `<img src="${item.iconImg}" alt="${item.name}"/>` : item.iconSvg}
+                  </div>
+                  <div>
+                    <div style="font-size:10px; font-weight:800; color:var(--emerald); text-transform:uppercase;">${item.cardNum.split('•')[1].trim()}</div>
+                    <div style="font-family:var(--font-display); font-size:15px; font-weight:800; color:var(--spice-brown); line-height:1.15;">${item.name}</div>
+                  </div>
+                </button>
+              `).join('')}
+            </div>
+
+            <div id="storyPanelContainer">
+              ${renderStoryPanelHtml(d)}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    /* ---------------- STAGE 2 INTERACTIVE COOKING ENGINE ---------------- */
+    function setStage2Toast(html, type = 'normal') {
+      const el = document.getElementById('s2Toast');
+      if (!el) return;
+      el.className = 'feedback-box' + (type === 'error' ? ' error' : type === 'success' ? ' success' : '');
+      el.innerHTML = html;
+    }
+
+    function flyIngredientToBowl(btnEl, ing) {
+      const target = document.getElementById('cookVesselWrap') || document.getElementById('cookArena');
+      if (!btnEl || !target) return;
+      const srcEl = btnEl.querySelector('img, svg') || btnEl;
+      const r1 = srcEl.getBoundingClientRect();
+      const r2 = target.getBoundingClientRect();
+      const ghost = srcEl.cloneNode(true);
+      ghost.className = 'fly-chip';
+      ghost.style.left = (r1.left + r1.width / 2 - 24) + 'px';
+      ghost.style.top = (r1.top + r1.height / 2 - 24) + 'px';
+      document.body.appendChild(ghost);
+      requestAnimationFrame(() => {
+        const dx = (r2.left + r2.width / 2) - (r1.left + r1.width / 2);
+        const dy = (r2.top + r2.height / 2 - 12) - (r1.top + r1.height / 2);
+        ghost.style.transform = `translate(${dx}px, ${dy}px) scale(0.55) rotate(18deg)`;
+        ghost.style.opacity = '0.15';
+      });
+      setTimeout(() => ghost.remove(), 500);
+    }
+
+    function pickIngredient(ingId, btnEl) {
+      if (cookStep !== 1) return;
+      const d = DISHES[selectedDishId];
+      const ing = d.ingredients.find(x => x.id === ingId);
+      if (!ing) return;
+
+      if (pickedIds.includes(ingId)) {
+        setStage2Toast(`<strong>${ing.name}</strong> is already prepped in your bowl (${ing.role}).`, 'normal');
+        return;
+      }
+
+      if (ing.ok) {
+        pickedIds.push(ingId);
+        playTone(540 + pickedIds.length * 42, 0.08, 'triangle', 0.08);
+        flyIngredientToBowl(btnEl, ing);
+
+        // Update card, counter, bowl chips, and CTA button in-place without flashing the kitchen
+        if (btnEl) btnEl.classList.add('picked');
+        const reqTotal = d.ingredients.filter(i => i.ok).length;
+        const countEl = document.getElementById('preppedCounter');
+        if (countEl) countEl.textContent = `${pickedIds.length} / ${reqTotal} prepped`;
+
+        const chipsLayer = document.getElementById('vesselChipsLayer');
+        if (chipsLayer) {
+          if (pickedIds.length === 1) chipsLayer.innerHTML = '';
+          const chipHtml = ing.img
+            ? `<img class="mini-chip-img" src="${ing.img}" alt="${ing.name}"/>`
+            : `<span class="mini-chip-img" style="display:inline-flex;">${ing.svg}</span>`;
+          chipsLayer.insertAdjacentHTML('beforeend', chipHtml);
+        }
+
+        const vessel = document.getElementById('cookVesselWrap');
+        if (vessel) {
+          setTimeout(() => {
+            vessel.classList.add('hit');
+            setTimeout(() => vessel.classList.remove('hit'), 150);
+          }, 260);
+        }
+
+        const mainBtn = document.getElementById('cookMainBtn');
+        if (mainBtn) {
+          if (pickedIds.length >= reqTotal) {
+            mainBtn.disabled = false;
+            mainBtn.textContent = `Start ${d.stepsLabel[1]} →`;
+          } else {
+            mainBtn.textContent = `Pick ${reqTotal - pickedIds.length} more ingredient(s)`;
+          }
+        }
+
+        if (pickedIds.length >= reqTotal) {
+          playCookSfx('stepdone');
+          setStage2Toast(`🎉 All <strong>${reqTotal} ingredients</strong> prepped! Click <strong>Start ${d.stepsLabel[1]}</strong> on the right!`, 'success');
+        } else {
+          setStage2Toast(`✓ Tossed in <strong>${ing.name}</strong> — <em>${ing.role}</em>!`, 'success');
+        }
+      } else {
+        playTone(195, 0.14, 'sawtooth', 0.05);
+        btnEl.classList.add('wrong-shake');
+        setTimeout(() => btnEl.classList.remove('wrong-shake'), 380);
+        setStage2Toast(`Oops! Check your <strong>${d.name} Recipe Card</strong> — <em>${ing.name}</em> isn't in this recipe!`, 'error');
+      }
+    }
+
+    function spawnKitchenFx(text, colors, cx, cy) {
+      const layer = document.getElementById('kitchenFxLayer');
+      if (!layer) return;
+      const rect = layer.getBoundingClientRect();
+      const baseX = cx != null ? (cx - rect.left) : rect.width * 0.5;
+      const baseY = cy != null ? (cy - rect.top) : rect.height * 0.48;
+
+      if (text) {
+        const w = document.createElement('div');
+        w.className = 'fx-word';
+        w.textContent = text;
+        w.style.left = Math.min(rect.width - 65, Math.max(65, baseX + (Math.random() - 0.5) * 44)) + 'px';
+        w.style.top = Math.max(30, baseY - 26) + 'px';
+        layer.appendChild(w);
+        setTimeout(() => w.remove(), 800);
+      }
+
+      const palette = colors || ['#D98E04', '#B8522E', '#175743', '#FFFDF7'];
+      for (let i = 0; i < 8; i++) {
+        const p = document.createElement('span');
+        p.className = 'fx-particle';
+        const ang = (Math.PI * 2 * i) / 8 + (Math.random() - 0.5) * 0.45;
+        const dist = 26 + Math.random() * 44;
+        const size = 5 + Math.random() * 5;
+        p.style.width = size + 'px';
+        p.style.height = size + 'px';
+        p.style.background = palette[i % palette.length];
+        p.style.left = baseX + 'px';
+        p.style.top = baseY + 'px';
+        p.style.setProperty('--dx', Math.round(Math.cos(ang) * dist) + 'px');
+        p.style.setProperty('--dy', Math.round(Math.sin(ang) * dist - 14) + 'px');
+        layer.appendChild(p);
+        setTimeout(() => p.remove(), 680);
+      }
+    }
+
+    function setHeatLevel(lvl) {
+      heatLevel = lvl;
+      playTone(380 + lvl * 80, 0.06);
+      document.querySelectorAll('.heat-btn').forEach(b => {
+        b.classList.toggle('active', Number(b.dataset.heat) === lvl);
+      });
+      const flamesGroup = document.getElementById('svgFlamesGroup');
+      if (flamesGroup) {
+        const scaleY = lvl === 1 ? 0.65 : lvl === 2 ? 1.0 : 1.38;
+        flamesGroup.setAttribute('transform', `translate(0, ${(1 - scaleY) * 165}) scale(1, ${scaleY})`);
+      }
+    }
+
+    function syncCookProgressVisuals() {
+      const fill = document.getElementById('cookMeterFill');
+      if (fill) fill.style.width = `${progressPct}%`;
+
+      const lbl = document.getElementById('cookMeterLbl');
+      const d = DISHES[selectedDishId];
+      const stepCfg = cookStep === 2 ? d.step2 : cookStep === 3 ? d.step3 : d.step4;
+      if (lbl && stepCfg) {
+        lbl.textContent = progressPct >= 100
+          ? `100% Complete — Beautifully Done!`
+          : `${progressPct}% — ${stepCfg.sub}`;
+      }
+
+      // Progressively blend raw ingredient chips into rich paste / broth / molten glaze
+      const pasteEl = document.getElementById('vesselPasteSurface');
+      if (pasteEl) {
+        const baseOp = cookStep === 2 ? 0.18 : cookStep === 3 ? 0.55 : 0.78;
+        pasteEl.setAttribute('opacity', Math.min(0.96, baseOp + (progressPct / 100) * 0.45).toFixed(2));
+      }
+      const chips = document.getElementById('vesselChipsLayer');
+      if (chips && cookStep >= 2) {
+        const shrink = cookStep === 2 ? (1 - (progressPct / 100) * 0.35) : cookStep === 3 ? 0.65 : 0.45;
+        const op = cookStep === 2 ? (1 - (progressPct / 100) * 0.45) : cookStep === 3 ? 0.5 : 0.25;
+        chips.style.transform = `translate(-50%, -50%) scale(${shrink.toFixed(2)})`;
+        chips.style.opacity = op.toFixed(2);
+      }
+
+      // Live steam intensifies on heat steps
+      const steamWrap = document.getElementById('steamLayer');
+      if (steamWrap) {
+        const showSteam = (stepCfg && stepCfg.flames && progressPct > 15) || (cookStep >= 3 && progressPct > 30);
+        steamWrap.style.opacity = showSteam ? Math.min(1, 0.3 + (progressPct / 100) * 0.7).toFixed(2) : '0';
+      }
+    }
+
+    function advanceCookingAction(clientX = null, clientY = null, stepDelta = null) {
+      if (cookStepTransitioning) return;
+      const d = DISHES[selectedDishId];
+
+      if (cookStep === 1) {
+        cookStep = 2;
+        progressPct = 0;
+        stepDoneReveal = false;
+        playTone(620, 0.08);
+        render();
+        return;
+      }
+
+      if (stepDoneReveal) {
+        claimedRewards.add(selectedDishId);
+        goToStage(3);
+        return;
+      }
+
+      const stepCfg = cookStep === 2 ? d.step2 : cookStep === 3 ? d.step3 : d.step4;
+      const vessel = document.getElementById('cookVesselWrap');
+      const tool = document.getElementById('cookTool');
+
+      if (vessel) {
+        const cls = stepCfg.mode === 'stir' ? 'swirl' : 'hit';
+        vessel.classList.add(cls);
+        setTimeout(() => vessel.classList.remove(cls), 130);
+      }
+
+      if (tool) {
+        toolAngle += 55;
+        if (stepCfg.mode === 'pound') {
+          tool.style.transform = `translate(${(Math.random()-0.5)*14}px, 16px) rotate(-14deg) scale(1.06)`;
+          setTimeout(() => { if (tool) tool.style.transform = 'translate(0px, -2px) rotate(12deg)'; }, 120);
+        } else if (stepCfg.mode === 'stir') {
+          const rx = Math.cos(toolAngle * Math.PI / 180) * 28;
+          const ry = Math.sin(toolAngle * Math.PI / 180) * 10;
+          tool.style.transform = `translate(${rx}px, ${ry}px) rotate(${(rx * 0.4).toFixed(1)}deg)`;
+        } else {
+          tool.style.transform = `translate(-10px, 10px) rotate(-18deg) scale(1.08)`;
+          setTimeout(() => { if (tool) tool.style.transform = 'translate(0, 0) rotate(0deg)'; }, 150);
+        }
+      }
+
+      const heatBoost = stepCfg.flames ? (heatLevel === 3 ? 1.28 : heatLevel === 2 ? 1.0 : 0.72) : 1.0;
+      const baseInc = stepDelta != null ? stepDelta : (cookStep === 2 ? 25 : cookStep === 3 ? 25 : 34);
+      const nextPct = Math.min(100, Math.round(progressPct + baseInc * heatBoost));
+      const crossedMilestone = Math.floor(nextPct / 25) > Math.floor(progressPct / 25) || nextPct === 100;
+      progressPct = nextPct;
+
+      playCookSfx(stepCfg.mode, progressPct);
+
+      if (crossedMilestone || stepDelta == null) {
+        const words = stepCfg.words || ['GREAT!'];
+        const label = progressPct >= 100 ? words[words.length - 1] : words[wordIdx % (words.length - 1 || 1)];
+        wordIdx++;
+        spawnKitchenFx(label, stepCfg.particles, clientX, clientY);
+      }
+
+      syncCookProgressVisuals();
+
+      if (progressPct >= 100) {
+        cookStepTransitioning = true;
+        playCookSfx('stepdone');
+        if (cookStep < 4) {
+          setTimeout(() => {
+            cookStep++;
+            progressPct = 0;
+            cookStepTransitioning = false;
+            render();
+          }, 460);
+        } else {
+          setTimeout(() => {
+            stepDoneReveal = true;
+            cookStepTransitioning = false;
+            claimedRewards.add(selectedDishId);
+            render();
+            spawnKitchenFx(`🎉 ${d.name} Ready!`, ['#D98E04', '#175743', '#B8522E', '#FFFDF7']);
+          }, 360);
+        }
+      }
+    }
+
+    function onCookPointerDown(e) {
+      if (cookStep <= 1 || stepDoneReveal || cookStepTransitioning) return;
+      isCookDragging = true;
+      lastPtrPos = { x: e.clientX, y: e.clientY };
+      dragDistAccum = 0;
+      advanceCookingAction(e.clientX, e.clientY);
+    }
+
+    function onCookPointerMove(e) {
+      if (!isCookDragging || cookStep <= 1 || stepDoneReveal || cookStepTransitioning || !lastPtrPos) return;
+      const dx = e.clientX - lastPtrPos.x;
+      const dy = e.clientY - lastPtrPos.y;
+      const dist = Math.hypot(dx, dy);
+      lastPtrPos = { x: e.clientX, y: e.clientY };
+
+      // Smoothly move tool toward pointer inside arena
+      const arena = document.getElementById('cookArena');
+      const tool = document.getElementById('cookTool');
+      if (arena && tool) {
+        const r = arena.getBoundingClientRect();
+        const ox = Math.max(-42, Math.min(42, (e.clientX - (r.left + r.width / 2)) * 0.5));
+        const oy = Math.max(-16, Math.min(20, (e.clientY - (r.top + r.height / 2)) * 0.4));
+        tool.style.transform = `translate(${ox.toFixed(1)}px, ${oy.toFixed(1)}px) rotate(${(ox * 0.35).toFixed(1)}deg)`;
+      }
+
+      dragDistAccum += dist;
+      if (dragDistAccum >= 38) {
+        dragDistAccum = 0;
+        advanceCookingAction(e.clientX, e.clientY, 14);
+      }
+    }
+
+    function onCookPointerUp() {
+      isCookDragging = false;
+      lastPtrPos = null;
+    }
+
+    window.addEventListener('pointerup', onCookPointerUp);
+
+    function renderKitchenToolSvg(toolType) {
+      if (toolType === 'pestle') {
+        return `<svg viewBox="0 0 80 80"><g transform="rotate(24 40 40)"><rect x="33" y="8" width="14" height="48" rx="7" fill="#7D7065" stroke="#494038" stroke-width="2"/><ellipse cx="40" cy="56" rx="11" ry="9" fill="#594E45" stroke="#3B332C" stroke-width="2"/><ellipse cx="38" cy="22" rx="2.5" ry="11" fill="#A6998D" opacity="0.55"/></g></svg>`;
+      }
+      if (toolType === 'spatula') {
+        return `<svg viewBox="0 0 80 80"><g transform="rotate(20 40 40)"><rect x="37" y="6" width="7" height="40" rx="3.5" fill="#B87333" stroke="#6E3B1A" stroke-width="1.6"/><path d="M29 44h23l-3 22c-1 3-15 3-17 0z" fill="#D49B4B" stroke="#6E3B1A" stroke-width="1.8"/><line x1="36" y1="49" x2="36" y2="61" stroke="#6E3B1A" stroke-width="1.4"/><line x1="44" y1="49" x2="44" y2="61" stroke="#6E3B1A" stroke-width="1.4"/></g></svg>`;
+      }
+      if (toolType === 'whisk') {
+        return `<svg viewBox="0 0 80 80"><g transform="rotate(15 40 40)"><rect x="36" y="6" width="8" height="28" rx="4" fill="#175743"/><path d="M40 34 C28 46, 28 66, 40 68 C52 66, 52 46, 40 34 Z" fill="none" stroke="#8C8C8C" stroke-width="2"/><path d="M40 34 C33 48, 33 64, 40 68 C47 64, 47 48, 40 34 Z" fill="none" stroke="#666" stroke-width="1.8"/><line x1="40" y1="34" x2="40" y2="68" stroke="#999" stroke-width="1.6"/></g></svg>`;
+      }
+      if (toolType === 'strainer') {
+        return `<svg viewBox="0 0 80 80"><rect x="37" y="4" width="6" height="32" rx="3" fill="#B8522E"/><circle cx="40" cy="48" r="18" fill="rgba(255,253,247,0.55)" stroke="#7A6B60" stroke-width="3"/><path d="M26 48h28M29 40h22M29 56h22M40 32v32" stroke="#9C8E82" stroke-width="1.2"/></svg>`;
+      }
+      if (toolType === 'ladle') {
+        return `<svg viewBox="0 0 80 80"><g transform="rotate(18 40 40)"><rect x="37" y="6" width="6" height="40" rx="3" fill="#8C5B1A"/><path d="M26 46 C26 62, 54 62, 54 46 Z" fill="#C97B2E" stroke="#6E3B1A" stroke-width="2"/><ellipse cx="40" cy="46" rx="14" ry="4" fill="#FFE07D"/></g></svg>`;
+      }
+      return `<svg viewBox="0 0 80 80"><g transform="rotate(20 40 40)"><rect x="37" y="6" width="6" height="40" rx="3" fill="#8C5B1A"/><ellipse cx="40" cy="54" rx="11" ry="15" fill="#B87333" stroke="#6E3B1A" stroke-width="1.8"/></g></svg>`;
+    }
+
+    function renderVesselSvg(vesselType, fillColor, showFlames) {
+      const flamesSvg = showFlames ? `
+        <g id="svgFlamesGroup" transform="translate(0, ${(1 - (heatLevel === 1 ? 0.65 : heatLevel === 2 ? 1.0 : 1.38)) * 165}) scale(1, ${heatLevel === 1 ? 0.65 : heatLevel === 2 ? 1.0 : 1.38})">
+          <rect x="65" y="156" width="110" height="10" rx="4" fill="#332E2B"/>
+          ${[82, 102, 120, 138, 156].map((fx, i) => `
+            <path class="flame-anim" style="animation-delay:${i * 0.07}s" d="M${fx} 158 C${fx-6} 148, ${fx-3} 138, ${fx} 134 C${fx+3} 138, ${fx+6} 148, ${fx} 158 Z" fill="#FF6B2B"/>
+            <path class="flame-anim" style="animation-delay:${i * 0.07}s" d="M${fx} 158 C${fx-3} 151, ${fx-2} 144, ${fx} 142 C${fx+2} 144, ${fx+3} 151, ${fx} 158 Z" fill="#FFE066"/>
+          `).join('')}
+        </g>` : '';
+
+      if (vesselType === 'mug') {
+        return `<svg class="cook-svg" viewBox="0 0 240 175">
+          <ellipse cx="120" cy="146" rx="56" ry="12" fill="rgba(42,32,24,0.14)"/>
+          <path d="M168 68 C194 68, 194 114, 168 114" fill="none" stroke="#175743" stroke-width="10" stroke-linecap="round"/>
+          <path d="M70 52 L170 52 L162 134 C160 144, 80 144, 78 134 Z" fill="#175743" stroke="#0F3D2E" stroke-width="2.5"/>
+          <ellipse cx="120" cy="52" rx="50" ry="15" fill="#FFFDF7" stroke="#0F3D2E" stroke-width="2"/>
+          <ellipse id="vesselPasteSurface" cx="120" cy="54" rx="44" ry="12" fill="${fillColor}" opacity="0.72"/>
+          ${flamesSvg}
+        </svg>`;
+      }
+
+      if (vesselType === 'mold') {
+        return `<svg class="cook-svg" viewBox="0 0 240 175">
+          <ellipse cx="120" cy="146" rx="78" ry="14" fill="rgba(42,32,24,0.14)"/>
+          <rect x="44" y="46" width="152" height="92" rx="12" fill="#8D7F73" stroke="#594E45" stroke-width="3"/>
+          <g id="vesselPasteSurface" opacity="0.65">
+            ${[0,1,2].map(c => [0,1].map(r => `<rect x="${56 + c*46}" y="${58 + r*36}" width="38" height="28" rx="4" fill="${fillColor}" stroke="#3A2215" stroke-width="1.5"/>`).join('')).join('')}
+          </g>
+        </svg>`;
+      }
+
+      if (vesselType === 'pack') {
+        return `<svg class="cook-svg" viewBox="0 0 240 175">
+          <ellipse cx="120" cy="148" rx="66" ry="12" fill="rgba(42,32,24,0.14)"/>
+          <ellipse cx="120" cy="84" rx="72" ry="38" fill="#FAF0DA" stroke="#B8522E" stroke-width="4"/>
+          <ellipse cx="120" cy="80" rx="64" ry="30" fill="none" stroke="#DFCFAF" stroke-width="1.5" stroke-dasharray="4 3"/>
+          <ellipse id="vesselPasteSurface" cx="120" cy="82" rx="56" ry="26" fill="${fillColor}" opacity="0.55"/>
+        </svg>`;
+      }
+
+      if (vesselType === 'plate') {
+        return `<svg class="cook-svg" viewBox="0 0 240 175">
+          <ellipse cx="120" cy="144" rx="84" ry="16" fill="rgba(42,32,24,0.14)"/>
+          <ellipse cx="120" cy="96" rx="86" ry="42" fill="#FFFDF7" stroke="#DFCFAF" stroke-width="3"/>
+          <path d="M54 88 C54 128, 186 128, 186 88 Z" fill="#C9B38D"/>
+          <ellipse cx="120" cy="86" rx="66" ry="28" fill="#FFFDF7" stroke="#B8522E" stroke-width="3"/>
+          <ellipse id="vesselPasteSurface" cx="120" cy="86" rx="56" ry="22" fill="${fillColor}" opacity="0.65"/>
+        </svg>`;
+      }
+
+      const isStone = vesselType === 'cobek' || vesselType === 'mortar';
+      const isBowl = vesselType === 'bowl';
+      const bodyFill = isStone ? '#594E45' : isBowl ? '#E7D8BD' : '#312924';
+      const rimFill = isStone ? '#8D7F73' : isBowl ? '#FFFDF5' : '#5A4E46';
+      const rimStroke = isStone ? '#3B332C' : isBowl ? '#B8522E' : '#1F1916';
+      const handles = (!isStone && !isBowl)
+        ? `<path d="M36 74 C18 74, 18 92, 40 92" fill="none" stroke="#5A4E46" stroke-width="7" stroke-linecap="round"/><path d="M204 74 C222 74, 222 92, 200 92" fill="none" stroke="#5A4E46" stroke-width="7" stroke-linecap="round"/>`
+        : '';
+
+      return `<svg class="cook-svg" viewBox="0 0 240 175">
+        <ellipse cx="120" cy="145" rx="74" ry="14" fill="rgba(42,32,24,0.16)"/>
+        ${flamesSvg}
+        ${handles}
+        <path d="M40 76 C42 142, 198 142, 200 76 Z" fill="${bodyFill}" stroke="${rimStroke}" stroke-width="2.5"/>
+        <ellipse cx="120" cy="76" rx="80" ry="27" fill="${rimFill}" stroke="${rimStroke}" stroke-width="3"/>
+        <ellipse cx="120" cy="77" rx="70" ry="21" fill="${isBowl ? '#FAF3E3' : '#26201C'}" opacity="0.88"/>
+        <ellipse id="vesselPasteSurface" cx="120" cy="78" rx="64" ry="18" fill="${fillColor}" opacity="0.22"/>
+      </svg>`;
+    }
+
+    function quickSkipCooking() {
+      claimedRewards.add(selectedDishId);
+      goToStage(3);
+    }
+
+    function renderStage2() {
+      const d = DISHES[selectedDishId];
+      const reqTotal = d.ingredients.filter(i => i.ok).length;
+      const stepCfg = cookStep === 2 ? d.step2 : cookStep === 3 ? d.step3 : d.step4;
+
+      const rightChips = pickedIds.map(id => {
+        const ing = d.ingredients.find(x => x.id === id);
+        return ing.img
+          ? `<img class="mini-chip-img" src="${ing.img}" alt="${ing.name}"/>`
+          : `<span class="mini-chip-img" style="display:inline-flex;">${ing.svg}</span>`;
+      }).join('');
+
+      const activeVesselType = cookStep === 1 ? (d.step2.vessel || 'cobek') : stepCfg.vessel;
+      const activeFill = cookStep === 1 ? '#EADAC0' : stepCfg.fillColor;
+
+      return `
+        <div class="stage2-grid">
+          <!-- Left: Recipe Card Ingredient Picker -->
+          <div class="kitchen-left">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+              <div>
+                <span class="badge ${d.badgeClass}">Stage 2 of 3 • Interactive Kitchen</span>
+                <h2 style="font-family:var(--font-display); font-size:20px; color:var(--emerald-dark); margin-top:3px;">Cook ${d.name}</h2>
+              </div>
+              <span id="preppedCounter" style="font-size:12px; font-weight:800; color:var(--emerald);">${pickedIds.length} / ${reqTotal} prepped</span>
+            </div>
+
+            <div class="ing-grid">
+              ${d.ingredients.map(ing => `
+                <button class="ing-tile ${pickedIds.includes(ing.id) ? 'picked' : ''}" ${cookStep > 1 ? 'disabled' : ''} onclick="pickIngredient('${ing.id}', this)">
+                  ${ing.img ? `<img src="${ing.img}" alt="${ing.name}"/>` : ing.svg}
+                  <div class="ing-name">${ing.name}</div>
+                  <div class="ing-role">${ing.role}</div>
+                </button>
+              `).join('')}
+            </div>
+
+            <div class="feedback-box ${cookStep > 1 || pickedIds.length >= reqTotal ? 'success' : ''}" id="s2Toast">
+              ${cookStep === 1
+                ? (pickedIds.length >= reqTotal
+                    ? `🎉 All <strong>${reqTotal} ingredients</strong> ready! Click <strong>Start ${d.stepsLabel[1]}</strong> on the right!`
+                    : `Use your <strong>${d.name} Recipe Card</strong> and tap the <strong>${reqTotal} correct ingredients</strong>!`)
+                : `✓ Step ${cookStep} of 4: <strong>${stepCfg.title}</strong> — swirl, drag, or tap right on the vessel!`}
+            </div>
+
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <button class="ghost-btn" onclick="goToStage(1)">← Back to Dish Info</button>
+              <button class="ghost-btn" onclick="quickSkipCooking()" title="Fast-forward to reward for short demos">⚡ Quick Demo →</button>
+            </div>
+          </div>
+
+          <!-- Right: Tactile Real-Cooking Workbench -->
+          <div class="kitchen-right">
+            <div class="mini-steps-bar">
+              ${d.stepsLabel.map((lbl, idx) => {
+                const n = idx + 1;
+                return `<div class="m-step ${cookStep === n ? 'current' : cookStep > n ? 'done' : ''}">${lbl}</div>`;
+              }).join('')}
+            </div>
+
+            <div class="action-canvas">
+              <div class="fx-layer" id="kitchenFxLayer"></div>
+
+              ${cookStep === 1 ? `
+                <div class="station-top-bar">
+                  <span class="gesture-pill">🧺 Prep Basket</span>
+                  <span style="font-size:11px; font-weight:700; color:var(--text-muted);">Step 1 of 4</span>
+                </div>
+                <div class="cook-arena" id="cookArena" style="cursor:default;">
+                  <div class="cook-vessel-wrap" id="cookVesselWrap">
+                    ${renderVesselSvg(activeVesselType, activeFill, false)}
+                    <div class="vessel-chips-layer" id="vesselChipsLayer">
+                      ${rightChips || '<span style="color:#E7DCC8; font-size:11.5px; font-weight:700;">Tap ingredients ←</span>'}
+                    </div>
+                  </div>
+                </div>
+                <p style="font-size:12.6px; color:var(--spice-brown); max-width:340px;">
+                  Pick all <strong>${reqTotal} authentic ingredients</strong> from the left tray using your Recipe Card!
+                </p>
+              ` : stepDoneReveal ? `
+                <div class="station-top-bar">
+                  <span class="gesture-pill" style="color:var(--emerald-dark); border-color:var(--emerald);">✨ Cooking Complete!</span>
+                  <span style="font-size:11px; font-weight:800; color:var(--emerald);">100% Ready</span>
+                </div>
+                <div class="dish-plated-showcase">
+                  <img src="${d.iconImg}" alt="${d.name}"/>
+                  <div style="font-family:var(--font-display); font-size:21px; font-weight:800; color:var(--spice-brown);">Freshly Made ${d.name}!</div>
+                  <div style="font-size:12px; color:var(--emerald-dark); font-weight:700;">Aroma, texture &amp; plating are 100% spot-on!</div>
+                </div>
+                <div class="meter-block">
+                  <div class="meter-wrap"><div class="meter-fill" style="width:100%;"></div></div>
+                </div>
+              ` : `
+                <div class="station-top-bar">
+                  <span class="gesture-pill">${stepCfg.hint}</span>
+                  ${stepCfg.flames ? `
+                    <div class="heat-dial-row" title="Adjust stove heat">
+                      <span style="font-size:10px; font-weight:800; color:var(--spice-brown); padding-left:4px;">Heat:</span>
+                      <button class="heat-btn ${heatLevel===1?'active':''}" data-heat="1" onclick="setHeatLevel(1)">Low</button>
+                      <button class="heat-btn ${heatLevel===2?'active':''}" data-heat="2" onclick="setHeatLevel(2)">Med</button>
+                      <button class="heat-btn ${heatLevel===3?'active':''}" data-heat="3" onclick="setHeatLevel(3)">High 🔥</button>
+                    </div>
+                  ` : `<span style="font-size:11px; font-weight:700; color:var(--text-muted);">Step ${cookStep} of 4</span>`}
+                </div>
+
+                <div style="font-family:var(--font-display); font-size:18px; font-weight:800; color:var(--spice-brown); z-index:4;">${stepCfg.title}</div>
+
+                <div class="cook-arena" id="cookArena"
+                  onpointerdown="onCookPointerDown(event)"
+                  onpointermove="onCookPointerMove(event)">
+                  <div id="steamLayer" style="position:absolute; inset:0; pointer-events:none; opacity:${stepCfg.flames && progressPct > 15 ? 0.6 : 0}; transition:opacity 0.3s ease;">
+                    <span class="steam-wisp" style="left:38%; top:24%; animation-delay:0s;"></span>
+                    <span class="steam-wisp" style="left:50%; top:18%; animation-delay:0.45s;"></span>
+                    <span class="steam-wisp" style="left:60%; top:26%; animation-delay:0.9s;"></span>
+                  </div>
+                  <div class="cook-vessel-wrap" id="cookVesselWrap">
+                    ${renderVesselSvg(activeVesselType, activeFill, !!stepCfg.flames)}
+                    <div class="vessel-chips-layer" id="vesselChipsLayer" style="opacity:${cookStep===2?0.9:0.5};">
+                      ${rightChips}
+                    </div>
+                  </div>
+                  <div class="kitchen-tool" id="cookTool">${renderKitchenToolSvg(stepCfg.tool)}</div>
+                </div>
+
+                <div class="meter-block">
+                  <div class="meter-wrap"><div class="meter-fill" id="cookMeterFill" style="width:${progressPct}%"></div></div>
+                  <p id="cookMeterLbl" style="font-size:12px; font-weight:800; color:var(--terracotta);">
+                    ${progressPct}% — ${stepCfg.sub}
+                  </p>
+                </div>
+              `}
+            </div>
+
+            <button class="primary-btn emerald" id="cookMainBtn" style="width:100%;"
+              ${cookStep === 1 && pickedIds.length < reqTotal ? 'disabled' : ''}
+              onclick="advanceCookingAction()">
+              ${cookStep === 1
+                ? (pickedIds.length < reqTotal ? `Pick ${reqTotal - pickedIds.length} more ingredient(s)` : `Start ${d.stepsLabel[1]} →`)
+                : stepDoneReveal
+                  ? `🎁 Dish Ready! Claim Your ${d.name} Reward →`
+                  : stepCfg.btn}
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderStage3() {
+      const d = DISHES[selectedDishId];
+      const nextDish = Object.keys(DISHES).find(k => !claimedRewards.has(k)) || 'coto';
+      const unlockedList = [...claimedRewards].map(id => DISHES[id]).filter(Boolean);
+      const giftItems = unlockedList.length > 0 ? unlockedList : [d];
+
+      if (giftClaimedView) {
+        return `
+          <div class="gift-finale">
+            <span class="badge b-green" style="font-size:11.5px; padding:5px 12px;">🎁 Journey Complete • Sulawesi Booth Gift</span>
+            <h2 style="font-family:var(--font-display); font-size:31px; color:var(--spice-brown); line-height:1.12;">
+              Congratulations! This Is Your Gift! 🎉
+            </h2>
+            <p style="font-size:14px; color:var(--text-main); max-width:560px; line-height:1.48;">
+              Thank you for exploring Sulawesi’s local food wisdom! Show this screen to your Sulawesi host to receive your authentic gift below:
+            </p>
+
+            <div class="gift-photo-stage">
+              ${giftItems.map(item => `
+                <div class="gift-card-hero">
+                  <img src="${item.rewardImg}" alt="${item.name}" />
+                  <div class="g-name">${item.name}</div>
+                  <div class="g-sub">1× ${item.rewardName}</div>
+                </div>
+              `).join('')}
+            </div>
+
+            <div class="feedback-box ${d.allergen.includes('⚠') ? 'error' : 'success'}" style="max-width:580px; width:100%;">
+              ${d.allergen}
+            </div>
+
+            <div style="display:flex; gap:10px; flex-wrap:wrap; justify-content:center; margin-top:4px;">
+              <button class="primary-btn emerald" onclick="startNewParticipant()">
+                🎉 Done! Start Next Participant →
+              </button>
+              <button class="ghost-btn" onclick="giftClaimedView=false; render();">← Back to Claim Details</button>
+            </div>
+          </div>
+        `;
+      }
+
+      return `
+        <div class="stage3-grid">
+          <div class="reward-ticket">
+            <span class="badge b-green">Stage 3 of 3 • Cooking Complete!</span>
+            <h2 style="font-family:var(--font-display); font-size:26px; color:var(--spice-brown);">🎉 You Made ${d.name}!</h2>
+            <div class="reward-icon-big">
+              ${d.rewardImg ? `<img src="${d.rewardImg}" alt="${d.rewardName}"/>` : d.rewardSvg}
+            </div>
+            <div class="reward-claim-box">
+              <div style="font-size:11px; font-weight:800; text-transform:uppercase; letter-spacing:0.8px; color:var(--turmeric-light);">
+                Official Sulawesi Booth Reward
+              </div>
+              <div style="font-family:var(--font-display); font-size:19px; font-weight:800; margin-top:3px;">
+                1× ${d.rewardName}
+              </div>
+            </div>
+            <div class="feedback-box ${d.allergen.includes('⚠') ? 'error' : 'success'}" style="width:100%;">
+              ${d.allergen}
+            </div>
+          </div>
+
+          <div class="reward-next-col">
+            <div>
+              <span class="badge b-gold">Complete Your Booth Experience</span>
+              <h3 style="font-family:var(--font-display); font-size:21px; color:var(--emerald-dark); margin:6px 0 12px 0;">
+                How to Claim Your Taste Reward
+              </h3>
+              <ul class="booth-steps-list">
+                <li><strong>1. Click “Finished” Below:</strong> Reveal your official gift photo and show it to your Sulawesi host!</li>
+                <li><strong>2. Keep Your Recipe Card:</strong> Take the physical recipe card as your guide to cook Indonesian flavors at home.</li>
+                <li><strong>3. Collect Your Sulawesi Passport Stamp:</strong> Get your Sulawesi stamp before hopping to the next island!</li>
+              </ul>
+            </div>
+
+            <div class="exchange-card">
+              <strong>💬 Cross-Cultural Exchange Question:</strong><br/>
+              ${d.exchangeQ}
+            </div>
+
+            <div style="display:flex; gap:10px; flex-wrap:wrap;">
+              <button class="primary-btn emerald" style="flex:1.1;" onclick="openGiftFinale()">
+                🎁 Finished! Claim Your Gift
+              </button>
+              <button class="primary-btn" style="flex:1;" onclick="selectDish('${nextDish}'); goToStage(1);">
+                🔄 Cook Another Dish →
+              </button>
+              <button class="ghost-btn" onclick="goToStage(2)">↺ Replay</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function render() {
+      updateHeaderStepper();
+      const vp = document.getElementById('stageViewport');
+      if (currentStage === 1) vp.innerHTML = renderStage1();
+      else if (currentStage === 2) vp.innerHTML = renderStage2();
+      else vp.innerHTML = renderStage3();
+    }
+
+    document.getElementById('restartAllBtn').addEventListener('click', () => {
+      goToStage(1);
+    });
+
+    // Optional URL params for testing specific stages (?dish=sarabba&stage=2)
+    const params = new URLSearchParams(location.search);
+    const uDish = params.get('dish');
+    const uStage = Number(params.get('stage') || '1');
+    if (uDish && DISHES[uDish]) selectedDishId = uDish;
+    if ([1, 2, 3].includes(uStage)) currentStage = uStage;
+    if (params.get('demo') === '1' && currentStage === 2) {
+      pickedIds = DISHES[selectedDishId].ingredients.filter(i => i.ok).map(i => i.id);
+      cookStep = Number(params.get('step') || '2');
+      progressPct = 50;
+    }
+    if (currentStage === 3) claimedRewards.add(selectedDishId);
+    if (params.get('gift') === '1') giftClaimedView = true;
+    if (params.get('zoom') === '1') isMapZoomed = true;
+    if (params.get('reveal') === '1') stepDoneReveal = true;
+    if (params.get('elapsed')) {
+      const eSec = Number(params.get('elapsed'));
+      timerRemainingSec = Math.max(0, TOTAL_SESSION_SEC - eSec);
+      timerState = 'running';
+    }
+
+    render();
+  </script>
+</body>
+</html>

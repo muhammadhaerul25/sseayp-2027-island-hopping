@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dis(h)cover Sulawesi — 4 Printable Recipe Cards (Full English)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    :root {
+      --bg-cream: #FAF3E3;
+      --bg-card: #FFFDF7;
+      --emerald: #175743;
+      --emerald-dark: #0F3D2E;
+      --turmeric: #D98E04;
+      --terracotta: #B8522E;
+      --spice-brown: #4B2E1E;
+      --text-main: #2A2018;
+      --text-muted: #5F5044;
+      --border-warm: #DFCFAF;
+      --font-display: 'Playfair Display', Georgia, serif;
+      --font-sans: 'Plus Jakarta Sans', 'Segoe UI', system-ui, sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    @page {
+      size: A4 portrait;
+      margin: 0;
+    }
+
+    body {
+      background: #DFD8CA;
+      font-family: var(--font-sans);
+      color: var(--text-main);
+      display: flex;
+      justify-content: center;
+      padding: 16px;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    /* A4 Page: 210mm x 297mm containing 4 A6-style Recipe Cards (2x2 Cut Grid) */
+    .a4-sheet {
+      width: 210mm;
+      height: 297mm;
+      background: #FFFFFF;
+      padding: 7mm;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      grid-template-rows: 1fr 1fr;
+      gap: 4mm;
+      box-shadow: 0 12px 32px rgba(0,0,0,0.18);
+    }
+
+    .recipe-card {
+      background: var(--bg-cream);
+      border: 0.4mm dashed #B8A382;
+      border-radius: 3mm;
+      padding: 4.5mm 5mm;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .recipe-card::before {
+      content: "";
+      position: absolute;
+      inset: 2mm;
+      border: 0.35mm solid rgba(23, 87, 67, 0.25);
+      border-radius: 2mm;
+      pointer-events: none;
+    }
+
+    .rc-top {
+      border-bottom: 0.35mm solid var(--border-warm);
+      padding-bottom: 2mm;
+      position: relative;
+      z-index: 2;
+    }
+
+    .rc-eyebrow {
+      display: inline-block;
+      background: var(--emerald);
+      color: #FFFDF7;
+      font-size: 5.8pt;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      padding: 0.8mm 2.6mm;
+      border-radius: 999px;
+      margin-bottom: 1.2mm;
+    }
+
+    .rc-eyebrow.terra { background: var(--terracotta); }
+    .rc-eyebrow.gold { background: var(--turmeric); color: #3D2300; }
+    .rc-eyebrow.brown { background: var(--spice-brown); }
+
+    .rc-title {
+      font-family: var(--font-display);
+      font-size: 16pt;
+      font-weight: 800;
+      color: var(--spice-brown);
+      line-height: 1.1;
+    }
+
+    .rc-origin {
+      font-size: 6.8pt;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-top: 0.5mm;
+    }
+
+    .rc-section {
+      background: var(--bg-card);
+      border: 0.3mm solid var(--border-warm);
+      border-radius: 2mm;
+      padding: 2.2mm 2.8mm;
+      position: relative;
+      z-index: 2;
+    }
+
+    .rc-label {
+      font-size: 6.3pt;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--emerald-dark);
+      margin-bottom: 1mm;
+    }
+
+    .ing-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1.2mm;
+    }
+
+    .ing-pill {
+      font-size: 6.4pt;
+      font-weight: 700;
+      background: var(--bg-cream);
+      border: 0.25mm solid var(--border-warm);
+      color: var(--spice-brown);
+      padding: 0.6mm 1.8mm;
+      border-radius: 999px;
+    }
+
+    .steps-ol {
+      padding-left: 3.6mm;
+      font-size: 6.8pt;
+      line-height: 1.38;
+      color: var(--text-main);
+    }
+
+    .steps-ol li { margin-bottom: 0.9mm; }
+    .steps-ol li:last-child { margin-bottom: 0; }
+    .steps-ol strong { color: var(--emerald-dark); }
+
+    .rc-wisdom {
+      font-size: 6.4pt;
+      line-height: 1.35;
+      color: var(--text-muted);
+      font-style: italic;
+      position: relative;
+      z-index: 2;
+    }
+
+    .rc-footer {
+      display: flex;
+      flex-direction: column;
+      gap: 1.4mm;
+      position: relative;
+      z-index: 2;
+    }
+
+    .allergen-tag {
+      font-size: 6.2pt;
+      font-weight: 800;
+      padding: 1mm 2mm;
+      border-radius: 1.3mm;
+    }
+
+    .a-warn { background: #FDECE6; color: #8F2D12; border: 0.25mm solid rgba(184,82,46,0.35); }
+    .a-safe { background: #EDF4F0; color: var(--emerald-dark); border: 0.25mm solid rgba(23,87,67,0.3); }
+
+    .reward-strip {
+      background: var(--emerald-dark);
+      color: #FFFDF7;
+      font-size: 6.3pt;
+      font-weight: 700;
+      padding: 1.3mm 2.2mm;
+      border-radius: 1.4mm;
+      text-align: center;
+    }
+
+    .reward-strip strong { color: #F7C957; }
+
+    @media print {
+      body { background: none; padding: 0; }
+      .a4-sheet { box-shadow: none; }
+    }
+  </style>
+</head>
+<body>
+  <main class="a4-sheet">
+    <!-- CARD 1: COTO MAKASSAR -->
+    <article class="recipe-card">
+      <div class="rc-top">
+        <span class="rc-eyebrow terra">Recipe Card #1 • Main Dish • Dis(h)cover Sulawesi</span>
+        <h1 class="rc-title">Coto Makassar</h1>
+        <div class="rc-origin">Makassar, South Sulawesi • Base: Bumbu Dasar Putih (White Paste)</div>
+      </div>
+
+      <div class="rc-section">
+        <div class="rc-label">Required Ingredients (Use in Stage 2!)</div>
+        <div class="ing-pills">
+          <span class="ing-pill">Shallots</span>
+          <span class="ing-pill">Garlic</span>
+          <span class="ing-pill">Candlenut</span>
+          <span class="ing-pill">Lemongrass</span>
+          <span class="ing-pill">Coriander &amp; Cumin</span>
+          <span class="ing-pill">Roasted Peanuts</span>
+        </div>
+      </div>
+
+      <div class="rc-section">
+        <div class="rc-label">4-Step Cooking Guide</div>
+        <ol class="steps-ol">
+          <li><strong>Pick Spices:</strong> Gather the 6 aromatics &amp; roasted peanuts above.</li>
+          <li><strong>Grind in Cobek:</strong> Pound spices into smooth <em>Bumbu Putih</em>.</li>
+          <li><strong>Sauté &amp; Simmer:</strong> Toast the paste in a wok and simmer beef broth.</li>
+          <li><strong>Serve Zero-Waste:</strong> Pair with banana/coconut-leaf <em>Burasa</em> &amp; <em>Ketupat</em>!</li>
+        </ol>
+      </div>
+
+      <p class="rc-wisdom">
+        Local Wisdom: Nose-to-tail beef prep reduces food waste, and leaf wrappers eliminate single-use plastics.
+      </p>
+
+      <div class="rc-footer">
+        <div class="allergen-tag a-warn">⚠ Allergen: Contains Peanuts (and Coconut if paired with Burasa) • Halal</div>
+        <div class="reward-strip">Complete this recipe in the game to claim: <strong>1× Coto Makassar Pack (MSME)</strong></div>
+      </div>
+    </article>
+
+    <!-- CARD 2: SARABBA -->
+    <article class="recipe-card">
+      <div class="rc-top">
+        <span class="rc-eyebrow gold">Recipe Card #2 • Traditional Drink • Dis(h)cover Sulawesi</span>
+        <h1 class="rc-title">Sarabba</h1>
+        <div class="rc-origin">Gowa–Makassar, South Sulawesi • Spiced Wellness Beverage</div>
+      </div>
+
+      <div class="rc-section">
+        <div class="rc-label">Required Ingredients (Use in Stage 2!)</div>
+        <div class="ing-pills">
+          <span class="ing-pill">Fresh Ginger</span>
+          <span class="ing-pill">Gula Aren (Palm Sugar)</span>
+          <span class="ing-pill">Lemongrass</span>
+          <span class="ing-pill">Pepper &amp; Cinnamon</span>
+          <span class="ing-pill">Coconut Milk</span>
+        </div>
+      </div>
+
+      <div class="rc-section">
+        <div class="rc-label">4-Step Brewing Guide</div>
+        <ol class="steps-ol">
+          <li><strong>Pick Herbs:</strong> Gather fresh ginger, palm sugar, lemongrass, spices &amp; coconut milk.</li>
+          <li><strong>Crush Ginger:</strong> Pound fresh ginger root to release its warming juice.</li>
+          <li><strong>Brew &amp; Simmer:</strong> Melt <em>Gula Aren</em> and spices together over gentle heat.</li>
+          <li><strong>Pour Warm:</strong> Stir in silky coconut milk and serve steaming in a mug!</li>
+        </ol>
+      </div>
+
+      <p class="rc-wisdom">
+        Local Wisdom: Connects to Indonesia’s Jamu wellness tradition—coastal communities brew ginger &amp; spices for warmth.
+      </p>
+
+      <div class="rc-footer">
+        <div class="allergen-tag a-safe">✓ Nut-Free • Halal (Check coconut/creamer note on sachet)</div>
+        <div class="reward-strip">Complete this recipe in the game to claim: <strong>1× Sarabba Sachet</strong></div>
+      </div>
+    </article>
+
+    <!-- CARD 3: KACANG DISKO -->
+    <article class="recipe-card">
+      <div class="rc-top">
+        <span class="rc-eyebrow terra">Recipe Card #3 • Local Snack • Dis(h)cover Sulawesi</span>
+        <h1 class="rc-title">Kacang Disko</h1>
+        <div class="rc-origin">Makassar, South Sulawesi • Crispy Spiced Peanuts</div>
+      </div>
+
+      <div class="rc-section">
+        <div class="rc-label">Required Ingredients (Use in Stage 2!)</div>
+        <div class="ing-pills">
+          <span class="ing-pill">Whole Peanuts</span>
+          <span class="ing-pill">Garlic</span>
+          <span class="ing-pill">Red Chili</span>
+          <span class="ing-pill">Crispy Flour</span>
+          <span class="ing-pill">Shallots</span>
+        </div>
+      </div>
+
+      <div class="rc-section">
+        <div class="rc-label">4-Step Cooking Guide</div>
+        <ol class="steps-ol">
+          <li><strong>Pick Ingredients:</strong> Gather whole peanuts, garlic, chili, shallots &amp; flour.</li>
+          <li><strong>Coat Peanuts:</strong> Toss peanuts in the seasoned garlic-chili batter evenly.</li>
+          <li><strong>Fry Crispy:</strong> Fry gently while stirring until 100% golden &amp; crunchy.</li>
+          <li><strong>Drain &amp; Pack:</strong> Drain excess oil and seal fresh for sharing!</li>
+        </ol>
+      </div>
+
+      <p class="rc-wisdom">
+        Local Wisdom: Simple local crops—peanuts and kitchen spices—transformed into a shelf-stable MSME regional snack.
+      </p>
+
+      <div class="rc-footer">
+        <div class="allergen-tag a-warn">⚠ Allergen: Contains Peanuts &amp; Wheat/Gluten • Halal</div>
+        <div class="reward-strip">Complete this recipe in the game to claim: <strong>1× Kacang Disko Pack</strong></div>
+      </div>
+    </article>
+
+    <!-- CARD 4: COKLAT MACOA -->
+    <article class="recipe-card">
+      <div class="rc-top">
+        <span class="rc-eyebrow brown">Recipe Card #4 • Local Dessert • Dis(h)cover Sulawesi</span>
+        <h1 class="rc-title">Coklat Macoa</h1>
+        <div class="rc-origin">Polewali Mandar, West Sulawesi • Artisan Cacao Chocolate</div>
+      </div>
+
+      <div class="rc-section">
+        <div class="rc-label">Required Ingredients (Use in Stage 2!)</div>
+        <div class="ing-pills">
+          <span class="ing-pill">Sulawesi Cacao</span>
+          <span class="ing-pill">Local Cane Sugar</span>
+          <span class="ing-pill">Cacao Butter</span>
+        </div>
+      </div>
+
+      <div class="rc-section">
+        <div class="rc-label">4-Step Chocolate Guide</div>
+        <ol class="steps-ol">
+          <li><strong>Pick Cacao:</strong> Select Sulawesi cacao beans, local cane sugar &amp; cacao butter.</li>
+          <li><strong>Roast Beans:</strong> Toast the cacao beans gently to unlock rich cocoa aroma.</li>
+          <li><strong>Temper Smooth:</strong> Grind and stir the chocolate until glossy &amp; silky.</li>
+          <li><strong>Mold Bar:</strong> Pour into molds and cool into an artisan Coklat Macoa bar!</li>
+        </ol>
+      </div>
+
+      <p class="rc-wisdom">
+        Local Wisdom: Sulawesi grows most of Indonesia’s cocoa—local chocolate crafting empowers farming communities.
+      </p>
+
+      <div class="rc-footer">
+        <div class="allergen-tag a-safe">✓ Halal • Nut-Free Recipe (Check package label for dairy/trace info)</div>
+        <div class="reward-strip">Complete this recipe in the game to claim: <strong>1× Coklat Macoa Bar</strong></div>
+      </div>
+    </article>
+  </main>
+  <script>
+    if (location.search.includes('edge=1')) {
+      document.body.style.padding = '0';
+      document.body.style.background = 'transparent';
+      document.querySelector('.a4-sheet').style.boxShadow = 'none';
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,755 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dis(h)cover Indonesia — Sulawesi 16:9 Presentation Slide</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    :root {
+      --bg-cream: #FAF3E3;
+      --bg-card: #FFFDF7;
+      --bg-soft-green: #EDF4F0;
+      --bg-soft-gold: #FDF6E4;
+      --bg-soft-terra: #FBF0EA;
+
+      --emerald: #175743;
+      --emerald-dark: #0F3D2E;
+      --turmeric: #D98E04;
+      --turmeric-light: #F7C957;
+      --terracotta: #B8522E;
+      --spice-brown: #4B2E1E;
+      --text-main: #2A2018;
+      --text-muted: #5F5044;
+      --border-warm: #E3D5BC;
+
+      --font-display: 'Playfair Display', Georgia, serif;
+      --font-sans: 'Plus Jakarta Sans', 'Segoe UI', system-ui, sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    em {
+      font-style: italic;
+      padding-right: 0.4mm;
+    }
+
+    /* Standard 16:9 Widescreen Slide: 338.67mm x 190.5mm (16:9 / 1920x1080 ratio) */
+    @page {
+      size: 338.67mm 190.5mm;
+      margin: 0;
+    }
+
+    body {
+      background: #DFD8CA;
+      font-family: var(--font-sans);
+      color: var(--text-main);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      padding: 16px;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    .slide-16x9 {
+      width: 338.67mm;
+      height: 190.5mm;
+      background: var(--bg-cream);
+      position: relative;
+      overflow: hidden;
+      padding: 7.5mm 9mm 7mm 9mm;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: 0 14px 40px rgba(0, 0, 0, 0.2);
+    }
+
+    .slide-16x9::before {
+      content: "";
+      position: absolute;
+      inset: 3.5mm;
+      border: 0.5mm solid rgba(23, 87, 67, 0.28);
+      border-radius: 3.5mm;
+      pointer-events: none;
+    }
+
+    .slide-16x9::after {
+      content: "";
+      position: absolute;
+      inset: 4.6mm;
+      border: 0.25mm dashed rgba(217, 142, 4, 0.45);
+      border-radius: 2.8mm;
+      pointer-events: none;
+    }
+
+    /* ---------------- 1. TOP HEADER ---------------- */
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      padding-bottom: 2.2mm;
+      border-bottom: 0.45mm solid var(--border-warm);
+      position: relative;
+      z-index: 2;
+    }
+
+    .header-left {
+      display: flex;
+      flex-direction: column;
+      gap: 1.2mm;
+    }
+
+    .eyebrow {
+      display: inline-block;
+      align-self: flex-start;
+      background: var(--emerald);
+      color: #FFFDF7;
+      font-size: 7.5pt;
+      font-weight: 700;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      padding: 1mm 3.6mm;
+      border-radius: 999px;
+    }
+
+    .title-row {
+      display: flex;
+      align-items: baseline;
+      gap: 3.5mm;
+      line-height: 1;
+    }
+
+    .title-main {
+      font-family: var(--font-display);
+      font-size: 28pt;
+      font-weight: 800;
+      color: var(--emerald-dark);
+      letter-spacing: 0.5px;
+    }
+
+    .title-sub {
+      font-family: var(--font-display);
+      font-style: italic;
+      font-size: 16.5pt;
+      font-weight: 600;
+      color: var(--terracotta);
+    }
+
+    .header-right {
+      text-align: right;
+      display: flex;
+      flex-direction: column;
+      gap: 1.2mm;
+      align-items: flex-end;
+    }
+
+    .island-route {
+      font-size: 8pt;
+      font-weight: 700;
+      color: var(--text-muted);
+      letter-spacing: 0.3px;
+    }
+
+    .island-route .active-island {
+      color: var(--terracotta);
+      font-weight: 800;
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+
+    .tagline {
+      font-size: 9pt;
+      font-weight: 600;
+      color: var(--emerald-dark);
+    }
+
+    /* ---------------- 2. MAIN 3-COLUMN GRID ---------------- */
+    .main-grid {
+      display: grid;
+      grid-template-columns: 88mm 1fr 1fr;
+      gap: 4.5mm;
+      align-items: stretch;
+      position: relative;
+      z-index: 2;
+      height: 100mm;
+    }
+
+    /* Left Column: Map + Context + Culture */
+    .col-map {
+      background: var(--bg-card);
+      border: 0.35mm solid var(--border-warm);
+      border-radius: 3mm;
+      padding: 2.5mm 3.2mm;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 1.4mm;
+    }
+
+    .map-box {
+      position: relative;
+      height: 46mm;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      padding-right: 2mm;
+      background: radial-gradient(circle at 65% center, #F5ECD7 0%, #FAF3E3 100%);
+      border-radius: 2.4mm;
+      overflow: hidden;
+    }
+
+    .map-box img {
+      max-height: 42mm;
+      max-width: 44mm;
+      object-fit: contain;
+      display: block;
+      position: relative;
+      z-index: 1;
+    }
+
+    .map-lines {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    .map-pin-label {
+      position: absolute;
+      font-size: 7pt;
+      font-weight: 800;
+      padding: 0.9mm 2mm;
+      border-radius: 1.4mm;
+      line-height: 1.2;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+      z-index: 3;
+    }
+
+    .pin-north {
+      top: 2.5mm;
+      left: 2mm;
+      background: #FFF6DC;
+      color: #8F5B00;
+      border: 0.3mm solid var(--turmeric);
+    }
+
+    .pin-south {
+      bottom: 2.5mm;
+      left: 2mm;
+      background: #FCECE6;
+      color: #8E3719;
+      border: 0.3mm solid var(--terracotta);
+    }
+
+    .island-intro h2 {
+      font-family: var(--font-display);
+      font-size: 11.5pt;
+      color: var(--emerald-dark);
+      margin-bottom: 1mm;
+    }
+
+    .island-intro p {
+      font-size: 7.8pt;
+      line-height: 1.38;
+      color: var(--text-main);
+    }
+
+    .culture-mini {
+      background: var(--bg-cream);
+      border: 0.3mm solid var(--border-warm);
+      border-radius: 2mm;
+      padding: 2mm 2.6mm;
+      font-size: 7.3pt;
+      line-height: 1.36;
+    }
+
+    .culture-mini strong {
+      color: var(--emerald-dark);
+    }
+
+    .stamp-cta {
+      display: inline-block;
+      margin-top: 1.2mm;
+      font-size: 7pt;
+      font-weight: 800;
+      color: var(--terracotta);
+      background: var(--bg-soft-terra);
+      padding: 0.7mm 2mm;
+      border-radius: 1.2mm;
+      border: 0.3mm dashed var(--terracotta);
+    }
+
+    /* Middle & Right Columns: Dish Cards */
+    .dish-card {
+      background: var(--bg-card);
+      border: 0.35mm solid var(--border-warm);
+      border-radius: 3mm;
+      padding: 3mm 3.8mm;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .dish-card.coto { border-top: 1.5mm solid var(--terracotta); }
+    .dish-card.woku { border-top: 1.5mm solid var(--turmeric); }
+
+    .dish-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 2mm;
+      margin-bottom: 1.8mm;
+    }
+
+    .dish-title {
+      font-family: var(--font-display);
+      font-size: 15pt;
+      font-weight: 700;
+      color: var(--spice-brown);
+      line-height: 1.1;
+    }
+
+    .dish-origin {
+      font-size: 7.6pt;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-top: 0.7mm;
+    }
+
+    .spice-tag {
+      font-size: 7.2pt;
+      font-weight: 800;
+      padding: 1mm 2.4mm;
+      border-radius: 1.5mm;
+      text-align: right;
+      line-height: 1.2;
+      flex-shrink: 0;
+    }
+
+    .tag-white { background: #F4EFE4; color: var(--spice-brown); border: 0.3mm solid #CFC2AA; }
+    .tag-yellow { background: #FFF3D1; color: #8A5800; border: 0.3mm solid #E5B94C; }
+
+    .dish-photo-frame {
+      height: 40mm;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 1.2mm;
+      background: radial-gradient(circle, rgba(250, 243, 227, 0.9) 35%, rgba(255, 253, 247, 0) 75%);
+    }
+
+    .dish-photo-frame img {
+      max-height: 39mm;
+      max-width: 100%;
+      object-fit: contain;
+      display: block;
+    }
+
+    .dish-list {
+      list-style: none;
+      font-size: 8pt;
+      line-height: 1.38;
+      color: var(--text-main);
+    }
+
+    .dish-list li {
+      margin-bottom: 1.3mm;
+      padding-left: 2.8mm;
+      position: relative;
+    }
+
+    .dish-list li::before {
+      content: "•";
+      position: absolute;
+      left: 0;
+      font-weight: 800;
+      color: var(--terracotta);
+    }
+
+    .dish-card.woku .dish-list li::before {
+      color: var(--turmeric);
+    }
+
+    .dish-list strong {
+      color: var(--emerald-dark);
+    }
+
+    .allergen-bar {
+      padding: 1.2mm 2.2mm;
+      border-radius: 1.5mm;
+      font-size: 7.4pt;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 1.4mm;
+    }
+
+    .allergen-warn {
+      background: #FDECE6;
+      color: #8F2D12;
+      border: 0.3mm solid rgba(184, 82, 46, 0.35);
+    }
+
+    .allergen-safe {
+      background: var(--bg-soft-green);
+      color: var(--emerald-dark);
+      border: 0.3mm solid rgba(23, 87, 67, 0.25);
+    }
+
+    /* ---------------- 2B. BOOTH 4-ITEM TASTING LINEUP ---------------- */
+    .booth-menu-strip {
+      background: var(--bg-card);
+      border: 0.4mm solid var(--terracotta);
+      border-radius: 2.6mm;
+      padding: 1.6mm 3.2mm;
+      position: relative;
+      z-index: 2;
+      display: grid;
+      grid-template-columns: 52mm repeat(4, 1fr);
+      gap: 2.5mm;
+      align-items: center;
+      height: 13mm;
+    }
+
+    .booth-menu-title {
+      font-size: 7.5pt;
+      font-weight: 800;
+      color: var(--terracotta);
+      line-height: 1.18;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+
+    .booth-menu-title span {
+      display: block;
+      font-size: 6.4pt;
+      font-weight: 600;
+      text-transform: none;
+      letter-spacing: 0;
+      color: var(--text-muted);
+      margin-top: 0.3mm;
+    }
+
+    .menu-chip {
+      background: var(--bg-cream);
+      border: 0.3mm solid var(--border-warm);
+      border-radius: 1.6mm;
+      padding: 1mm 2mm;
+      line-height: 1.18;
+    }
+
+    .menu-chip .cat { font-size: 6pt; font-weight: 800; text-transform: uppercase; color: var(--emerald); }
+    .menu-chip .item { font-size: 7.4pt; font-weight: 800; color: var(--spice-brown); }
+    .menu-chip .note { font-size: 6pt; color: var(--text-muted); }
+
+    /* ---------------- 3. BOTTOM THEME + SPICES + QR BANNER ---------------- */
+    .bottom-strip {
+      display: grid;
+      grid-template-columns: 1fr 34mm;
+      gap: 3.5mm;
+      align-items: stretch;
+      position: relative;
+      z-index: 2;
+      height: 34.5mm;
+    }
+
+    .theme-box {
+      background: var(--emerald);
+      color: #FFFDF7;
+      border-radius: 3mm;
+      padding: 2.3mm 3.8mm;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .theme-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 4mm;
+    }
+
+    .theme-title {
+      font-size: 8.2pt;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--turmeric-light);
+    }
+
+    .theme-subnote {
+      font-size: 7pt;
+      color: #D7EAE2;
+      font-style: italic;
+    }
+
+    .pillars-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 2.8mm;
+    }
+
+    .pillar {
+      background: rgba(255, 255, 255, 0.1);
+      border: 0.3mm solid rgba(255, 255, 255, 0.18);
+      border-radius: 2mm;
+      padding: 1.6mm 2.3mm;
+    }
+
+    .pillar-title {
+      font-size: 8.2pt;
+      font-weight: 800;
+      color: var(--turmeric-light);
+      margin-bottom: 0.6mm;
+    }
+
+    .pillar p {
+      font-size: 7.4pt;
+      line-height: 1.32;
+      color: #F4F9F6;
+    }
+
+    .exchange-line {
+      font-size: 7.5pt;
+      color: #FDF6E4;
+      text-align: center;
+    }
+
+    .exchange-line strong {
+      color: var(--turmeric-light);
+    }
+
+    .qr-card {
+      background: var(--bg-card);
+      border: 0.4mm solid var(--emerald);
+      border-radius: 3mm;
+      padding: 2mm;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 1.2mm;
+    }
+
+    .qr-box {
+      width: 20mm;
+      height: 20mm;
+      border: 0.35mm dashed var(--emerald);
+      border-radius: 1.5mm;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #FFFFFF;
+    }
+
+    .qr-box svg {
+      width: 17mm;
+      height: 17mm;
+      fill: var(--emerald-dark);
+    }
+
+    .qr-label {
+      font-size: 6.7pt;
+      font-weight: 800;
+      color: var(--emerald-dark);
+      line-height: 1.2;
+    }
+
+    @media print {
+      body {
+        background: none;
+        padding: 0;
+        margin: 0;
+      }
+      .slide-16x9 {
+        box-shadow: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="slide-16x9">
+    <!-- 1. TOP HEADER -->
+    <header class="header">
+      <div class="header-left">
+        <span class="eyebrow">SSEAYP 2027 • Peer Learning Seminar 3 • Dis(h)cover Indonesia</span>
+        <div class="title-row">
+          <h1 class="title-main">SULAWESI</h1>
+          <span class="title-sub">One Island, Two Spice Stories</span>
+        </div>
+      </div>
+      <div class="header-right">
+        <div class="island-route">Sumatra • Kalimantan • Java • <span class="active-island">Sulawesi</span> • Papua</div>
+        <div class="tagline">Exploring Food Diversity, Food Security &amp; Zero-Waste Culinary Wisdom</div>
+      </div>
+    </header>
+
+    <!-- 2. MAIN 3-COLUMN SECTION -->
+    <section class="main-grid">
+      <!-- Column 1: Map & Culture -->
+      <aside class="col-map">
+        <div class="map-box">
+          <img src="assets/sulawesi-map.png" alt="Map of Sulawesi Island" />
+          <svg class="map-lines" viewBox="0 0 290 205" preserveAspectRatio="none" aria-hidden="true">
+            <polyline points="122,28 232,28 263,34" fill="none" stroke="#D98E04" stroke-width="1.8" stroke-dasharray="3.5,2.5" />
+            <circle cx="263" cy="34" r="3.2" fill="#D98E04" />
+            <polyline points="126,177 166,177 178,173" fill="none" stroke="#B8522E" stroke-width="1.8" stroke-dasharray="3.5,2.5" />
+            <circle cx="178" cy="173" r="3.2" fill="#B8522E" />
+          </svg>
+          <div class="map-pin-label pin-north">North: Minahasa<br />Ayam Woku</div>
+          <div class="map-pin-label pin-south">South: Makassar<br />Coto Makassar</div>
+        </div>
+
+        <div class="island-intro">
+          <h2>Why Sulawesi? Two Contrasting Ends</h2>
+          <p>
+            Shaped like a “K”, Sulawesi showcases how geography shapes flavor within one island—highlighting
+            <strong>2 of Indonesia’s 3 foundational spice pastes</strong> (White &amp; Yellow) and sustainable local staples.
+          </p>
+        </div>
+
+        <div class="culture-mini">
+          <div><strong>Heritage:</strong> Coastal &amp; highland culinary wisdom linking spices &amp; local crops.</div>
+          <div style="margin-top:0.8mm;"><strong>Tourist Spots:</strong> Tana Toraja • Bunaken • Losari Beach</div>
+          <span class="stamp-cta">★ Collect Your Sulawesi Passport Stamp!</span>
+        </div>
+      </aside>
+
+      <!-- Column 2: Coto Makassar -->
+      <article class="dish-card coto">
+        <div>
+          <div class="dish-header">
+            <div>
+              <h2 class="dish-title">Coto Makassar</h2>
+              <div class="dish-origin">Makassar • South Sulawesi</div>
+            </div>
+            <span class="spice-tag tag-white">Typically:<br />White Paste</span>
+          </div>
+          <div class="dish-photo-frame">
+            <img src="assets/coto-makassar.png" alt="Coto Makassar with Burasa and Ketupat" />
+          </div>
+          <ul class="dish-list">
+            <li><strong>Base (Bumbu Putih):</strong> Shallots, garlic, candlenut, cumin, coriander, galangal, lemongrass &amp; roasted peanuts.</li>
+            <li><strong>Local Pairing:</strong> Served with <em>Burasa</em> (coconut-milk rice cake in banana leaves) or woven <em>Ketupat</em>.</li>
+            <li><strong>Cultural Story:</strong> Communal beef broth celebrating coastal spice trade &amp; nose-to-tail resourcefulness.</li>
+          </ul>
+        </div>
+        <div class="allergen-bar allergen-warn">
+          ⚠ Allergen: Contains Peanuts • Coconut (Burasa) • Halal (Beef/Offal)
+        </div>
+      </article>
+
+      <!-- Column 3: Ayam Woku -->
+      <article class="dish-card woku">
+        <div>
+          <div class="dish-header">
+            <div>
+              <h2 class="dish-title">Ayam Woku</h2>
+              <div class="dish-origin">Minahasa • North Sulawesi</div>
+            </div>
+            <span class="spice-tag tag-yellow">Typically:<br />Yellow Paste</span>
+          </div>
+          <div class="dish-photo-frame">
+            <img src="assets/ayam-woku.png" alt="Ayam Woku Minahasa" />
+          </div>
+          <ul class="dish-list">
+            <li><strong>Base (Bumbu Kuning):</strong> Turmeric, ginger, shallots, garlic, candlenuts &amp; chilies simmered with fresh herbs.</li>
+            <li><strong>Aromatic Leaves:</strong> Kaffir lime leaf, turmeric leaf, pandan, lemongrass &amp; lemon basil (<em>kemangi</em>).</li>
+            <li><strong>Cultural Story:</strong> Reflects Minahasa’s highland &amp; coastal herb biodiversity in everyday home cooking.</li>
+          </ul>
+        </div>
+        <div class="allergen-bar allergen-safe">
+          ✓ Halal • Nut-Free • Dairy-Free • Gluten-Free (Chicken)
+        </div>
+      </article>
+    </section>
+
+    <!-- 2B. BOOTH 4-ITEM TASTING LINEUP -->
+    <section class="booth-menu-strip">
+      <div class="booth-menu-title">
+        🍽️ Booth Tasting Menu
+        <span>4 Authentic Sulawesi Items</span>
+      </div>
+      <div class="menu-chip">
+        <div class="cat">1. Main Dish</div>
+        <div class="item">Coto Makassar Instant</div>
+        <div class="note">Rare local MSME (open-PO) • Peanuts</div>
+      </div>
+      <div class="menu-chip">
+        <div class="cat">2. Traditional Drink</div>
+        <div class="item">Sarabba Instant</div>
+        <div class="note">Spiced ginger &amp; palm sugar</div>
+      </div>
+      <div class="menu-chip">
+        <div class="cat">3. Local Snack</div>
+        <div class="item">Kacang Disko</div>
+        <div class="note">Crispy spiced peanuts • Peanuts/wheat</div>
+      </div>
+      <div class="menu-chip">
+        <div class="cat">4. Dessert</div>
+        <div class="item">Coklat Macoa</div>
+        <div class="note">Sulawesi artisan cacao • Check dairy</div>
+      </div>
+    </section>
+
+    <!-- 3. BOTTOM THEME + QR STRIP -->
+    <section class="bottom-strip">
+      <div class="theme-box">
+        <div class="theme-top">
+          <span class="theme-title">Connecting Sulawesi to Our Seminar Theme</span>
+          <span class="theme-subnote">*Spice classifications are illustrative; recipes vary across local communities.</span>
+        </div>
+        <div class="pillars-row">
+          <div class="pillar">
+            <div class="pillar-title">1. Food Diversity</div>
+            <p>One island holds contrasting spice biomes—warm roasted spices &amp; peanuts vs. vibrant fresh aromatic leaves.</p>
+          </div>
+          <div class="pillar">
+            <div class="pillar-title">2. Food Security</div>
+            <p>Local staples go beyond plain rice: <em>Burasa</em> &amp; <em>Ketupat</em>, plus sago (<em>Kapurung</em>) and corn (<em>Binte Biluhuta</em>).</p>
+          </div>
+          <div class="pillar">
+            <div class="pillar-title">3. Zero-Waste Wisdom</div>
+            <p>Nose-to-tail beef prep reduces waste; banana &amp; coconut leaves wrap food naturally, plastic-free.</p>
+          </div>
+        </div>
+        <div class="exchange-line">
+          <span>💬 <strong>Cross-Cultural Exchange:</strong> What nutty spice stew or fresh-herb dish exists in your home country?</span>
+        </div>
+      </div>
+
+      <div class="qr-card">
+        <div class="qr-box" title="Replace with actual QR code image for Sulawesi Fact Sheet PDF">
+          <svg viewBox="0 0 29 29" aria-hidden="true">
+            <path d="M1 1h9v9H1V1zm2 2v5h5V3H3zm1.5 1.5h2v2h-2v-2z"/>
+            <path d="M19 1h9v9h-9V1zm2 2v5h5V3h-5zm1.5 1.5h2v2h-2v-2z"/>
+            <path d="M1 19h9v9H1v-9zm2 2v5h5v-5H3zm1.5 1.5h2v2h-2v-2z"/>
+            <path d="M12 2h2v2h-2V2zm3 0h2v2h-2V2zm-3 3h2v2h-2V5zm2 2h3v2h-3V7zm-2 3h2v2h-2v-2zm4 0h2v2h-2v-2zm-14 2h2v2H2v-2zm3 0h2v2H5v-2zm3 0h2v2H8v-2zm4 1h2v3h-2v-3zm3-1h2v2h-2v-2zm3 1h3v2h-3v-2zm4-1h2v2h-2v-2zm0 3h2v2h-2v-2zm-6 2h2v2h-2v-2zm-5 1h2v2h-2v-2zm3 1h2v2h-2v-2zm5 0h2v2h-2v-2zm3 0h2v3h-2v-3zm-8 3h2v2h-2v-2zm3 0h3v2h-3v-2zm5 1h2v2h-2v-2zm-2 2h2v2h-2v-2zm-6 0h2v2h-2v-2zm3 0h2v2h-2v-2z"/>
+          </svg>
+        </div>
+        <div class="qr-label">Scan for Full<br />Fact Sheet &amp; Recipe</div>
+      </div>
+    </section>
+  </main>
+  <script>
+    if (location.search.includes('edge=1')) {
+      document.body.style.padding = '0';
+      document.body.style.background = 'transparent';
+      document.querySelector('.slide-16x9').style.boxShadow = 'none';
+    }
+  </script>
+</body>
+</html>

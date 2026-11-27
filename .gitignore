@@ -1,0 +1,11 @@
+# Private/local archives
+*.zip
+
+# OS & editor artifacts
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Deploy tool caches
+.vercel
+.netlify
