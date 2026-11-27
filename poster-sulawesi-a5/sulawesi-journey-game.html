@@ -62,25 +62,26 @@
     .topbar {
       background: linear-gradient(135deg, #0D3628 0%, #175743 100%);
       color: #FFFDF7;
-      padding: 13px 22px;
+      padding: 10px 20px;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
+      gap: 10px;
     }
 
-    .brand { display: flex; flex-direction: column; gap: 2px; }
+    .brand { display: flex; flex-direction: column; gap: 1px; }
     .brand-eyebrow {
-      font-size: 10.5px;
+      font-size: 9.5px;
       font-weight: 700;
-      letter-spacing: 1px;
+      letter-spacing: 0.9px;
       text-transform: uppercase;
       color: var(--turmeric-light);
+      opacity: 0.92;
     }
     .brand-title {
       font-family: var(--font-display);
-      font-size: 21px;
+      font-size: 19px;
       font-weight: 800;
       line-height: 1.1;
     }
@@ -89,20 +90,20 @@
     .journey-stepper {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
       flex-wrap: wrap;
     }
 
     .j-step {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      padding: 6px 12px;
+      gap: 5px;
+      padding: 5px 11px;
       border-radius: 999px;
-      font-size: 11.5px;
+      font-size: 11px;
       font-weight: 800;
       background: rgba(255, 255, 255, 0.12);
-      color: rgba(255, 253, 247, 0.72);
+      color: rgba(255, 255, 255, 0.78);
       border: 1px solid rgba(255, 255, 255, 0.16);
       transition: all 0.25s ease;
     }
@@ -197,51 +198,58 @@
       background: rgba(0, 0, 0, 0.14);
     }
 
-    /* ---------------- SUB-HUD: DISHES & 10-MIN PACING GUIDE ---------------- */
-    .status-strip {
+    /* ---------------- UNIFIED SLIM SUB-HUD (REWARDS + PACING) ---------------- */
+    .sub-hud {
       background: var(--bg-card);
-      border-bottom: 1px solid var(--border-warm);
-      padding: 7px 22px;
+      border-bottom: 1.5px solid var(--border-warm);
+      padding: 7px 20px;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
-      font-size: 12px;
+      gap: 8px 16px;
+      font-size: 11.5px;
       font-weight: 700;
       color: var(--emerald-dark);
     }
 
-    .pacing-strip {
-      background: #F6EEE0;
-      border-bottom: 1.5px solid var(--border-warm);
-      padding: 7px 22px;
+    .sub-hud-left {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      font-size: 11.5px;
+      gap: 8px;
     }
 
-    .pacing-guide-text {
+    .sub-hud-right {
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
       gap: 8px;
-      font-weight: 700;
-      color: var(--spice-brown);
-      flex: 1;
-      min-width: 280px;
     }
+
+    .pacing-nudge-strip {
+      background: #FDECE6;
+      border-bottom: 1px solid rgba(184, 82, 46, 0.3);
+      padding: 5px 20px;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #8F2D12;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      text-align: center;
+    }
+    .pacing-nudge-strip:empty { display: none; }
 
     .pacing-pill {
       font-size: 10px;
       font-weight: 800;
       text-transform: uppercase;
       letter-spacing: 0.4px;
-      padding: 3px 8px;
+      padding: 3px 9px;
       border-radius: 999px;
-      background: var(--bg-card);
+      background: #F6EFE0;
       border: 1px solid var(--border-warm);
       color: var(--emerald-dark);
       white-space: nowrap;
@@ -255,7 +263,7 @@
       display: grid;
       grid-template-columns: 3fr 4fr 3fr;
       gap: 3px;
-      width: 340px;
+      width: 280px;
       flex-shrink: 0;
       max-width: 100%;
       background: #E2D5BC;
@@ -663,24 +671,24 @@
       background: var(--bg-card);
       border: 1.5px solid var(--border-warm);
       border-radius: 16px;
-      padding: 15px 17px;
+      padding: 16px 18px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      gap: 9px;
+      gap: 11px;
       flex: 1;
     }
 
     .story-hero {
       display: grid;
-      grid-template-columns: 122px 1fr;
+      grid-template-columns: 104px 1fr;
       gap: 14px;
       align-items: center;
     }
 
     .story-food-img {
-      width: 122px;
-      height: 112px;
+      width: 104px;
+      height: 100px;
       background: radial-gradient(circle, #FAF3E3 30%, #F2E6CC 100%);
       border: 1px solid var(--border-warm);
       border-radius: 13px;
@@ -710,13 +718,51 @@
     .b-gold { background: var(--bg-soft-gold); color: #8A5800; border: 1px solid #E5B94C; }
     .b-green { background: var(--bg-soft-green); color: var(--emerald-dark); border: 1px solid rgba(23,87,67,0.3); }
 
-    .recipe-preview-box {
+    .ing-chip-section {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--border-warm);
+    }
+
+    .ing-chip-label {
+      font-size: 10.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--text-muted);
+    }
+
+    .ing-chip-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .ing-chip {
+      font-size: 11.2px;
+      font-weight: 700;
+      color: var(--spice-brown);
       background: var(--bg-cream);
-      border: 1px dashed var(--terracotta);
-      border-radius: 10px;
-      padding: 10px 12px;
-      font-size: 12px;
-      line-height: 1.42;
+      border: 1px solid var(--border-warm);
+      border-radius: 999px;
+      padding: 3.5px 10px;
+    }
+
+    .story-meta-pills {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .wisdom-line {
+      font-size: 11.5px;
+      line-height: 1.38;
+      color: var(--emerald-dark);
+      background: rgba(23, 87, 67, 0.06);
+      border-radius: 9px;
+      padding: 7px 10px;
     }
 
     .primary-btn {
@@ -1593,13 +1639,13 @@
     /* ---------------- RESPONSIVE MOBILE & TABLET OVERRIDES ---------------- */
     @media (max-width: 880px) {
       .stage1-grid, .stage2-grid, .stage3-grid { grid-template-columns: minmax(0, 1fr) !important; }
-      .topbar > *, .status-strip > *, .pacing-strip > *, .session-wrap-banner > *,
+      .topbar > *, .sub-hud > *, .session-wrap-banner > *,
       .map-card, .selector-col, .story-panel, .kitchen-left, .kitchen-right, .reward-ticket, .reward-next-col {
         min-width: 0 !important;
         max-width: 100% !important;
       }
-      .pacing-guide-text { min-width: 0; width: 100%; flex-wrap: wrap; }
-      .pacing-timeline { width: 100%; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr) minmax(0, 1fr); }
+      .sub-hud-right { width: 100%; justify-content: space-between; }
+      .pacing-timeline { flex: 1; min-width: 180px; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr) minmax(0, 1fr); }
       .stage-wrap { min-height: auto; }
     }
 
@@ -1612,7 +1658,7 @@
       .util-btns { gap: 5px; max-width: 100%; }
       .timer-hud { padding: 3px 5px 3px 8px; max-width: 100%; }
       .timer-clock { font-size: 12px; min-width: 48px; }
-      .status-strip, .pacing-strip { padding: 7px 12px; gap: 7px; }
+      .sub-hud { padding: 7px 12px; gap: 7px; }
       .badge-row { width: 100%; }
       .pacing-seg { font-size: 9px; padding: 4px; white-space: normal; line-height: 1.15; }
       .stage-wrap { padding: 10px; }
@@ -1637,56 +1683,57 @@
 </head>
 <body>
   <div class="app-shell">
-    <!-- TOP BAR: PURE LINEAR 3-STAGE STEPPER -->
+    <!-- TOP BAR: CLEAN SINGLE-FOCUS HEADER -->
     <header class="topbar">
       <div class="brand">
-        <span class="brand-eyebrow">SSEAYP 2027 • Peer Learning Seminar • Sulawesi</span>
-        <h1 class="brand-title">Dis(h)cover Sulawesi: Recipe-to-Reward Journey</h1>
+        <span class="brand-eyebrow">SSEAYP 2027 • Peer Learning Seminar</span>
+        <h1 class="brand-title">Dis(h)cover Sulawesi</h1>
       </div>
 
       <div class="journey-stepper">
-        <span class="j-step active" id="navS1" onclick="goToStage(1)" style="cursor:pointer;">1. Meet Dish &amp; Recipe <span class="stage-time-tag">~3m</span></span>
+        <span class="j-step active" id="navS1" onclick="goToStage(1)" style="cursor:pointer;">1. Explore</span>
         <span class="j-arrow">→</span>
-        <span class="j-step" id="navS2" onclick="goToStage(2)" style="cursor:pointer;">2. Cook Step-by-Step <span class="stage-time-tag">~4m</span></span>
+        <span class="j-step" id="navS2" onclick="goToStage(2)" style="cursor:pointer;">2. Cook</span>
         <span class="j-arrow">→</span>
-        <span class="j-step" id="navS3" onclick="goToStage(3)" style="cursor:pointer;">3. Claim Reward <span class="stage-time-tag">~3m</span></span>
+        <span class="j-step" id="navS3" onclick="goToStage(3)" style="cursor:pointer;">3. Reward</span>
       </div>
 
       <div class="util-btns">
-        <div class="timer-hud" title="Overall 10-minute Sulawesi booth session timer">
+        <div class="timer-hud" title="Overall 10-minute Sulawesi booth session timer (3m + 4m + 3m)">
           <span class="timer-clock" id="timerDisplay">⏱ 10:00</span>
-          <button class="timer-action-btn start" id="timerToggleBtn" onclick="toggleSessionTimer()">▶ Start Timer</button>
+          <button class="timer-action-btn start" id="timerToggleBtn" onclick="toggleSessionTimer()">▶ Start</button>
           <button class="timer-action-btn reset" id="timerResetBtn" onclick="resetSessionTimer()" title="Reset 10:00 timer" style="display:none;">↺</button>
         </div>
-        <button class="util-btn" id="soundBtn">🔊 Sound ON</button>
+        <button class="util-btn" id="soundBtn" title="Toggle sound effects">🔊 Sound</button>
         <button class="util-btn" id="restartAllBtn" title="Reset session & rewards for a new booth group">↺ New Group</button>
       </div>
     </header>
 
-    <!-- REWARD PROGRESS STRIP -->
-    <div class="status-strip">
-      <span>🔖 Rewards Unlocked This Session (<span id="claimedCount">0</span> / 4):</span>
-      <div class="badge-row">
-        <span class="dish-badge" id="badge-coto" onclick="selectDish('coto', false); if(currentStage!==1) goToStage(1);" style="cursor:pointer;" title="Jump to Coto Makassar">🥣 Coto Makassar</span>
-        <span class="dish-badge" id="badge-sarabba" onclick="selectDish('sarabba', false); if(currentStage!==1) goToStage(1);" style="cursor:pointer;" title="Jump to Sarabba">☕ Sarabba</span>
-        <span class="dish-badge" id="badge-kacang" onclick="selectDish('kacang', false); if(currentStage!==1) goToStage(1);" style="cursor:pointer;" title="Jump to Kacang Disko">🥜 Kacang Disko</span>
-        <span class="dish-badge" id="badge-macoa" onclick="selectDish('macoa', false); if(currentStage!==1) goToStage(1);" style="cursor:pointer;" title="Jump to Coklat Macoa">🍫 Coklat Macoa</span>
+    <!-- UNIFIED SLIM SUB-HUD: UNLOCKED DISHES + 10-MIN PACING -->
+    <div class="sub-hud">
+      <div class="sub-hud-left">
+        <span>Unlocked (<span id="claimedCount">0</span>/4):</span>
+        <div class="badge-row">
+          <span class="dish-badge" id="badge-coto" onclick="selectDish('coto', false); if(currentStage!==1) goToStage(1);" style="cursor:pointer;" title="Jump to Coto Makassar">🥣 Coto</span>
+          <span class="dish-badge" id="badge-sarabba" onclick="selectDish('sarabba', false); if(currentStage!==1) goToStage(1);" style="cursor:pointer;" title="Jump to Sarabba">☕ Sarabba</span>
+          <span class="dish-badge" id="badge-kacang" onclick="selectDish('kacang', false); if(currentStage!==1) goToStage(1);" style="cursor:pointer;" title="Jump to Kacang Disko">🥜 Kacang</span>
+          <span class="dish-badge" id="badge-macoa" onclick="selectDish('macoa', false); if(currentStage!==1) goToStage(1);" style="cursor:pointer;" title="Jump to Coklat Macoa">🍫 Macoa</span>
+        </div>
+      </div>
+
+      <div class="sub-hud-right">
+        <span class="pacing-pill" id="pacingStatusBadge" title="10-minute session guide: 3m Explore + 4m Cook + 3m Reward">10m • Ready</span>
+        <div class="pacing-timeline" title="Overall 10-minute session timeline (3m + 4m + 3m)">
+          <div class="pacing-progress-overlay" id="pacingProgressBar"></div>
+          <div class="pacing-seg active" id="pSeg1">1. Explore (3m)</div>
+          <div class="pacing-seg" id="pSeg2">2. Cook (4m)</div>
+          <div class="pacing-seg" id="pSeg3">3. Claim (3m)</div>
+        </div>
       </div>
     </div>
 
-    <!-- 10-MIN TIME MANAGEMENT & SECTION PACING GUIDE -->
-    <div class="pacing-strip" id="pacingStrip">
-      <div class="pacing-guide-text">
-        <span class="pacing-pill" id="pacingStatusBadge">10m Total • Ready</span>
-        <span id="pacingGuideMsg">Stage 1 (~3 min): Explore Sulawesi map origins &amp; hand out Recipe Cards.</span>
-      </div>
-      <div class="pacing-timeline" title="Overall 10-minute session timeline (3m + 4m + 3m)">
-        <div class="pacing-progress-overlay" id="pacingProgressBar"></div>
-        <div class="pacing-seg active" id="pSeg1">1. Intro &amp; Card (3m)</div>
-        <div class="pacing-seg" id="pSeg2">2. Cook Game (4m)</div>
-        <div class="pacing-seg" id="pSeg3">3. Reward &amp; Chat (3m)</div>
-      </div>
-    </div>
+    <!-- ONLY SHOWN ON TIME NUDGE OR TIMER END -->
+    <div class="pacing-nudge-strip" id="pacingGuideMsg"></div>
 
     <!-- SESSION WRAP-UP SUMMARY (SHOWN WHEN TIMER ENDS) -->
     <div id="sessionSummarySlot"></div>
@@ -1760,7 +1807,7 @@
 
     document.getElementById('soundBtn').addEventListener('click', (e) => {
       soundOn = !soundOn;
-      e.target.textContent = soundOn ? '🔊 Sound ON' : '🔇 Muted';
+      e.target.textContent = soundOn ? '🔊 Sound' : '🔇 Muted';
       if (soundOn) playTone(580, 0.08);
     });
 
@@ -2172,7 +2219,7 @@
     }
 
     function renderStoryPanelHtml(d) {
-      const reqCount = d.ingredients.filter(i => i.ok).length;
+      const okIngredients = d.ingredients.filter(i => i.ok);
       return `
         <div class="story-panel">
           <div class="story-hero">
@@ -2180,24 +2227,28 @@
               <img src="${d.iconImg}" alt="${d.name}" />
             </div>
             <div>
-              <span class="badge ${d.badgeClass}">${d.cardNum}</span>
+              <span class="badge ${d.badgeClass}">${d.cardNum.split('•')[1].trim()}</span>
               <h2 style="font-family:var(--font-display); font-size:22px; color:var(--spice-brown); margin-top:4px; line-height:1.12;">${d.name}</h2>
-              <p style="font-size:12.2px; line-height:1.42; color:var(--text-main); margin-top:5px;">${d.story}</p>
+              <p style="font-size:12.2px; line-height:1.45; color:var(--text-main); margin-top:5px;">${d.story}</p>
             </div>
           </div>
-          <p style="font-size:11.8px; line-height:1.4; color:var(--emerald-dark);"><strong>Theme Connection:</strong> ${d.themeLink}</p>
 
-          <div class="recipe-preview-box">
-            <strong>📜 Your Physical Recipe Card Guide (${reqCount} Key Ingredients):</strong><br/>
-            ${d.ingredients.filter(i => i.ok).map(i => i.name).join(' • ')}
+          <div class="ing-chip-section">
+            <div class="ing-chip-label">📜 Key Recipe Card Ingredients (${okIngredients.length})</div>
+            <div class="ing-chip-list">
+              ${okIngredients.map(i => `<span class="ing-chip">${i.name}</span>`).join('')}
+            </div>
           </div>
 
-          <div class="feedback-box ${d.allergen.includes('⚠') ? 'error' : 'success'}">
-            ${d.allergen}
+          <div class="story-meta-pills">
+            <div class="wisdom-line">🌱 <strong>Food Wisdom:</strong> ${d.themeLink}</div>
+            <div class="feedback-box ${d.allergen.includes('⚠') ? 'error' : 'success'}" style="padding:7px 11px; font-size:11.5px;">
+              ${d.allergen}
+            </div>
           </div>
 
           <button class="primary-btn" onclick="goToStage(2)" style="width:100%; font-size:14px;">
-            📜 I Have My Recipe Card — Start Cooking ${d.name}! →
+            Start Cooking ${d.name} →
           </button>
         </div>
       `;
@@ -2384,13 +2435,13 @@
       if (toggleBtn) {
         if (timerState === 'running') {
           toggleBtn.className = 'timer-action-btn end';
-          toggleBtn.textContent = '⏹ End Timer';
+          toggleBtn.textContent = '⏹ End';
         } else if (timerState === 'ended') {
           toggleBtn.className = 'timer-action-btn start';
-          toggleBtn.textContent = timerRemainingSec > 0 ? '▶ Resume' : '▶ Restart 10m';
+          toggleBtn.textContent = timerRemainingSec > 0 ? '▶ Resume' : '▶ Restart';
         } else {
           toggleBtn.className = 'timer-action-btn start';
-          toggleBtn.textContent = '▶ Start Timer';
+          toggleBtn.textContent = '▶ Start';
         }
       }
 
@@ -2412,26 +2463,27 @@
       if (badgeEl && msgEl) {
         if (timerState === 'idle') {
           badgeEl.className = 'pacing-pill';
-          badgeEl.textContent = '10m Total • Ready';
-          msgEl.innerHTML = `<strong>Stage ${currentStage} Guide (~${secCfg.targetMin}m):</strong> ${secCfg.tip} Click <strong>▶ Start Timer</strong> when guests arrive!`;
+          badgeEl.textContent = '10m • Ready';
+          badgeEl.title = `Stage ${currentStage} (~${secCfg.targetMin}m): ${secCfg.tip}`;
+          msgEl.innerHTML = '';
         } else if (timerState === 'ended') {
           badgeEl.className = 'pacing-pill ended';
-          badgeEl.textContent = timerRemainingSec <= 0 ? '10:00 Complete!' : `Ended • ${formatClock(elapsed)} used`;
+          badgeEl.textContent = timerRemainingSec <= 0 ? '10:00 Done' : `Ended • ${formatClock(elapsed)}`;
           msgEl.innerHTML = timerRemainingSec <= 0
-            ? `🎉 <strong>10-Minute Session Complete!</strong> Wrap up cultural exchange &amp; click <em>Finished! Claim Your Gift</em>.`
-            : `✅ <strong>Session Timer Stopped</strong> (${formatClock(elapsed)} of 10:00 elapsed). Click <strong>↺</strong> to reset for the next group.`;
+            ? `🎉 <strong>10-Minute Session Complete!</strong> Wrap up &amp; claim your Sulawesi gift.`
+            : `✅ <strong>Timer Stopped</strong> (${formatClock(elapsed)} of 10:00 used). Click ↺ for the next group.`;
         } else {
-          // Running: evaluate section pacing against elapsed time
           const overSection = elapsed > secCfg.endElapsed;
           const secLeft = Math.max(0, secCfg.endElapsed - elapsed);
           if (overSection && currentStage < 3) {
             badgeEl.className = 'pacing-pill nudge';
-            badgeEl.textContent = `⏰ Suggest Moving to Stage ${currentStage + 1}`;
-            msgEl.innerHTML = `<strong>${formatClock(elapsed)} elapsed:</strong> Stage ${currentStage} (~${secCfg.targetMin}m) window passed — wrap up &amp; guide guests to <strong>Stage ${currentStage + 1}</strong>!`;
+            badgeEl.textContent = `⏰ Next: Stage ${currentStage + 1}`;
+            msgEl.innerHTML = `⏰ <strong>${formatClock(elapsed)} elapsed:</strong> Stage ${currentStage} (~${secCfg.targetMin}m) window passed — guide guests to <strong>Stage ${currentStage + 1}</strong>!`;
           } else {
             badgeEl.className = 'pacing-pill live';
-            badgeEl.textContent = `Live • ${formatClock(secLeft)} left in Stage ${currentStage}`;
-            msgEl.innerHTML = `<strong>Stage ${currentStage} (~${secCfg.targetMin}m target):</strong> ${secCfg.tip}`;
+            badgeEl.textContent = `Live • ${formatClock(secLeft)} left`;
+            badgeEl.title = `Stage ${currentStage} (~${secCfg.targetMin}m): ${secCfg.tip}`;
+            msgEl.innerHTML = '';
           }
         }
       }
@@ -2483,8 +2535,8 @@
           <!-- Left: Clean Flat Editorial Sulawesi Map with Accurate Dots, Leader Lines & Smooth Zoom -->
           <div class="map-card">
             <div style="width:100%; display:flex; justify-content:space-between; align-items:center;">
-              <span class="badge b-green">Stage 1 of 3 • Explore &amp; Get Recipe Card</span>
-              <span style="font-size:11px; font-weight:700; color:var(--text-muted);">Click pin to zoom in / out</span>
+              <span class="badge b-green">Sulawesi Origins</span>
+              <span style="font-size:11px; font-weight:700; color:var(--text-muted);">Tap pin to zoom</span>
             </div>
 
             <div class="map-canvas-2d">
@@ -3214,16 +3266,16 @@
               `).join('')}
             </div>
 
-            <div class="feedback-box ${cookStep > 1 || pickedIds.length >= reqTotal ? 'success' : ''}" id="s2Toast">
+            <div class="feedback-box ${cookStep > 1 || pickedIds.length >= reqTotal ? 'success' : ''}" id="s2Toast" style="padding:8px 11px; font-size:11.8px;">
               ${cookStep === 1
                 ? (pickedIds.length >= reqTotal
-                    ? `🎉 All <strong>${reqTotal} ingredients</strong> ready! Click <strong>Start ${d.stepsLabel[1]}</strong> on the right!`
-                    : `Use your <strong>${d.name} Recipe Card</strong> and tap the <strong>${reqTotal} correct ingredients</strong>!`)
-                : `📍 <strong>Phase ${cookStep}/4 (${phaseMeta.phaseTag}):</strong> ${phaseMeta.howTo}`}
+                    ? `🎉 All <strong>${reqTotal} ingredients</strong> ready! Start Phase 2 on the right.`
+                    : `Pick the <strong>${reqTotal} authentic ingredients</strong> from your Recipe Card.`)
+                : `✓ Ingredients prepped — follow the active station on the right!`}
             </div>
 
             <div style="display:flex; justify-content:space-between; align-items:center;">
-              <button class="ghost-btn" onclick="goToStage(1)">← Back to Dish Info</button>
+              <button class="ghost-btn" onclick="goToStage(1)">← Dish Info</button>
               <button class="ghost-btn" onclick="quickSkipCooking()" title="Fast-forward to reward for short demos">⚡ Quick Demo →</button>
             </div>
           </div>
@@ -3246,20 +3298,18 @@
 
               ${cookStep === 1 ? `
                 <div class="station-top-bar">
-                  <span class="gesture-pill">🧺 Prep Basket</span>
-                  <span style="font-size:11px; font-weight:700; color:var(--text-muted);">Phase 1 of 4</span>
+                  <span class="gesture-pill">🧺 Phase 1/4 • Gather</span>
                 </div>
-                <div class="phase-divider-bar">Phase 1 Boundary • Gather Recipe Ingredients</div>
                 <div class="cook-arena" id="cookArena" style="cursor:default;">
                   <div class="cook-vessel-wrap" id="cookVesselWrap">
                     ${renderVesselSvg(activeVesselType, activeFill, false)}
                     <div class="vessel-chips-layer" id="vesselChipsLayer">
-                      ${rightChips || '<span style="color:#E7DCC8; font-size:11px; font-weight:700;">Tap Recipe Card items</span>'}
+                      ${rightChips || '<span style="color:#E7DCC8; font-size:11px; font-weight:700;">Tap ingredients on left</span>'}
                     </div>
                   </div>
                 </div>
-                <p style="font-size:12.6px; color:var(--spice-brown); max-width:340px;">
-                  Pick all <strong>${reqTotal} authentic ingredients</strong> from the left tray using your Recipe Card!
+                <p style="font-size:12.2px; color:var(--spice-brown); max-width:320px;">
+                  Select <strong>${reqTotal} authentic ingredients</strong> on the left to fill your basket.
                 </p>
               ` : stepDoneReveal ? `
                 <div class="station-top-bar">
@@ -3269,26 +3319,23 @@
                 <div class="dish-plated-showcase">
                   <img src="${d.iconImg}" alt="${d.name}"/>
                   <div style="font-family:var(--font-display); font-size:21px; font-weight:800; color:var(--spice-brown);">Freshly Made ${d.name}!</div>
-                  <div style="font-size:12px; color:var(--emerald-dark); font-weight:700;">Aroma, texture &amp; plating are 100% spot-on!</div>
+                  <div style="font-size:12px; color:var(--emerald-dark); font-weight:700;">Aroma, texture &amp; plating are spot-on!</div>
                 </div>
                 <div class="meter-block">
                   <div class="meter-wrap"><div class="meter-fill" style="width:100%;"></div></div>
                 </div>
               ` : `
                 <div class="station-top-bar">
-                  <span class="gesture-pill">${stepCfg.hint}</span>
+                  <span class="gesture-pill">Phase ${cookStep}/4 • ${phaseMeta.phaseTag}</span>
                   ${stepCfg.flames ? `
                     <div class="heat-dial-row" title="Adjust stove heat">
                       ${stepCfg.targetLabel ? `<span class="heat-target-tag">Target: ${stepCfg.targetLabel}</span>` : ''}
-                      <span style="font-size:10px; font-weight:800; color:var(--spice-brown); padding-left:4px;">Heat:</span>
                       <button class="heat-btn ${heatLevel===1?'active':''}" data-heat="1" onclick="setHeatLevel(1)">Low</button>
                       <button class="heat-btn ${heatLevel===2?'active':''}" data-heat="2" onclick="setHeatLevel(2)">Med</button>
                       <button class="heat-btn ${heatLevel===3?'active':''}" data-heat="3" onclick="setHeatLevel(3)">High 🔥</button>
                     </div>
-                  ` : `<span style="font-size:11px; font-weight:700; color:var(--text-muted);">Phase ${cookStep} of 4</span>`}
+                  ` : `<span style="font-size:11px; font-weight:700; color:var(--text-muted);">${stepCfg.hint}</span>`}
                 </div>
-
-                <div class="phase-divider-bar">Phase ${cookStep} of 4 • ${phaseMeta.phaseTag}</div>
 
                 <div style="font-family:var(--font-display); font-size:18px; font-weight:800; color:var(--spice-brown); z-index:4;">${stepCfg.title}</div>
 
