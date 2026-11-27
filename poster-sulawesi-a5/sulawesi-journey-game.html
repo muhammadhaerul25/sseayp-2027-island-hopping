@@ -68,6 +68,14 @@
       align-items: center;
       justify-content: space-between;
       gap: 10px;
+      transition: background 0.65s ease;
+    }
+
+    .app-shell[data-stage="2"] .topbar {
+      background: linear-gradient(135deg, #3A2316 0%, #633922 100%);
+    }
+    .app-shell[data-stage="3"] .topbar {
+      background: linear-gradient(135deg, #0D3628 0%, #175743 65%, #236B4D 100%);
     }
 
     .brand { display: flex; flex-direction: column; gap: 1px; }
@@ -86,42 +94,67 @@
       line-height: 1.1;
     }
 
-    /* 3-Stage Journey Stepper */
+    /* 3-Stage Chapter Progress Trail (Not Tabs) */
     .journey-stepper {
       display: flex;
       align-items: center;
-      gap: 5px;
+      gap: 6px;
       flex-wrap: wrap;
+      background: rgba(0, 0, 0, 0.18);
+      padding: 4px 8px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
     }
 
     .j-step {
       display: inline-flex;
       align-items: center;
-      gap: 5px;
-      padding: 5px 11px;
+      gap: 6px;
+      padding: 4px 10px 4px 5px;
       border-radius: 999px;
       font-size: 11px;
+      font-weight: 700;
+      background: transparent;
+      color: rgba(255, 253, 247, 0.62);
+      border: 1px solid transparent;
+      transition: all 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .j-num {
+      width: 19px;
+      height: 19px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
       font-weight: 800;
-      background: rgba(255, 255, 255, 0.12);
-      color: rgba(255, 255, 255, 0.78);
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      transition: all 0.25s ease;
+      background: rgba(255, 255, 255, 0.16);
+      color: rgba(255, 253, 247, 0.85);
+      transition: all 0.3s ease;
     }
 
     .j-step.active {
       background: var(--turmeric-light);
-      color: var(--emerald-dark);
-      border-color: var(--turmeric-light);
-      box-shadow: 0 4px 12px rgba(247, 201, 87, 0.35);
+      color: var(--spice-brown);
+      font-weight: 800;
+      box-shadow: 0 3px 10px rgba(247, 201, 87, 0.35);
+    }
+    .j-step.active .j-num {
+      background: var(--spice-brown);
+      color: #FFFDF7;
     }
 
     .j-step.done {
-      background: rgba(44, 155, 118, 0.35);
+      color: #CFF2E4;
+      font-weight: 800;
+    }
+    .j-step.done .j-num {
+      background: #2C9B76;
       color: #FFFDF7;
-      border-color: #63C7A3;
     }
 
-    .j-arrow { color: rgba(255, 255, 255, 0.45); font-size: 12px; font-weight: 800; }
+    .j-arrow { color: rgba(255, 255, 255, 0.32); font-size: 11px; font-weight: 800; }
 
     .util-btns {
       display: flex;
@@ -325,13 +358,113 @@
       border: 1px solid var(--emerald);
     }
 
-    /* ---------------- STAGE CONTAINER ---------------- */
+    /* ---------------- STAGE CONTAINER & DISTINCT ROOM NUANCES ---------------- */
+    .stage-shell-frame {
+      position: relative;
+      overflow: hidden;
+      min-height: 575px;
+      transition: background 0.6s ease;
+      background: radial-gradient(circle at top left, #FAF3E3 0%, #F3E8D0 100%);
+    }
+
+    .stage-shell-frame[data-stage="1"] {
+      background: radial-gradient(circle at top left, #FAF3E3 0%, #F3E8D0 100%);
+    }
+    .stage-shell-frame[data-stage="2"] {
+      background-color: #F2E3CE;
+      background-image:
+        linear-gradient(rgba(184, 82, 46, 0.055) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(184, 82, 46, 0.055) 1px, transparent 1px);
+      background-size: 28px 28px;
+    }
+    .stage-shell-frame[data-stage="3"] {
+      background: radial-gradient(circle at top center, #FFFDF6 0%, #FDF2D5 55%, #E6F2EB 100%);
+    }
+
     .stage-wrap {
       padding: 18px 20px;
       min-height: 575px;
       display: flex;
       flex-direction: column;
       justify-content: center;
+      will-change: transform, opacity;
+    }
+
+    /* Directional Page Slide Animations */
+    .stage-wrap.page-out-left  { animation: pageOutLeft  0.34s cubic-bezier(0.4, 0, 1, 1) forwards; }
+    .stage-wrap.page-out-right { animation: pageOutRight 0.34s cubic-bezier(0.4, 0, 1, 1) forwards; }
+    .stage-wrap.page-in-right  { animation: pageInRight  0.52s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+    .stage-wrap.page-in-left   { animation: pageInLeft   0.52s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+
+    @keyframes pageOutLeft  {
+      from { opacity: 1; transform: translateX(0) scale(1); }
+      to   { opacity: 0; transform: translateX(-56px) scale(0.98); }
+    }
+    @keyframes pageOutRight {
+      from { opacity: 1; transform: translateX(0) scale(1); }
+      to   { opacity: 0; transform: translateX(56px) scale(0.98); }
+    }
+    @keyframes pageInRight {
+      from { opacity: 0; transform: translateX(64px) scale(0.98); }
+      to   { opacity: 1; transform: translateX(0) scale(1); }
+    }
+    @keyframes pageInLeft {
+      from { opacity: 0; transform: translateX(-64px) scale(0.98); }
+      to   { opacity: 1; transform: translateX(0) scale(1); }
+    }
+
+    /* Chapter Transition Overlay between Stage 1 -> 2 -> 3 */
+    .stage-curtain {
+      position: absolute;
+      inset: 0;
+      z-index: 40;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 10px;
+      padding: 24px;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.32s ease;
+    }
+    .stage-curtain.show { opacity: 1; }
+    .stage-curtain[data-to="1"] { background: rgba(250, 243, 227, 0.94); color: var(--spice-brown); }
+    .stage-curtain[data-to="2"] { background: rgba(58, 35, 22, 0.93); color: #FFFDF7; }
+    .stage-curtain[data-to="3"] { background: rgba(15, 61, 46, 0.94); color: #FFFDF7; }
+
+    .curtain-badge {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: rgba(247, 201, 87, 0.22);
+      color: var(--turmeric-light);
+      border: 1px solid rgba(247, 201, 87, 0.45);
+    }
+    .stage-curtain[data-to="1"] .curtain-badge {
+      background: rgba(23, 87, 67, 0.12);
+      color: var(--emerald-dark);
+      border-color: rgba(23, 87, 67, 0.28);
+    }
+    .curtain-icon {
+      font-size: 56px;
+      line-height: 1;
+      animation: emojiPop 0.48s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+    }
+    .curtain-title {
+      font-family: var(--font-display);
+      font-size: 28px;
+      font-weight: 800;
+      line-height: 1.15;
+    }
+    .curtain-sub {
+      font-size: 13.5px;
+      opacity: 0.85;
+      max-width: 380px;
     }
 
     /* ============================================================
@@ -1646,7 +1779,7 @@
       }
       .sub-hud-right { width: 100%; justify-content: space-between; }
       .pacing-timeline { flex: 1; min-width: 180px; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr) minmax(0, 1fr); }
-      .stage-wrap { min-height: auto; }
+      .stage-shell-frame, .stage-wrap { min-height: auto; }
     }
 
     @media (max-width: 560px) {
@@ -1682,7 +1815,7 @@
   </style>
 </head>
 <body>
-  <div class="app-shell">
+  <div class="app-shell" id="appShell" data-stage="1">
     <!-- TOP BAR: CLEAN SINGLE-FOCUS HEADER -->
     <header class="topbar">
       <div class="brand">
@@ -1690,12 +1823,12 @@
         <h1 class="brand-title">Dis(h)cover Sulawesi</h1>
       </div>
 
-      <div class="journey-stepper">
-        <span class="j-step active" id="navS1" onclick="goToStage(1)" style="cursor:pointer;">1. Explore</span>
-        <span class="j-arrow">→</span>
-        <span class="j-step" id="navS2" onclick="goToStage(2)" style="cursor:pointer;">2. Cook</span>
-        <span class="j-arrow">→</span>
-        <span class="j-step" id="navS3" onclick="goToStage(3)" style="cursor:pointer;">3. Reward</span>
+      <div class="journey-stepper" aria-label="Journey Progress">
+        <span class="j-step active" id="navS1" onclick="goToStage(1)" style="cursor:pointer;" title="Chapter 1: Explore Map & Recipe"><span class="j-num" id="numS1">1</span> Explore</span>
+        <span class="j-arrow">›</span>
+        <span class="j-step" id="navS2" onclick="goToStage(2)" style="cursor:pointer;" title="Chapter 2: Sulawesi Kitchen"><span class="j-num" id="numS2">2</span> Kitchen</span>
+        <span class="j-arrow">›</span>
+        <span class="j-step" id="navS3" onclick="goToStage(3)" style="cursor:pointer;" title="Chapter 3: Gift Lounge"><span class="j-num" id="numS3">3</span> Reward</span>
       </div>
 
       <div class="util-btns">
@@ -1738,8 +1871,11 @@
     <!-- SESSION WRAP-UP SUMMARY (SHOWN WHEN TIMER ENDS) -->
     <div id="sessionSummarySlot"></div>
 
-    <!-- MAIN LINEAR STAGE VIEWPORT -->
-    <main class="stage-wrap" id="stageViewport"></main>
+    <!-- MAIN LINEAR STAGE VIEWPORT WITH PAGE SLIDE & ROOM NUANCE -->
+    <div class="stage-shell-frame" id="stageFrame" data-stage="1">
+      <div class="stage-curtain" id="stageCurtain"></div>
+      <main class="stage-wrap" id="stageViewport"></main>
+    </div>
   </div>
   <div class="confetti-layer" id="confettiContainer"></div>
 
@@ -2284,26 +2420,99 @@
       if (storyWrap) storyWrap.innerHTML = renderStoryPanelHtml(d);
     }
 
-    function goToStage(s, forceFreshStage2 = false) {
-      clearPhaseTimers();
-      currentStage = s;
-      giftClaimedView = false;
-      if (s === 2) {
-        if (forceFreshStage2) {
-          prepByDish[selectedDishId] = [];
-          mistakesByDish[selectedDishId] = 0;
-        }
-        pickedIds = [...(prepByDish[selectedDishId] || [])];
-        cookStep = 1;
-        progressPct = 0;
-        heatLevel = 2;
-        stepDoneReveal = false;
-        cookStepTransitioning = false;
-        phaseJustStarted = false;
+    let stageTransitioning = false;
+    let stageSlideTimers = [];
+
+    function clearStageSlideTimers() {
+      while (stageSlideTimers.length) {
+        clearTimeout(stageSlideTimers.pop());
       }
-      playTone(s === 3 ? 780 : 600, 0.09, 'triangle', 0.08);
-      render();
-      if (s === 3) setTimeout(() => spawnConfetti(32), 60);
+      stageTransitioning = false;
+    }
+
+    function applyStage2ResetIfNeeded(s, forceFreshStage2) {
+      if (s !== 2) return;
+      if (forceFreshStage2) {
+        prepByDish[selectedDishId] = [];
+        mistakesByDish[selectedDishId] = 0;
+      }
+      pickedIds = [...(prepByDish[selectedDishId] || [])];
+      cookStep = 1;
+      progressPct = 0;
+      heatLevel = 2;
+      stepDoneReveal = false;
+      cookStepTransitioning = false;
+      phaseJustStarted = false;
+    }
+
+    function getStageCurtainMeta(targetStage) {
+      const d = DISHES[selectedDishId];
+      if (targetStage === 1) {
+        return { badge: 'Chapter 1 of 3', icon: '🗺️', title: 'Explore Sulawesi', sub: 'Discover island origins & choose your traditional dish' };
+      }
+      if (targetStage === 2) {
+        return { badge: 'Chapter 2 of 3', icon: '👨‍🍳', title: `Enter the Kitchen`, sub: `Gather ingredients & cook ${d.name} step by step` };
+      }
+      return { badge: 'Chapter 3 of 3', icon: '🎁', title: 'Tasting & Reward Lounge', sub: `Celebrate your ${d.name} & claim your Sulawesi gift` };
+    }
+
+    function goToStage(s, forceFreshStage2 = false, immediate = false) {
+      clearPhaseTimers();
+      clearStageSlideTimers();
+
+      const vp = document.getElementById('stageViewport');
+      const curtain = document.getElementById('stageCurtain');
+      const prevStage = currentStage;
+
+      if (immediate || s === prevStage || !vp || !curtain) {
+        currentStage = s;
+        giftClaimedView = false;
+        applyStage2ResetIfNeeded(s, forceFreshStage2);
+        playTone(s === 3 ? 780 : 600, 0.09, 'triangle', 0.08);
+        render();
+        if (s === 3) setTimeout(() => spawnConfetti(32), 60);
+        return;
+      }
+
+      const isForward = s > prevStage;
+      stageTransitioning = true;
+      const meta = getStageCurtainMeta(s);
+
+      // 1. Directional slide out + reveal chapter curtain
+      vp.classList.remove('page-out-left', 'page-out-right', 'page-in-left', 'page-in-right');
+      void vp.offsetWidth;
+      vp.classList.add(isForward ? 'page-out-left' : 'page-out-right');
+
+      curtain.dataset.to = String(s);
+      curtain.innerHTML = `
+        <div class="curtain-badge">${meta.badge}</div>
+        <div class="curtain-icon">${meta.icon}</div>
+        <div class="curtain-title">${meta.title}</div>
+        <div class="curtain-sub">${meta.sub}</div>
+      `;
+      curtain.classList.add('show');
+      playTone(isForward ? (s === 3 ? 740 : 620) : 480, 0.1, 'triangle', 0.08);
+
+      // 2. Smoothly shift room ambiance & swap rendered stage mid-curtain
+      const holdMs = isForward ? 760 : 480;
+      stageSlideTimers.push(setTimeout(() => {
+        currentStage = s;
+        giftClaimedView = false;
+        applyStage2ResetIfNeeded(s, forceFreshStage2);
+        render();
+
+        vp.classList.remove('page-out-left', 'page-out-right', 'page-in-left', 'page-in-right');
+        void vp.offsetWidth;
+        vp.classList.add(isForward ? 'page-in-right' : 'page-in-left');
+        curtain.classList.remove('show');
+        if (s === 3) setTimeout(() => spawnConfetti(32), 160);
+      }, holdMs));
+
+      // 3. Clean up transition classes
+      stageSlideTimers.push(setTimeout(() => {
+        vp.classList.remove('page-in-left', 'page-in-right');
+        stageTransitioning = false;
+      }, holdMs + 560));
     }
 
     function openGiftFinale() {
@@ -2515,9 +2724,16 @@
     }
 
     function updateHeaderStepper() {
+      const shell = document.getElementById('appShell');
+      const frame = document.getElementById('stageFrame');
+      if (shell) shell.dataset.stage = String(currentStage);
+      if (frame) frame.dataset.stage = String(currentStage);
+
       [1, 2, 3].forEach(n => {
         const el = document.getElementById(`navS${n}`);
-        el.className = 'j-step ' + (currentStage === n ? 'active' : currentStage > n ? 'done' : '');
+        const num = document.getElementById(`numS${n}`);
+        if (el) el.className = 'j-step ' + (currentStage === n ? 'active' : currentStage > n ? 'done' : '');
+        if (num) num.textContent = currentStage > n ? '✓' : String(n);
       });
       document.getElementById('claimedCount').textContent = claimedRewards.size;
       Object.keys(DISHES).forEach(k => {
