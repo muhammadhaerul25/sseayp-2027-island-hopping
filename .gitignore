@@ -9,3 +9,8 @@ desktop.ini
 # Deploy tool caches
 .vercel
 .netlify
+
+# Node / Vite / TypeScript
+node_modules/
+game/dist/
+*.tsbuildinfo

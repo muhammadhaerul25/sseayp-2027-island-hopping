@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Dis(h)cover Sulawesi — Culinary Journey Game</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <script type="module" crossorigin src="./assets/index-D8cOPBU-.js"></script>
+  <link rel="modulepreload" crossorigin href="./assets/phaser-Czz4FBZH.js">
+  <link rel="stylesheet" crossorigin href="./assets/index-TB3-z_lB.css">
+</head>
+<body data-stage="1">
+  <div class="ambient-world vibe-1" aria-hidden="true"></div>
+  <div class="ambient-world vibe-2" aria-hidden="true"></div>
+  <div class="ambient-world vibe-3" aria-hidden="true"></div>
+
+  <div class="game-shell" id="gameShell" data-stage="1">
+    <!-- TOP BAR -->
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-eyebrow">SSEAYP 2027 • SULAWESI GASTRODIPLOMACY</span>
+        <h1 class="brand-title">Dis(h)cover Sulawesi</h1>
+      </div>
+
+      <nav class="journey-stepper" aria-label="Chapters">
+        <button class="j-step active" id="navS1" data-go="1" title="Chapter 1: Explore Island Origins">
+          <span class="j-num" id="numS1">1</span> Explore
+        </button>
+        <span class="j-arrow">›</span>
+        <button class="j-step" id="navS2" data-go="2" title="Chapter 2: Interactive Kitchen">
+          <span class="j-num" id="numS2">2</span> Kitchen
+        </button>
+        <span class="j-arrow">›</span>
+        <button class="j-step" id="navS3" data-go="3" title="Chapter 3: Gift Lounge">
+          <span class="j-num" id="numS3">3</span> Reward
+        </button>
+      </nav>
+
+      <div class="util-btns">
+        <div class="timer-hud" title="10-minute Sulawesi booth session timer (3m + 4m + 3m)">
+          <span class="timer-clock" id="timerDisplay">⏱ 10:00</span>
+          <button class="timer-action-btn start" id="timerToggleBtn">▶ Start</button>
+          <button class="timer-action-btn reset" id="timerResetBtn" title="Reset 10:00 timer" style="display:none;">↺</button>
+        </div>
+        <button class="util-btn" id="soundBtn" title="Toggle audio">🔊 Sound</button>
+        <button class="util-btn" id="fsBtn" title="Fullscreen booth kiosk mode">⛶</button>
+        <button class="util-btn" id="restartAllBtn" title="Reset session for a new booth group">↺ New Group</button>
+      </div>
+    </header>
+
+    <!-- SLIM SESSION & PACING BAR -->
+    <div class="sub-hud">
+      <div class="sub-hud-left">
+        <span>🏅 Treats (<span id="claimedCount">0</span>/4):</span>
+        <div class="badge-row" id="treatBadges">
+          <button class="dish-badge" data-dish="coto">🥣 Coto</button>
+          <button class="dish-badge" data-dish="sarabba">☕ Sarabba</button>
+          <button class="dish-badge" data-dish="kacang">🥜 Kacang</button>
+          <button class="dish-badge" data-dish="macoa">🍫 Macoa</button>
+        </div>
+      </div>
+
+      <div class="sub-hud-right">
+        <span class="pacing-pill" id="pacingStatusBadge">10m • Ready</span>
+        <div class="pacing-timeline" title="Overall 10-minute pacing: 3m Explore + 4m Kitchen + 3m Reward">
+          <div class="pacing-progress-overlay" id="pacingProgressBar"></div>
+          <div class="pacing-seg active" id="pSeg1">3m</div>
+          <div class="pacing-seg" id="pSeg2">4m</div>
+          <div class="pacing-seg" id="pSeg3">3m</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="pacing-nudge-strip" id="pacingGuideMsg"></div>
+    <div id="sessionSummarySlot"></div>
+
+    <!-- MAIN GAME STAGE: PHASER 3 CANVAS + CRISP UI OVERLAYS -->
+    <main class="stage-frame" id="stageFrame" data-stage="1">
+      <div class="phaser-host" id="phaserHost"></div>
+      <div class="dom-overlay" id="domOverlay"></div>
+      <div class="stage-curtain" id="stageCurtain"></div>
+    </main>
+  </div>
+
+</body>
+</html>
