@@ -681,8 +681,10 @@
     .map-canvas-2d {
       position: relative;
       width: 100%;
-      max-width: 400px;
-      height: 390px;
+      max-width: 440px;
+      height: 432px;
+      flex: 1;
+      margin: 8px 0;
       background: radial-gradient(circle at center, #FBF6EA 0%, #F3E9D2 100%);
       border: 1px solid var(--border-warm);
       border-radius: 14px;
@@ -1116,6 +1118,25 @@
     }
 
     .ing-tile.wrong-shake { animation: shake 0.35s ease; border-color: var(--terracotta); background: var(--bg-soft-terra); }
+    .ing-tile.hint-glow {
+      border-color: var(--turmeric);
+      box-shadow: 0 0 0 3px rgba(217, 142, 4, 0.35), 0 4px 12px rgba(217, 142, 4, 0.25);
+      animation: hintPulse 0.85s ease-in-out 2;
+    }
+    @keyframes hintPulse {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-4px) scale(1.03); }
+    }
+    .taste-tag {
+      display: inline-block;
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--spice-brown);
+      background: #F6EFE0;
+      border: 1px solid var(--border-warm);
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
     @keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-5px) rotate(-2deg)} 75%{transform:translateX(5px) rotate(2deg)} }
 
     .ing-tile img, .ing-tile svg { width: 48px; height: 46px; object-fit: contain; pointer-events: none; }
@@ -1919,29 +1940,30 @@
           <button class="timer-action-btn reset" id="timerResetBtn" onclick="resetSessionTimer()" title="Reset 10:00 timer" style="display:none;">↺</button>
         </div>
         <button class="util-btn" id="soundBtn" title="Toggle sound effects">🔊 Sound</button>
+        <button class="util-btn" id="fsBtn" onclick="toggleFullscreen()" title="Toggle fullscreen booth mode">⛶</button>
         <button class="util-btn" id="restartAllBtn" title="Reset session & rewards for a new booth group">↺ New Group</button>
       </div>
     </header>
 
-    <!-- UNIFIED SLIM SUB-HUD: UNLOCKED DISHES + 10-MIN PACING -->
+    <!-- UNIFIED SLIM SUB-HUD: UNLOCKED TREATS + 10-MIN PACING -->
     <div class="sub-hud">
       <div class="sub-hud-left">
-        <span>Unlocked (<span id="claimedCount">0</span>/4):</span>
+        <span>🏅 Treats (<span id="claimedCount">0</span>/4):</span>
         <div class="badge-row">
-          <span class="dish-badge" id="badge-coto" onclick="selectDish('coto', false); if(currentStage!==1) goToStage(1);" style="cursor:pointer;" title="Jump to Coto Makassar">🥣 Coto</span>
-          <span class="dish-badge" id="badge-sarabba" onclick="selectDish('sarabba', false); if(currentStage!==1) goToStage(1);" style="cursor:pointer;" title="Jump to Sarabba">☕ Sarabba</span>
-          <span class="dish-badge" id="badge-kacang" onclick="selectDish('kacang', false); if(currentStage!==1) goToStage(1);" style="cursor:pointer;" title="Jump to Kacang Disko">🥜 Kacang</span>
-          <span class="dish-badge" id="badge-macoa" onclick="selectDish('macoa', false); if(currentStage!==1) goToStage(1);" style="cursor:pointer;" title="Jump to Coklat Macoa">🍫 Macoa</span>
+          <span class="dish-badge" id="badge-coto" onclick="selectDish('coto', false); if(currentStage!==1) goToStage(1);" style="cursor:pointer;" title="Coto Makassar">🥣 Coto</span>
+          <span class="dish-badge" id="badge-sarabba" onclick="selectDish('sarabba', false); if(currentStage!==1) goToStage(1);" style="cursor:pointer;" title="Sarabba">☕ Sarabba</span>
+          <span class="dish-badge" id="badge-kacang" onclick="selectDish('kacang', false); if(currentStage!==1) goToStage(1);" style="cursor:pointer;" title="Kacang Disko">🥜 Kacang</span>
+          <span class="dish-badge" id="badge-macoa" onclick="selectDish('macoa', false); if(currentStage!==1) goToStage(1);" style="cursor:pointer;" title="Coklat Macoa">🍫 Macoa</span>
         </div>
       </div>
 
       <div class="sub-hud-right">
-        <span class="pacing-pill" id="pacingStatusBadge" title="10-minute session guide: 3m Explore + 4m Cook + 3m Reward">10m • Ready</span>
+        <span class="pacing-pill" id="pacingStatusBadge" title="10-minute session guide: 3m Explore + 4m Kitchen + 3m Reward">10m • Ready</span>
         <div class="pacing-timeline" title="Overall 10-minute session timeline (3m + 4m + 3m)">
           <div class="pacing-progress-overlay" id="pacingProgressBar"></div>
-          <div class="pacing-seg active" id="pSeg1">1. Explore (3m)</div>
-          <div class="pacing-seg" id="pSeg2">2. Cook (4m)</div>
-          <div class="pacing-seg" id="pSeg3">3. Claim (3m)</div>
+          <div class="pacing-seg active" id="pSeg1" title="Phase 1: Explore (~3m)">3m</div>
+          <div class="pacing-seg" id="pSeg2" title="Phase 2: Kitchen (~4m)">4m</div>
+          <div class="pacing-seg" id="pSeg3" title="Phase 3: Reward (~3m)">3m</div>
         </div>
       </div>
     </div>
@@ -2053,20 +2075,21 @@
         id: 'coto',
         cardNum: 'Recipe Card #1 • Main Dish',
         name: 'Coto Makassar',
-        rewardName: 'Coto Makassar (Rare MSME Open-PO Pack)',
+        taste: 'Savory • Nutty • Hearty',
+        rewardName: 'Coto Makassar (Small-Batch Craft Pack)',
         origin: 'Makassar, South Sulawesi',
         badgeClass: 'b-terra',
         pinClass: 'pin-coto',
         pinLabel: '🥣 Coto Makassar',
         dot: { x: 15.5, y: 83.0 },
-        labelPos: { x: 46, y: 74 },
+        labelPos: { x: 40, y: 78 },
         lineColor: '#B8522E',
         zoom: { scale: 1.52, tx: -2, ty: -27 },
         iconImg: 'assets/coto-makassar.png',
         rewardImg: 'assets/coto-makassar.png',
-        story: 'A rich, comforting beef broth built on Indonesia’s White Spice Paste (Bumbu Dasar Putih) and thickened with roasted peanuts. At our booth, we serve a rare small-batch local MSME (open-PO) ready-to-brew craft version—authentic Makassar soup, not noodles!',
+        story: 'A rich, comforting beef broth built on Indonesia’s White Spice Paste (Bumbu Dasar Putih) and thickened with roasted peanuts—crafted in small batches by local Makassar makers as authentic soup, not noodles!',
         themeLink: 'Zero-Waste & Food Security: Traditionally uses nose-to-tail beef cuts and pairs with Burasa & Ketupat wrapped in biodegradable banana or coconut leaves.',
-        allergen: '⚠ Allergen Alert: Contains Peanuts (and Coconut if paired with Burasa) • Halal (Beef)',
+        allergen: '⚠️ Allergen Alert: Contains Peanuts (and Coconut if paired with Burasa) • Halal (Beef)',
         exchangeQ: '“Does your home country have a rich soup thickened with nuts or seeds, or rice wrapped in leaves?”',
         ingredients: [
           { id: 'shallot', name: 'Shallots', role: 'Aromatic base', img: 'assets/spices/shallot.png', ok: true },
@@ -2119,13 +2142,14 @@
         id: 'sarabba',
         cardNum: 'Recipe Card #2 • Traditional Drink',
         name: 'Sarabba',
+        taste: 'Warm • Spiced • Caramel',
         rewardName: 'Sarabba (Warm Spiced Ginger Sachet)',
         origin: 'Gowa–Makassar, South Sulawesi',
         badgeClass: 'b-gold',
         pinClass: 'pin-sarabba',
         pinLabel: '☕ Sarabba',
         dot: { x: 18.5, y: 85.8 },
-        labelPos: { x: 46, y: 86 },
+        labelPos: { x: 40, y: 90 },
         lineColor: '#D98E04',
         zoom: { scale: 1.52, tx: -2, ty: -30 },
         iconImg: 'assets/sarabba-instant.png',
@@ -2185,20 +2209,21 @@
         id: 'kacang',
         cardNum: 'Recipe Card #3 • Crunchy Snack',
         name: 'Kacang Disko',
+        taste: 'Crunchy • Garlic • Mild Chili',
         rewardName: 'Kacang Disko (Crispy Spiced Peanut Pack)',
         origin: 'Makassar, South Sulawesi',
         badgeClass: 'b-terra',
         pinClass: 'pin-kacang',
         pinLabel: '🥜 Kacang Disko',
         dot: { x: 16.5, y: 78.8 },
-        labelPos: { x: 46, y: 62 },
+        labelPos: { x: 40, y: 65 },
         lineColor: '#175743',
         zoom: { scale: 1.50, tx: -1, ty: -21 },
         iconImg: 'assets/kacang-disko.png',
         rewardImg: 'assets/kacang-disko.png',
         story: 'Born in Makassar’s historic old-town heritage (popularized along Jalan Sulawesi since 1977), Kacang Disko coats whole crunchy peanuts in a savory-spicy garlic and chili batter before frying them golden.',
-        themeLink: 'Value-Added Local Crops: Shows how local peanuts and spices create shelf-stable MSME snacks without complex processing.',
-        allergen: '⚠ Allergen Alert: Contains Peanuts & Wheat/Gluten • Halal',
+        themeLink: 'Value-Added Local Crops: Shows how local peanuts and spices create crisp artisan community snacks without heavy industrial processing.',
+        allergen: '⚠️ Allergen Alert: Contains Peanuts & Wheat/Gluten • Halal',
         exchangeQ: '“What crunchy spiced nut or bean snack do people share with friends in your country?”',
         ingredients: [
           { id: 'peanuts', name: 'Whole Peanuts', role: 'Crunchy core', img: 'assets/spices/peanuts.png', ok: true },
@@ -2251,13 +2276,14 @@
         id: 'macoa',
         cardNum: 'Recipe Card #4 • Local Dessert',
         name: 'Coklat Macoa',
+        taste: 'Velvety • Fruity Cacao',
         rewardName: 'Coklat Macoa (Sulawesi Artisan Cacao Bar)',
         origin: 'Polewali Mandar, West Sulawesi',
         badgeClass: 'b-green',
         pinClass: 'pin-macoa',
         pinLabel: '🍫 Coklat Macoa',
         dot: { x: 14.0, y: 63.5 },
-        labelPos: { x: 46, y: 50 },
+        labelPos: { x: 32, y: 50 },
         lineColor: '#4B2E1E',
         zoom: { scale: 1.50, tx: 0, ty: -12 },
         iconImg: 'assets/coklat-macoa.png',
@@ -2435,6 +2461,21 @@
       }
     }
 
+    function toggleFullscreen() {
+      const btn = document.getElementById('fsBtn');
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen?.().catch(() => {});
+        if (btn) btn.textContent = '🗗';
+      } else {
+        document.exitFullscreen?.().catch(() => {});
+        if (btn) btn.textContent = '⛶';
+      }
+    }
+    document.addEventListener('fullscreenchange', () => {
+      const btn = document.getElementById('fsBtn');
+      if (btn) btn.textContent = document.fullscreenElement ? '🗗' : '⛶';
+    });
+
     function renderStoryPanelHtml(d) {
       const okIngredients = d.ingredients.filter(i => i.ok);
       return `
@@ -2444,8 +2485,11 @@
               <img src="${d.iconImg}" alt="${d.name}" />
             </div>
             <div>
-              <span class="badge ${d.badgeClass}">${d.cardNum.split('•')[1].trim()}</span>
-              <h2 style="font-family:var(--font-display); font-size:22px; color:var(--spice-brown); margin-top:4px; line-height:1.12;">${d.name}</h2>
+              <div style="display:flex; flex-wrap:wrap; align-items:center; gap:6px;">
+                <span class="badge ${d.badgeClass}">${d.cardNum.split('•')[1].trim()}</span>
+                ${d.taste ? `<span class="taste-tag">${d.taste}</span>` : ''}
+              </div>
+              <h2 style="font-family:var(--font-display); font-size:22px; color:var(--spice-brown); margin-top:5px; line-height:1.12;">${d.name}</h2>
               <p style="font-size:12.2px; line-height:1.45; color:var(--text-main); margin-top:5px;">${d.story}</p>
             </div>
           </div>
@@ -2939,6 +2983,25 @@
         ghost.style.opacity = '0.15';
       });
       setTimeout(() => ghost.remove(), 500);
+    }
+
+    function hintNextIngredient() {
+      if (cookStep !== 1) return;
+      const d = DISHES[selectedDishId];
+      const nextOk = d.ingredients.find(i => i.ok && !pickedIds.includes(i.id));
+      if (!nextOk) {
+        setStage2Toast(`🎉 All ingredients are already in your bowl! Click <strong>Start</strong> on the right.`, 'success');
+        return;
+      }
+      playTone(720, 0.08, 'sine', 0.07);
+      const tile = document.querySelector(`.ing-tile[data-ing="${nextOk.id}"]`);
+      if (tile) {
+        tile.classList.remove('hint-glow');
+        void tile.offsetWidth;
+        tile.classList.add('hint-glow');
+        setTimeout(() => tile.classList.remove('hint-glow'), 1800);
+      }
+      setStage2Toast(`💡 Recipe Hint: Try <strong>${nextOk.name}</strong> — <em>${nextOk.role}</em>!`, 'normal');
     }
 
     function pickIngredient(ingId, btnEl) {
@@ -3557,7 +3620,7 @@
 
             <div class="ing-grid">
               ${d.ingredients.map(ing => `
-                <button class="ing-tile ${pickedIds.includes(ing.id) ? 'picked' : ''}" ${cookStep > 1 ? 'disabled' : ''} onclick="pickIngredient('${ing.id}', this)">
+                <button class="ing-tile ${pickedIds.includes(ing.id) ? 'picked' : ''}" data-ing="${ing.id}" ${cookStep > 1 ? 'disabled' : ''} onclick="pickIngredient('${ing.id}', this)">
                   ${ing.img ? `<img src="${ing.img}" alt="${ing.name}"/>` : ing.svg}
                   <div class="ing-name">${ing.name}</div>
                   <div class="ing-role">${ing.role}</div>
@@ -3573,9 +3636,12 @@
                 : `✓ Ingredients prepped — follow the active station on the right!`}
             </div>
 
-            <div style="display:flex; justify-content:space-between; align-items:center;">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap;">
               <button class="ghost-btn" onclick="goToStage(1)">← Dish Info</button>
-              <button class="ghost-btn" onclick="quickSkipCooking()" title="Fast-forward to reward for short demos">⚡ Quick Demo →</button>
+              <div style="display:flex; gap:6px; align-items:center;">
+                ${cookStep === 1 ? `<button class="ghost-btn" onclick="hintNextIngredient()" title="Peek at the next ingredient from the recipe">💡 Hint</button>` : ''}
+                <button class="ghost-btn" onclick="quickSkipCooking()" title="Fast-forward to reward for short demos">⚡ Quick Demo →</button>
+              </div>
             </div>
           </div>
 
