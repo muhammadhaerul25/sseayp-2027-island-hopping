@@ -34,6 +34,11 @@
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
+    html, body {
+      max-width: 100%;
+      overflow-x: hidden;
+    }
+
     body {
       background: radial-gradient(circle at top left, #FDF8EC 0%, #E7DBC1 100%);
       font-family: var(--font-sans);
@@ -43,6 +48,7 @@
     }
 
     .app-shell {
+      width: 100%;
       max-width: 1160px;
       margin: 0 auto;
       background: var(--bg-cream);
@@ -330,8 +336,113 @@
       align-items: stretch;
     }
 
-    @media (max-width: 880px) {
-      .stage1-grid, .stage2-grid, .stage3-grid { grid-template-columns: 1fr !important; }
+    /* ---------------- CHEF STARS, BUBBLES, CONFETTI & SESSION SUMMARY ---------------- */
+    .chef-stars-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--bg-soft-gold);
+      border: 1px solid #E5B94C;
+      color: #8A5800;
+      padding: 3.5px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+    }
+
+    .heat-target-tag {
+      font-size: 10px;
+      font-weight: 800;
+      color: var(--emerald-dark);
+      background: #E4F5EC;
+      border: 1px solid rgba(23, 87, 67, 0.25);
+      padding: 2px 7px;
+      border-radius: 999px;
+    }
+
+    .chef-tip-line {
+      font-size: 11.2px;
+      color: var(--emerald-dark);
+      background: rgba(23, 87, 67, 0.08);
+      border-radius: 8px;
+      padding: 5px 10px;
+      max-width: 350px;
+      line-height: 1.32;
+      z-index: 4;
+    }
+
+    @keyframes bubbleFloat {
+      0%   { opacity: 0; transform: translateY(4px) scale(0.5); }
+      40%  { opacity: 0.9; }
+      100% { opacity: 0; transform: translateY(-16px) scale(1.15); }
+    }
+    .simmer-bubble {
+      animation: bubbleFloat 1.1s ease-out infinite;
+    }
+
+    .confetti-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 9998;
+    }
+
+    .confetti-piece {
+      position: absolute;
+      top: -14px;
+      width: 10px;
+      height: 14px;
+      border-radius: 2px;
+      opacity: 0.95;
+      animation: confettiFall var(--dur, 2.2s) cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
+    }
+
+    @keyframes confettiFall {
+      0%   { transform: translateY(0) translateX(0) rotate(0deg); opacity: 1; }
+      85%  { opacity: 1; }
+      100% { transform: translateY(102vh) translateX(var(--drift, 40px)) rotate(var(--spin, 540deg)); opacity: 0; }
+    }
+
+    .star-stamp {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: linear-gradient(135deg, #FFFDF7, #FDF2D6);
+      border: 1.5px solid var(--turmeric);
+      color: var(--spice-brown);
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      box-shadow: 0 3px 10px rgba(217, 142, 4, 0.16);
+    }
+
+    .grand-master-banner {
+      background: linear-gradient(135deg, #175743 0%, #0D3628 100%);
+      color: #FFFDF7;
+      border: 2px solid var(--turmeric-light);
+      border-radius: 14px;
+      padding: 10px 16px;
+      font-size: 13px;
+      font-weight: 700;
+      box-shadow: 0 8px 20px rgba(23, 87, 67, 0.22);
+      max-width: 600px;
+      width: 100%;
+    }
+
+    .session-wrap-banner {
+      background: linear-gradient(135deg, #FFFDF7 0%, #FBF0D9 100%);
+      border-bottom: 2px solid var(--turmeric);
+      padding: 10px 22px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 12.2px;
+      color: var(--spice-brown);
+      animation: popIn 0.28s ease;
     }
 
     .map-card {
@@ -1167,6 +1278,47 @@
       font-weight: 700;
       color: var(--emerald);
     }
+
+    /* ---------------- RESPONSIVE MOBILE & TABLET OVERRIDES ---------------- */
+    @media (max-width: 880px) {
+      .stage1-grid, .stage2-grid, .stage3-grid { grid-template-columns: minmax(0, 1fr) !important; }
+      .topbar > *, .status-strip > *, .pacing-strip > *, .session-wrap-banner > *,
+      .map-card, .selector-col, .story-panel, .kitchen-left, .kitchen-right, .reward-ticket, .reward-next-col {
+        min-width: 0 !important;
+        max-width: 100% !important;
+      }
+      .pacing-guide-text { min-width: 0; width: 100%; flex-wrap: wrap; }
+      .pacing-timeline { width: 100%; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr) minmax(0, 1fr); }
+      .stage-wrap { min-height: auto; }
+    }
+
+    @media (max-width: 560px) {
+      body { padding: 6px; }
+      .app-shell { border-radius: 16px; width: 100%; max-width: 100%; }
+      .topbar { padding: 11px 12px; gap: 8px; }
+      .brand-title { font-size: 16px; }
+      .j-step { padding: 5px 8px; font-size: 10px; }
+      .util-btns { gap: 5px; max-width: 100%; }
+      .timer-hud { padding: 3px 5px 3px 8px; max-width: 100%; }
+      .timer-clock { font-size: 12px; min-width: 48px; }
+      .status-strip, .pacing-strip { padding: 7px 12px; gap: 7px; }
+      .badge-row { width: 100%; }
+      .pacing-seg { font-size: 9px; padding: 4px; white-space: normal; line-height: 1.15; }
+      .stage-wrap { padding: 10px; }
+      .map-card, .kitchen-left, .kitchen-right, .story-panel, .reward-ticket, .reward-next-col { padding: 12px; }
+      .map-card { min-height: 380px; }
+      .map-canvas-2d { height: 295px; max-width: 100%; }
+      .story-hero { grid-template-columns: 80px minmax(0, 1fr); gap: 10px; }
+      .story-food-img { width: 80px; height: 78px; }
+      .dish-cards-2x2 { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 7px; }
+      .pick-card { padding: 8px; gap: 6px; min-width: 0; overflow: hidden; }
+      .pick-icon { width: 32px; height: 32px; }
+      .pick-icon img { width: 24px; height: 24px; }
+      .ing-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+      .ing-tile { min-width: 0; }
+      .ing-tile img, .ing-tile svg { width: 40px; height: 38px; }
+      .cook-arena { width: 235px; height: 170px; }
+    }
   </style>
 </head>
 <body>
@@ -1193,7 +1345,7 @@
           <button class="timer-action-btn reset" id="timerResetBtn" onclick="resetSessionTimer()" title="Reset 10:00 timer" style="display:none;">↺</button>
         </div>
         <button class="util-btn" id="soundBtn">🔊 Sound ON</button>
-        <button class="util-btn" id="restartAllBtn" title="Return to Stage 1 for next participant">↺ Start Over</button>
+        <button class="util-btn" id="restartAllBtn" title="Reset session & rewards for a new booth group">↺ New Group</button>
       </div>
     </header>
 
@@ -1201,10 +1353,10 @@
     <div class="status-strip">
       <span>🔖 Rewards Unlocked This Session (<span id="claimedCount">0</span> / 4):</span>
       <div class="badge-row">
-        <span class="dish-badge" id="badge-coto">🥣 Coto Makassar</span>
-        <span class="dish-badge" id="badge-sarabba">☕ Sarabba</span>
-        <span class="dish-badge" id="badge-kacang">🥜 Kacang Disko</span>
-        <span class="dish-badge" id="badge-macoa">🍫 Coklat Macoa</span>
+        <span class="dish-badge" id="badge-coto" onclick="selectDish('coto', false); if(currentStage!==1) goToStage(1);" style="cursor:pointer;" title="Jump to Coto Makassar">🥣 Coto Makassar</span>
+        <span class="dish-badge" id="badge-sarabba" onclick="selectDish('sarabba', false); if(currentStage!==1) goToStage(1);" style="cursor:pointer;" title="Jump to Sarabba">☕ Sarabba</span>
+        <span class="dish-badge" id="badge-kacang" onclick="selectDish('kacang', false); if(currentStage!==1) goToStage(1);" style="cursor:pointer;" title="Jump to Kacang Disko">🥜 Kacang Disko</span>
+        <span class="dish-badge" id="badge-macoa" onclick="selectDish('macoa', false); if(currentStage!==1) goToStage(1);" style="cursor:pointer;" title="Jump to Coklat Macoa">🍫 Coklat Macoa</span>
       </div>
     </div>
 
@@ -1222,9 +1374,13 @@
       </div>
     </div>
 
+    <!-- SESSION WRAP-UP SUMMARY (SHOWN WHEN TIMER ENDS) -->
+    <div id="sessionSummarySlot"></div>
+
     <!-- MAIN LINEAR STAGE VIEWPORT -->
     <main class="stage-wrap" id="stageViewport"></main>
   </div>
+  <div class="confetti-layer" id="confettiContainer"></div>
 
   <script>
     /* ============================================================
@@ -1351,16 +1507,18 @@
           title: 'Pound Spices in Stone Cobek',
           sub: 'Tap or rub inside the cobek to crush spices into smooth Bumbu Putih!',
           hint: '👆 Tap or Rub Cobek!',
+          tip: 'Chef Tip: Crushing candlenut releases natural creamy oils—no dairy needed!',
           fillColor: '#C89248',
           particles: ['#E3B562', '#B8522E', '#F7D57A', '#8C5B1A'],
           words: ['POUND!', 'CRUSH!', 'AROMA UP!', 'BUMBU PUTIH READY!'],
           btn: '🔨 Pound & Crush Spices!'
         },
         step3: {
-          mode: 'stir', vessel: 'wok', tool: 'spatula', flames: true,
+          mode: 'stir', vessel: 'wok', tool: 'spatula', flames: true, targetHeats: [2], targetLabel: 'Med',
           title: 'Sauté Paste & Simmer Broth',
-          sub: 'Swirl inside the wok (or tap Stir!) until nutty beef broth bubbles.',
-          hint: '🌀 Swirl in Wok or Tap!',
+          sub: 'Keep Heat on Med & swirl inside wok until nutty beef broth bubbles!',
+          hint: '🌀 Target: Med Heat + Swirl!',
+          tip: 'Chef Tip: Medium heat toasts shallots, lemongrass & roasted peanuts without bitterness.',
           fillColor: '#9C5C2B',
           particles: ['#FFE07D', '#D98E04', '#FFFDF7'],
           words: ['SIZZLE!', 'TOASTING!', 'SIMMERING!', 'RICH BROTH!'],
@@ -1369,8 +1527,9 @@
         step4: {
           mode: 'finish', vessel: 'plate', tool: 'ladle',
           title: 'Plate with Leaf-Wrapped Burasa',
-          sub: 'Tap to ladle hot Coto & pair banana-leaf Burasa and crispy shallots!',
+          sub: 'Tap to ladle hot Coto & nestle banana-leaf Burasa and Ketupat!',
           hint: '✨ Tap to Garnish & Serve!',
+          tip: 'Chef Tip: Banana & coconut-leaf rice wrappers keep Makassar street food zero-plastic!',
           fillColor: '#9C5C2B',
           particles: ['#277A5E', '#D98E04', '#F7C957'],
           words: ['POURING BROTH!', 'ADDING KETUPAT & BURASA!', 'DELICIOUS!'],
@@ -1414,16 +1573,18 @@
           title: 'Crush Fresh Ginger Root',
           sub: 'Tap or rub the mortar to bruise fresh ginger & lemongrass!',
           hint: '👆 Tap or Rub Mortar!',
+          tip: 'Chef Tip: Bruising whole ginger keeps the broth clear while releasing warming gingerols.',
           fillColor: '#E5B94C',
           particles: ['#F7D57A', '#D49B4B', '#277A5E'],
           words: ['BRUISE!', 'GINGER ZING!', 'JUICY!', 'AROMATIC HERBS!'],
           btn: '🔨 Crush Ginger & Herbs!'
         },
         step3: {
-          mode: 'stir', vessel: 'pot', tool: 'spoon', flames: true,
+          mode: 'stir', vessel: 'pot', tool: 'spoon', flames: true, targetHeats: [2], targetLabel: 'Med',
           title: 'Brew with Gula Aren & Spices',
-          sub: 'Swirl inside the pot to melt palm sugar with cinnamon & pepper.',
-          hint: '🌀 Swirl Pot or Tap!',
+          sub: 'Keep Heat on Med & swirl to melt palm sugar with cinnamon & pepper!',
+          hint: '🌀 Target: Med Heat + Swirl!',
+          tip: 'Chef Tip: Unrefined Gula Aren gives natural caramel depth instead of white sugar.',
           fillColor: '#8C4B22',
           particles: ['#D98E04', '#F7C957', '#6E3B1A'],
           words: ['MELTING GULA AREN!', 'SPICE INFUSE!', 'WARMING!', 'STEAMING BREW!'],
@@ -1432,8 +1593,9 @@
         step4: {
           mode: 'finish', vessel: 'mug', tool: 'ladle',
           title: 'Pour Creamy Coconut Milk',
-          sub: 'Tap to pour silky coconut milk and garnish your steaming mug!',
+          sub: 'Tap to swirl silky coconut milk into your steaming green mug!',
           hint: '✨ Tap to Pour & Garnish!',
+          tip: 'Chef Tip: Coconut milk turns spicy ginger brew into coastal South Sulawesi comfort.',
           fillColor: '#C47D3B',
           particles: ['#FFFDF7', '#F7C957', '#175743'],
           words: ['SILKY POUR!', 'LEMONGRASS SWIRL!', 'COZY WARMTH!'],
@@ -1477,16 +1639,18 @@
           title: 'Toss & Coat in Spiced Batter',
           sub: 'Swirl in the bowl to coat every peanut in crispy garlic-chili flour!',
           hint: '🌀 Swirl Bowl or Tap!',
+          tip: 'Chef Tip: Garlic + red chili paste sticks crisply to peanuts before hitting hot oil.',
           fillColor: '#E8B872',
           particles: ['#FFFDF7', '#D9381E', '#E5A224'],
           words: ['TOSS!', 'GARLIC COAT!', 'SPICE DUST!', 'EVENLY COATED!'],
           btn: '🥣 Toss & Coat Peanuts!'
         },
         step3: {
-          mode: 'stir', vessel: 'wok', tool: 'spatula', flames: true,
+          mode: 'stir', vessel: 'wok', tool: 'spatula', flames: true, targetHeats: [3], targetLabel: 'High 🔥',
           title: 'Fry Until 100% Golden Crisp',
-          sub: 'Swirl the wok gently over heat to turn every peanut crunchy gold!',
-          hint: '🌀 Swirl to Fry Evenly!',
+          sub: 'Switch to High 🔥 heat & stir continuously for crisp golden crunch!',
+          hint: '🔥 Target: High Heat + Swirl!',
+          tip: 'Chef Tip: High heat crisps the outer flour shell fast so the peanut stays light.',
           fillColor: '#D98E04',
           particles: ['#FFE07D', '#D98E04', '#FFFDF7'],
           words: ['SIZZLE!', 'CRISPING!', 'GOLDEN BROWN!', 'MAX CRUNCH!'],
@@ -1497,6 +1661,7 @@
           title: 'Drain Oil & Seal Fresh',
           sub: 'Tap to shake off excess oil and seal crisp Kacang Disko!',
           hint: '✨ Tap to Drain & Seal!',
+          tip: 'Chef Tip: Draining hot oil right away keeps small-batch snacks crunchy for weeks!',
           fillColor: '#E5A224',
           particles: ['#F7C957', '#175743', '#B8522E'],
           words: ['DRAINING OIL!', 'CRUNCH CHECK!', 'SEALED FRESH!'],
@@ -1536,20 +1701,22 @@
         ],
         stepsLabel: ['1. Pick Cacao', '2. Roast Beans', '3. Temper Smooth', '4. Mold Bar'],
         step2: {
-          mode: 'stir', vessel: 'wok', tool: 'spatula', flames: true,
+          mode: 'stir', vessel: 'wok', tool: 'spatula', flames: true, targetHeats: [2], targetLabel: 'Med',
           title: 'Roast Mandar Cacao Beans',
-          sub: 'Swirl inside the roaster to toast cacao beans from Polewali Mandar!',
-          hint: '🌀 Swirl Roaster or Tap!',
+          sub: 'Keep Heat on Med & swirl to toast cacao beans from Polewali Mandar!',
+          hint: '🌀 Target: Med Heat + Swirl!',
+          tip: 'Chef Tip: Polewali Mandar beans hold fruity chocolate notes when roasted gently.',
           fillColor: '#5C341E',
           particles: ['#7A3E1D', '#D49B4B', '#4B2E1E'],
           words: ['ROASTING!', 'CACAO AROMA!', 'CRACKLE!', 'RICH ROAST!'],
           btn: '🔥 Roast Cacao Beans!'
         },
         step3: {
-          mode: 'stir', vessel: 'bowl', tool: 'whisk',
+          mode: 'stir', vessel: 'bowl', tool: 'whisk', flames: true, targetHeats: [1, 2], targetLabel: 'Low/Med',
           title: 'Grind & Temper Until Glossy',
-          sub: 'Swirl continuously to melt cacao butter into silky mirror sheen!',
-          hint: '🌀 Swirl to Temper!',
+          sub: 'Use Low or Med heat (never High!) & swirl for velvety mirror gloss!',
+          hint: '🌀 Target: Low/Med Heat!',
+          tip: 'Chef Tip: Gentle tempering aligns cocoa butter crystals for crisp snap & shine.',
           fillColor: '#4B2E1E',
           particles: ['#FFE07D', '#6D452F', '#D98E04'],
           words: ['MELTING!', 'SILKY SWIRL!', 'GLOSSY TEMPER!', 'VELVET SMOOTH!'],
@@ -1558,8 +1725,9 @@
         step4: {
           mode: 'finish', vessel: 'mold', tool: 'spoon',
           title: 'Pour into Mold & Cool Bar',
-          sub: 'Tap to pour glossy cacao into the mold and unmold your Macoa bar!',
+          sub: 'Tap to fill every bar cavity with glossy cacao and unmold Macoa!',
           hint: '✨ Tap to Pour & Unmold!',
+          tip: 'Chef Tip: Local Sulawesi chocolate makers keep value inside Mandar farmer villages.',
           fillColor: '#4B2E1E',
           particles: ['#D98E04', '#FFFDF7', '#175743'],
           words: ['POURING CACAO!', 'CHILL & SET!', 'ARTISAN BAR READY!'],
@@ -1589,6 +1757,60 @@
     let dragDistAccum = 0;
     let toolAngle = 0;
     let wordIdx = 0;
+    const mistakesByDish = {};
+    const starsByDish = {};
+    const prepByDish = {};
+
+    function getDishMistakes(id = selectedDishId) {
+      return mistakesByDish[id] || 0;
+    }
+
+    function getDishStarCount(id = selectedDishId) {
+      const m = getDishMistakes(id);
+      return m === 0 ? 3 : m <= 2 ? 2 : 1;
+    }
+
+    function getStarLabel(stars) {
+      if (stars === 3) return '★★★ Master Chef!';
+      if (stars === 2) return '★★ Great Cook!';
+      return '★ Culinary Explorer';
+    }
+
+    function spawnConfetti(count = 44) {
+      const layer = document.getElementById('confettiContainer');
+      if (!layer) return;
+      const colors = ['#D98E04', '#F7C957', '#175743', '#B8522E', '#FFFDF7'];
+      for (let i = 0; i < count; i++) {
+        const c = document.createElement('div');
+        c.className = 'confetti-piece';
+        c.style.left = (Math.random() * 100).toFixed(1) + 'vw';
+        c.style.background = colors[i % colors.length];
+        c.style.setProperty('--dur', (1.7 + Math.random() * 1.1).toFixed(2) + 's');
+        c.style.setProperty('--drift', Math.round((Math.random() - 0.5) * 140) + 'px');
+        c.style.setProperty('--spin', Math.round(360 + Math.random() * 540) + 'deg');
+        c.style.animationDelay = (Math.random() * 0.28).toFixed(2) + 's';
+        layer.appendChild(c);
+        setTimeout(() => c.remove(), 3200);
+      }
+    }
+
+    function getCombinedAllergens(items) {
+      const list = items && items.length ? items : [DISHES[selectedDishId]];
+      const notes = new Set();
+      let hasWarn = false;
+      list.forEach(item => {
+        if (item.allergen.includes('⚠')) hasWarn = true;
+        if (item.id === 'coto') notes.add('Peanuts & Beef Halal (Burasa: Coconut)');
+        else if (item.id === 'sarabba') notes.add('Sarabba: Nut-Free / Check coconut creamer sachet');
+        else if (item.id === 'kacang') notes.add('Kacang Disko: Contains Peanuts & Wheat/Gluten (Halal)');
+        else if (item.id === 'macoa') notes.add('Coklat Macoa: Nut-Free recipe / Check dairy trace label');
+      });
+      if (list.length === 1) return { html: list[0].allergen, isWarn: hasWarn };
+      return {
+        html: `${hasWarn ? '⚠ Combined Gift Allergen Summary:' : '✓ Combined Gift Safety:'} ${[...notes].join(' • ')}`,
+        isWarn: hasWarn
+      };
+    }
 
     function getMapTransform() {
       if (!isMapZoomed) return 'translate(0%, 0%) scale(1)';
@@ -1683,12 +1905,16 @@
       if (storyWrap) storyWrap.innerHTML = renderStoryPanelHtml(d);
     }
 
-    function goToStage(s) {
+    function goToStage(s, forceFreshStage2 = false) {
       currentStage = s;
       giftClaimedView = false;
       if (s === 2) {
+        if (forceFreshStage2) {
+          prepByDish[selectedDishId] = [];
+          mistakesByDish[selectedDishId] = 0;
+        }
+        pickedIds = [...(prepByDish[selectedDishId] || [])];
         cookStep = 1;
-        pickedIds = [];
         progressPct = 0;
         heatLevel = 2;
         stepDoneReveal = false;
@@ -1696,6 +1922,7 @@
       }
       playTone(s === 3 ? 780 : 600, 0.09, 'triangle', 0.08);
       render();
+      if (s === 3) setTimeout(() => spawnConfetti(32), 60);
     }
 
     function openGiftFinale() {
@@ -1704,11 +1931,17 @@
       setTimeout(() => playTone(880, 0.14, 'triangle', 0.09), 100);
       setTimeout(() => playTone(1046, 0.18, 'triangle', 0.08), 220);
       render();
+      setTimeout(() => spawnConfetti(60), 60);
     }
 
-    function startNewParticipant() {
+    function startNewParticipant(resetTimerToo = false) {
       claimedRewards.clear();
+      Object.keys(prepByDish).forEach(k => delete prepByDish[k]);
+      Object.keys(mistakesByDish).forEach(k => delete mistakesByDish[k]);
+      Object.keys(starsByDish).forEach(k => delete starsByDish[k]);
       selectedDishId = 'coto';
+      isMapZoomed = false;
+      if (resetTimerToo) resetSessionTimer();
       goToStage(1);
     }
 
@@ -1872,6 +2105,31 @@
           }
         }
       }
+      const summarySlot = document.getElementById('sessionSummarySlot');
+      if (summarySlot) {
+        if (timerState === 'ended') {
+          const avgStars = claimedRewards.size > 0
+            ? Math.round([...claimedRewards].reduce((s, id) => s + (starsByDish[id] || 3), 0) / claimedRewards.size)
+            : 3;
+          summarySlot.innerHTML = `
+            <div class="session-wrap-banner">
+              <div>
+                <strong>📊 Booth Session Summary:</strong>
+                Used <strong>${formatClock(elapsed)}</strong> / 10:00 •
+                Unlocked <strong>${claimedRewards.size} / 4</strong> dishes
+                ${claimedRewards.size > 0 ? `• Rating: <strong>${getStarLabel(avgStars)}</strong>` : ''}
+              </div>
+              <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <button class="primary-btn emerald" style="padding:7px 14px; font-size:12px;" onclick="startNewParticipant(true)">
+                  ↺ Reset 10m &amp; Next Group
+                </button>
+              </div>
+            </div>
+          `;
+        } else {
+          summarySlot.innerHTML = '';
+        }
+      }
     }
 
     function updateHeaderStepper() {
@@ -2015,6 +2273,7 @@
 
       if (ing.ok) {
         pickedIds.push(ingId);
+        prepByDish[selectedDishId] = [...pickedIds];
         playTone(540 + pickedIds.length * 42, 0.08, 'triangle', 0.08);
         flyIngredientToBowl(btnEl, ing);
 
@@ -2058,6 +2317,9 @@
           setStage2Toast(`✓ Tossed in <strong>${ing.name}</strong> — <em>${ing.role}</em>!`, 'success');
         }
       } else {
+        mistakesByDish[selectedDishId] = (mistakesByDish[selectedDishId] || 0) + 1;
+        const starPill = document.getElementById('chefStarsPill');
+        if (starPill) starPill.textContent = getStarLabel(getDishStarCount());
         playTone(195, 0.14, 'sawtooth', 0.05);
         btnEl.classList.add('wrong-shake');
         setTimeout(() => btnEl.classList.remove('wrong-shake'), 380);
@@ -2141,11 +2403,21 @@
         chips.style.opacity = op.toFixed(2);
       }
 
-      // Live steam intensifies on heat steps
+      // Live steam & simmering bubbles intensify on heat steps
       const steamWrap = document.getElementById('steamLayer');
       if (steamWrap) {
         const showSteam = (stepCfg && stepCfg.flames && progressPct > 15) || (cookStep >= 3 && progressPct > 30);
         steamWrap.style.opacity = showSteam ? Math.min(1, 0.3 + (progressPct / 100) * 0.7).toFixed(2) : '0';
+      }
+      const bubbles = document.getElementById('svgBubblesGroup');
+      if (bubbles) {
+        bubbles.setAttribute('opacity', progressPct > 15 ? '0.9' : '0.25');
+      }
+
+      // Progressive Step 4 artwork build-up inside vessel SVG
+      const s4Layer = document.getElementById('step4ProgLayer');
+      if (s4Layer) {
+        s4Layer.setAttribute('opacity', Math.min(1, 0.15 + (progressPct / 100) * 0.85).toFixed(2));
       }
     }
 
@@ -2164,6 +2436,7 @@
 
       if (stepDoneReveal) {
         claimedRewards.add(selectedDishId);
+        starsByDish[selectedDishId] = getDishStarCount();
         goToStage(3);
         return;
       }
@@ -2193,7 +2466,9 @@
         }
       }
 
-      const heatBoost = stepCfg.flames ? (heatLevel === 3 ? 1.28 : heatLevel === 2 ? 1.0 : 0.72) : 1.0;
+      const hasSweetSpot = stepCfg.flames && Array.isArray(stepCfg.targetHeats);
+      const isSweetSpot = !hasSweetSpot || stepCfg.targetHeats.includes(heatLevel);
+      const heatBoost = !stepCfg.flames ? 1.0 : (isSweetSpot ? 1.38 : 0.62);
       const baseInc = stepDelta != null ? stepDelta : (cookStep === 2 ? 25 : cookStep === 3 ? 25 : 34);
       const nextPct = Math.min(100, Math.round(progressPct + baseInc * heatBoost));
       const crossedMilestone = Math.floor(nextPct / 25) > Math.floor(progressPct / 25) || nextPct === 100;
@@ -2201,9 +2476,16 @@
 
       playCookSfx(stepCfg.mode, progressPct);
 
+      if (hasSweetSpot && !isSweetSpot && stepDelta == null) {
+        setStage2Toast(`🔥 Tip: Switch heat to <strong>${stepCfg.targetLabel}</strong> for optimal flavor &amp; texture!`, 'normal');
+      } else if (hasSweetSpot && isSweetSpot && crossedMilestone) {
+        setStage2Toast(`🌟 <strong>Perfect ${stepCfg.targetLabel} Heat!</strong> Rich aroma building beautifully!`, 'success');
+      }
+
       if (crossedMilestone || stepDelta == null) {
         const words = stepCfg.words || ['GREAT!'];
-        const label = progressPct >= 100 ? words[words.length - 1] : words[wordIdx % (words.length - 1 || 1)];
+        let label = progressPct >= 100 ? words[words.length - 1] : words[wordIdx % (words.length - 1 || 1)];
+        if (hasSweetSpot && isSweetSpot && progressPct < 100 && wordIdx % 2 === 1) label = '🌟 PERFECT HEAT!';
         wordIdx++;
         spawnKitchenFx(label, stepCfg.particles, clientX, clientY);
       }
@@ -2225,8 +2507,10 @@
             stepDoneReveal = true;
             cookStepTransitioning = false;
             claimedRewards.add(selectedDishId);
+            starsByDish[selectedDishId] = getDishStarCount();
             render();
             spawnKitchenFx(`🎉 ${d.name} Ready!`, ['#D98E04', '#175743', '#B8522E', '#FFFDF7']);
+            spawnConfetti(34);
           }, 360);
         }
       }
@@ -2307,6 +2591,10 @@
           <path d="M70 52 L170 52 L162 134 C160 144, 80 144, 78 134 Z" fill="#175743" stroke="#0F3D2E" stroke-width="2.5"/>
           <ellipse cx="120" cy="52" rx="50" ry="15" fill="#FFFDF7" stroke="#0F3D2E" stroke-width="2"/>
           <ellipse id="vesselPasteSurface" cx="120" cy="54" rx="44" ry="12" fill="${fillColor}" opacity="0.72"/>
+          <g id="step4ProgLayer" opacity="${Math.min(1, 0.15 + (progressPct/100)*0.85).toFixed(2)}">
+            <path d="M98 54 Q120 46 142 54 Q120 62 104 54" fill="none" stroke="#FFFDF7" stroke-width="3.5" stroke-linecap="round"/>
+            <rect x="134" y="28" width="6" height="32" rx="2.5" transform="rotate(24 137 44)" fill="#7A3E1D"/>
+          </g>
           ${flamesSvg}
         </svg>`;
       }
@@ -2318,6 +2606,9 @@
           <g id="vesselPasteSurface" opacity="0.65">
             ${[0,1,2].map(c => [0,1].map(r => `<rect x="${56 + c*46}" y="${58 + r*36}" width="38" height="28" rx="4" fill="${fillColor}" stroke="#3A2215" stroke-width="1.5"/>`).join('')).join('')}
           </g>
+          <g id="step4ProgLayer" opacity="${Math.min(1, 0.15 + (progressPct/100)*0.85).toFixed(2)}">
+            ${[0,1,2].map(c => [0,1].map(r => `<line x1="${61 + c*46}" y1="${64 + r*36}" x2="${82 + c*46}" y2="${64 + r*36}" stroke="#9A6B4F" stroke-width="2" stroke-linecap="round"/>`).join('')).join('')}
+          </g>
         </svg>`;
       }
 
@@ -2327,6 +2618,12 @@
           <ellipse cx="120" cy="84" rx="72" ry="38" fill="#FAF0DA" stroke="#B8522E" stroke-width="4"/>
           <ellipse cx="120" cy="80" rx="64" ry="30" fill="none" stroke="#DFCFAF" stroke-width="1.5" stroke-dasharray="4 3"/>
           <ellipse id="vesselPasteSurface" cx="120" cy="82" rx="56" ry="26" fill="${fillColor}" opacity="0.55"/>
+          <g id="step4ProgLayer" opacity="${Math.min(1, 0.15 + (progressPct/100)*0.85).toFixed(2)}">
+            <ellipse cx="98" cy="79" rx="11" ry="7" transform="rotate(-15 98 79)" fill="#D98E04" stroke="#8F5B00" stroke-width="1.5"/>
+            <ellipse cx="122" cy="74" rx="11" ry="7" transform="rotate(12 122 74)" fill="#E5A224" stroke="#8F5B00" stroke-width="1.5"/>
+            <ellipse cx="142" cy="83" rx="10" ry="6.5" transform="rotate(-8 142 83)" fill="#C97719" stroke="#8F5B00" stroke-width="1.5"/>
+            <ellipse cx="112" cy="90" rx="10" ry="6.5" transform="rotate(20 112 90)" fill="#D98E04" stroke="#8F5B00" stroke-width="1.5"/>
+          </g>
         </svg>`;
       }
 
@@ -2337,6 +2634,13 @@
           <path d="M54 88 C54 128, 186 128, 186 88 Z" fill="#C9B38D"/>
           <ellipse cx="120" cy="86" rx="66" ry="28" fill="#FFFDF7" stroke="#B8522E" stroke-width="3"/>
           <ellipse id="vesselPasteSurface" cx="120" cy="86" rx="56" ry="22" fill="${fillColor}" opacity="0.65"/>
+          <g id="step4ProgLayer" opacity="${Math.min(1, 0.15 + (progressPct/100)*0.85).toFixed(2)}">
+            <!-- Banana-leaf Burasa & Ketupat beside bowl -->
+            <rect x="40" y="92" width="32" height="15" rx="4" transform="rotate(-14 56 99)" fill="#3E7D4A" stroke="#1E4B28" stroke-width="1.5"/>
+            <polygon points="184,74 202,90 184,106 166,90" fill="#7FA650" stroke="#4D6E2A" stroke-width="1.5"/>
+            <circle cx="112" cy="84" r="3" fill="#277A5E"/>
+            <circle cx="128" cy="89" r="3" fill="#D98E04"/>
+          </g>
         </svg>`;
       }
 
@@ -2348,6 +2652,12 @@
       const handles = (!isStone && !isBowl)
         ? `<path d="M36 74 C18 74, 18 92, 40 92" fill="none" stroke="#5A4E46" stroke-width="7" stroke-linecap="round"/><path d="M204 74 C222 74, 222 92, 200 92" fill="none" stroke="#5A4E46" stroke-width="7" stroke-linecap="round"/>`
         : '';
+      const bubblesSvg = showFlames ? `
+        <g id="svgBubblesGroup" opacity="${progressPct > 15 ? '0.9' : '0.25'}">
+          <circle class="simmer-bubble" cx="92" cy="78" r="3.5" fill="#FFE07D" style="animation-delay:0s"/>
+          <circle class="simmer-bubble" cx="120" cy="82" r="4" fill="#FFFDF7" style="animation-delay:0.35s"/>
+          <circle class="simmer-bubble" cx="146" cy="76" r="3" fill="#FFE07D" style="animation-delay:0.7s"/>
+        </g>` : '';
 
       return `<svg class="cook-svg" viewBox="0 0 240 175">
         <ellipse cx="120" cy="145" rx="74" ry="14" fill="rgba(42,32,24,0.16)"/>
@@ -2357,6 +2667,7 @@
         <ellipse cx="120" cy="76" rx="80" ry="27" fill="${rimFill}" stroke="${rimStroke}" stroke-width="3"/>
         <ellipse cx="120" cy="77" rx="70" ry="21" fill="${isBowl ? '#FAF3E3' : '#26201C'}" opacity="0.88"/>
         <ellipse id="vesselPasteSurface" cx="120" cy="78" rx="64" ry="18" fill="${fillColor}" opacity="0.22"/>
+        ${bubblesSvg}
       </svg>`;
     }
 
@@ -2384,12 +2695,15 @@
         <div class="stage2-grid">
           <!-- Left: Recipe Card Ingredient Picker -->
           <div class="kitchen-left">
-            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
               <div>
                 <span class="badge ${d.badgeClass}">Stage 2 of 3 • Interactive Kitchen</span>
                 <h2 style="font-family:var(--font-display); font-size:20px; color:var(--emerald-dark); margin-top:3px;">Cook ${d.name}</h2>
               </div>
-              <span id="preppedCounter" style="font-size:12px; font-weight:800; color:var(--emerald);">${pickedIds.length} / ${reqTotal} prepped</span>
+              <div style="display:flex; align-items:center; gap:8px;">
+                <span class="chef-stars-pill" id="chefStarsPill">${getStarLabel(getDishStarCount())}</span>
+                <span id="preppedCounter" style="font-size:12px; font-weight:800; color:var(--emerald);">${pickedIds.length} / ${reqTotal} prepped</span>
+              </div>
             </div>
 
             <div class="ing-grid">
@@ -2437,7 +2751,7 @@
                   <div class="cook-vessel-wrap" id="cookVesselWrap">
                     ${renderVesselSvg(activeVesselType, activeFill, false)}
                     <div class="vessel-chips-layer" id="vesselChipsLayer">
-                      ${rightChips || '<span style="color:#E7DCC8; font-size:11.5px; font-weight:700;">Tap ingredients ←</span>'}
+                      ${rightChips || '<span style="color:#E7DCC8; font-size:11px; font-weight:700;">Tap Recipe Card items</span>'}
                     </div>
                   </div>
                 </div>
@@ -2462,6 +2776,7 @@
                   <span class="gesture-pill">${stepCfg.hint}</span>
                   ${stepCfg.flames ? `
                     <div class="heat-dial-row" title="Adjust stove heat">
+                      ${stepCfg.targetLabel ? `<span class="heat-target-tag">Target: ${stepCfg.targetLabel}</span>` : ''}
                       <span style="font-size:10px; font-weight:800; color:var(--spice-brown); padding-left:4px;">Heat:</span>
                       <button class="heat-btn ${heatLevel===1?'active':''}" data-heat="1" onclick="setHeatLevel(1)">Low</button>
                       <button class="heat-btn ${heatLevel===2?'active':''}" data-heat="2" onclick="setHeatLevel(2)">Med</button>
@@ -2494,6 +2809,7 @@
                   <p id="cookMeterLbl" style="font-size:12px; font-weight:800; color:var(--terracotta);">
                     ${progressPct}% — ${stepCfg.sub}
                   </p>
+                  ${stepCfg.tip ? `<div class="chef-tip-line">💡 ${stepCfg.tip}</div>` : ''}
                 </div>
               `}
             </div>
@@ -2517,6 +2833,9 @@
       const nextDish = Object.keys(DISHES).find(k => !claimedRewards.has(k)) || 'coto';
       const unlockedList = [...claimedRewards].map(id => DISHES[id]).filter(Boolean);
       const giftItems = unlockedList.length > 0 ? unlockedList : [d];
+      const earnedStars = starsByDish[selectedDishId] || getDishStarCount();
+      const combinedAllergen = getCombinedAllergens(giftItems);
+      const isGrandMaster = claimedRewards.size >= 4;
 
       if (giftClaimedView) {
         return `
@@ -2525,6 +2844,13 @@
             <h2 style="font-family:var(--font-display); font-size:31px; color:var(--spice-brown); line-height:1.12;">
               Congratulations! This Is Your Gift! 🎉
             </h2>
+            ${isGrandMaster ? `
+              <div class="grand-master-banner">
+                🏆 <strong>Sulawesi Grand Culinary Master!</strong> You cooked &amp; unlocked all 4 Sulawesi booth treasures!
+              </div>
+            ` : `
+              <div class="star-stamp">${getStarLabel(earnedStars)} • ${getDishMistakes() === 0 ? '100% Recipe Accuracy' : `${getDishMistakes()} Recipe Hint(s)`}</div>
+            `}
             <p style="font-size:14px; color:var(--text-main); max-width:560px; line-height:1.48;">
               Thank you for exploring Sulawesi’s local food wisdom! Show this screen to your Sulawesi host to receive your authentic gift below:
             </p>
@@ -2539,12 +2865,12 @@
               `).join('')}
             </div>
 
-            <div class="feedback-box ${d.allergen.includes('⚠') ? 'error' : 'success'}" style="max-width:580px; width:100%;">
-              ${d.allergen}
+            <div class="feedback-box ${combinedAllergen.isWarn ? 'error' : 'success'}" style="max-width:580px; width:100%;">
+              ${combinedAllergen.html}
             </div>
 
             <div style="display:flex; gap:10px; flex-wrap:wrap; justify-content:center; margin-top:4px;">
-              <button class="primary-btn emerald" onclick="startNewParticipant()">
+              <button class="primary-btn emerald" onclick="startNewParticipant(false)">
                 🎉 Done! Start Next Participant →
               </button>
               <button class="ghost-btn" onclick="giftClaimedView=false; render();">← Back to Claim Details</button>
@@ -2558,6 +2884,7 @@
           <div class="reward-ticket">
             <span class="badge b-green">Stage 3 of 3 • Cooking Complete!</span>
             <h2 style="font-family:var(--font-display); font-size:26px; color:var(--spice-brown);">🎉 You Made ${d.name}!</h2>
+            <div class="star-stamp">${getStarLabel(earnedStars)}</div>
             <div class="reward-icon-big">
               ${d.rewardImg ? `<img src="${d.rewardImg}" alt="${d.rewardName}"/>` : d.rewardSvg}
             </div>
@@ -2592,14 +2919,16 @@
               ${d.exchangeQ}
             </div>
 
-            <div style="display:flex; gap:10px; flex-wrap:wrap;">
-              <button class="primary-btn emerald" style="flex:1.1;" onclick="openGiftFinale()">
+            <div style="display:flex; flex-direction:column; gap:8px;">
+              <button class="primary-btn emerald" style="width:100%; font-size:14.5px; padding:13px 18px;" onclick="openGiftFinale()">
                 🎁 Finished! Claim Your Gift
               </button>
-              <button class="primary-btn" style="flex:1;" onclick="selectDish('${nextDish}'); goToStage(1);">
-                🔄 Cook Another Dish →
-              </button>
-              <button class="ghost-btn" onclick="goToStage(2)">↺ Replay</button>
+              <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <button class="primary-btn" style="flex:1;" onclick="selectDish('${nextDish}', false); goToStage(1);">
+                  🔄 Cook Another Dish →
+                </button>
+                <button class="ghost-btn" onclick="goToStage(2, true)">↺ Replay ${d.name}</button>
+              </div>
             </div>
           </div>
         </div>
@@ -2615,7 +2944,7 @@
     }
 
     document.getElementById('restartAllBtn').addEventListener('click', () => {
-      goToStage(1);
+      startNewParticipant(true);
     });
 
     // Optional URL params for testing specific stages (?dish=sarabba&stage=2)
@@ -2636,7 +2965,7 @@
     if (params.get('elapsed')) {
       const eSec = Number(params.get('elapsed'));
       timerRemainingSec = Math.max(0, TOTAL_SESSION_SEC - eSec);
-      timerState = 'running';
+      timerState = params.get('ended') === '1' ? 'ended' : 'running';
     }
 
     render();
