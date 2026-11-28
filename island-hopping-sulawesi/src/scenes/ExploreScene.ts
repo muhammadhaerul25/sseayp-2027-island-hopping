@@ -382,7 +382,7 @@ export class ExploreScene extends Phaser.Scene {
 
         <div class="explore-drawer">
           <div class="explore-welcome-card">
-            <span class="badge b-gold">SSEAYP 2027 • SULAWESI CULINARY</span>
+            <span class="badge b-gold">SSEAYP 2027 - Peer Learning Seminar</span>
             <img
               src="assets/kitchen/host-${this.hostPose}.png"
               alt="Sulawesi Culinary Host"
@@ -391,11 +391,16 @@ export class ExploreScene extends Phaser.Scene {
               title="Tap me to wave & react!"
             />
             <div class="host-welcome-bubble" id="welcomeHostBubble">
-              🙏 Selamat datang di Dis(h)cover Sulawesi! Mari menjelajah kuliner khas kami.
+              🙏 Selamat datang di Dis(h)cover Indonesia — Sulawesi! Mari menjelajah kuliner khas kami.
             </div>
-            <h2 style="font-family:var(--font-display); font-size:25px; color:var(--spice-brown); line-height:1.12;">
-              Dis(h)cover Sulawesi
-            </h2>
+            <div style="display:flex; flex-direction:column; align-items:center; gap:2px;">
+              <h2 style="font-family:var(--font-display); font-size:26px; color:var(--spice-brown); line-height:1.1;">
+                Dis(h)cover Indonesia
+              </h2>
+              <span style="font-family:var(--font-display); font-size:17px; font-weight:800; color:var(--emerald); letter-spacing:0.4px;">
+                Sulawesi
+              </span>
+            </div>
             <p style="font-size:12.5px; line-height:1.45; color:var(--text-muted); max-width:430px;">
               Jelajahi asal daerah, filosofi, dan bahan autentik di Peta Sulawesi, lalu masak langsung di Dapur Warung Sulawesi!
             </p>
@@ -416,7 +421,7 @@ export class ExploreScene extends Phaser.Scene {
           sfx.pickCorrect(1);
           const seq: Array<'welcome' | 'wave' | 'thumbs' | 'point'> = ['welcome', 'wave', 'thumbs', 'point'];
           const msgs = [
-            '🙏 Selamat datang di Dis(h)cover Sulawesi! Mari menjelajah kuliner khas kami.',
+            '🙏 Selamat datang di Dis(h)cover Indonesia — Sulawesi! Mari menjelajah kuliner khas kami.',
             '👋 Halo delegasi SSEAYP! Klik Tap to Start untuk mulai petualangan!',
             '👍 Siap memasak Coto Makassar, Sarabba, Kacang Disko & Coklat Macoa?',
             '👉 Tekan tombol hijau di bawah untuk membuka Peta Kuliner Sulawesi!'
