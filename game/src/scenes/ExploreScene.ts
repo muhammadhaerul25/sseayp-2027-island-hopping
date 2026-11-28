@@ -272,15 +272,15 @@ export class ExploreScene extends Phaser.Scene {
       <div class="map-origin-pill">📍 Origin: ${d.origin}</div>
 
       <div class="explore-drawer">
-        <div class="dish-cards-2x2">
+        <div class="dish-cards-2x2" role="tablist" aria-label="Select Sulawesi Dish">
           ${Object.values(DISHES)
             .map(
               (item) => `
-            <button class="pick-card ${item.id === d.id ? 'active' : ''}" data-select-dish="${item.id}">
+            <button class="pick-card ${item.id === d.id ? 'active' : ''}" role="tab" aria-selected="${item.id === d.id}" data-select-dish="${item.id}">
               <div class="pick-icon"><img src="${item.iconPath}" alt="${item.name}"/></div>
-              <div>
-                <div style="font-size:9.5px; font-weight:800; color:var(--emerald); text-transform:uppercase;">${item.category}</div>
-                <div style="font-family:var(--font-display); font-size:14px; font-weight:800; color:var(--spice-brown); line-height:1.15;">${item.name}</div>
+              <div style="min-width:0;">
+                <div style="font-size:7.5px; letter-spacing:-0.015em; font-weight:800; color:var(--emerald); text-transform:uppercase; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${item.category}</div>
+                <div style="font-family:var(--font-display); font-size:11.8px; font-weight:800; color:var(--spice-brown); line-height:1.15; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${item.name}</div>
               </div>
             </button>
           `
