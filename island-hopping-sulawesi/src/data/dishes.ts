@@ -90,7 +90,7 @@ export const DISHES: Record<DishId, DishConfig> = {
       'Rich beef broth built on Indonesia’s White Spice Paste and thickened with roasted peanuts—crafted in small batches by Makassar makers.',
     themeLink:
       'Zero-Waste & Food Security: Uses nose-to-tail beef cuts paired with Burasa & Ketupat wrapped in biodegradable banana or coconut leaves.',
-    allergen: '⚠️ Allergen Alert: Contains Peanuts (Coconut if paired with Burasa) • Halal (Beef)',
+    allergen: 'Allergen Alert: Contains Peanuts (Coconut if paired with Burasa) • Halal (Beef)',
     hasWarningAllergen: true,
     exchangeQ:
       '“Does your home country have a rich soup thickened with nuts or seeds, or rice wrapped in leaves?”',
@@ -214,7 +214,7 @@ export const DISHES: Record<DishId, DishConfig> = {
       'Originated in the 17th-century Gowa–Tallo Sultanate, Sarabba brews bruised fresh ginger, palm sugar, and coastal spices.',
     themeLink:
       'Local Wellness & Food Diversity: Connects to Indonesia’s Jamu heritage using coastal spices and palm sugar.',
-    allergen: '✓ Nut-Free • Halal (Check coconut/creamer sachet label)',
+    allergen: 'Nut-Free • Halal (Check coconut/creamer sachet label)',
     hasWarningAllergen: false,
     exchangeQ:
       '“What traditional warm ginger or spiced evening drink is popular in your country?”',
@@ -331,7 +331,7 @@ export const DISHES: Record<DishId, DishConfig> = {
       'Born along Makassar’s Jalan Sulawesi since 1977, Kacang Disko coats whole peanuts in savory garlic-chili batter and fries them crisp.',
     themeLink:
       'Value-Added Local Crops: Turns local peanuts and spices into crisp community artisan snacks.',
-    allergen: '⚠️ Allergen Alert: Contains Peanuts & Wheat/Gluten • Halal',
+    allergen: 'Allergen Alert: Contains Peanuts & Wheat/Gluten • Halal',
     hasWarningAllergen: true,
     exchangeQ:
       '“What crunchy spiced nut or bean snack do people share with friends in your country?”',
@@ -443,7 +443,7 @@ export const DISHES: Record<DishId, DishConfig> = {
       'Crafted in Polewali Mandar, West Sulawesi—turning single-origin Mandar cacao (“Macoa”) by local farming families into silky chocolate.',
     themeLink:
       'Farmer Empowerment: Keeping cacao value inside Sulawesi villages builds sustainable livelihoods.',
-    allergen: '✓ Halal • Nut-Free Recipe (Check label for Milk/Dairy trace)',
+    allergen: 'Halal • Nut-Free Recipe (Check label for Milk/Dairy trace)',
     hasWarningAllergen: false,
     exchangeQ:
       '“Did you know Sulawesi grows most of Indonesia’s cacao? What local sweet treat is famous in your country?”',

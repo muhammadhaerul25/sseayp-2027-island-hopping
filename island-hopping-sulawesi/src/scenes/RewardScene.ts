@@ -76,7 +76,7 @@ export class RewardScene extends Phaser.Scene {
       else if (item.id === 'macoa') notes.add('Coklat Macoa: Nut-Free / Check dairy trace');
     });
     return {
-      html: `${isWarn ? '⚠️ Combined Gift Allergen Summary:' : '✓ Combined Gift Safety:'} ${[...notes].join(' • ')}`,
+      html: `${uiIcon(isWarn ? 'alert' : 'check', 13)} <strong>${isWarn ? 'Combined Gift Allergen Summary:' : 'Combined Gift Safety:'}</strong> ${[...notes].join(' • ')}`,
       isWarn
     };
   }
@@ -203,7 +203,7 @@ export class RewardScene extends Phaser.Scene {
           </div>
 
           <div class="feedback-box ${d.hasWarningAllergen ? 'error' : 'success'}" style="width:100%;">
-            ${d.allergen}
+            ${uiIcon(d.hasWarningAllergen ? 'alert' : 'check', 13)} ${d.allergen}
           </div>
         </div>
 

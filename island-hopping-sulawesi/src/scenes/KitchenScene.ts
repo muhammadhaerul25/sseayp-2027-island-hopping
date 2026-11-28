@@ -350,10 +350,10 @@ export class KitchenScene extends Phaser.Scene {
       g.fillRoundedRect(rx, 56, rw, 108, 16);
       g.strokeRoundedRect(rx, 56, rw, 108, 16);
     } else {
-      g.fillStyle(0xfffaf0, 0.88);
+      g.fillStyle(0xfffaf0, 0.92);
       g.lineStyle(2, 0xc89b6e, 1);
-      g.fillRoundedRect(14, 52, width - 28, 114, 16);
-      g.strokeRoundedRect(14, 52, width - 28, 114, 16);
+      g.fillRoundedRect(12, 48, width - 24, 108, 14);
+      g.strokeRoundedRect(12, 48, width - 24, 108, 14);
 
       this.chefSprite = this.add.image(44, 108, 'chef-guide').setDepth(4).setVisible(false);
       this.chefDialogTxt = this.add.text(0, 0, '').setVisible(false);
@@ -361,29 +361,32 @@ export class KitchenScene extends Phaser.Scene {
 
     // 4-step kitchen bar above workbench
     this.stepTabs = [];
-    const barX = isNarrow ? 26 : width * 0.495;
-    const barW = isNarrow ? width - 52 : width * 0.465;
+    const barX = isNarrow ? 20 : width * 0.495;
+    const barW = isNarrow ? width - 40 : width * 0.465;
     const tabW = (barW - 18) / 4;
     this.dish.stepsLabel.forEach((lbl, idx) => {
       const tx = barX + idx * (tabW + 6) + tabW / 2;
-      const ty = 80;
+      const ty = isNarrow ? 70 : 80;
       const bg = this.add.graphics().setDepth(4);
       const txt = this.add
         .text(tx, ty, `${idx + 1}. ${lbl}`, {
           fontFamily: 'Plus Jakarta Sans, sans-serif',
-          fontSize: '10.5px',
+          fontSize: isNarrow ? '8.5px' : '10.5px',
           fontStyle: 'bold',
-          color: '#5F5044'
+          color: '#5F5044',
+          align: 'center',
+          wordWrap: isNarrow ? { width: tabW - 4 } : undefined
         })
+        .setResolution(2)
         .setOrigin(0.5)
         .setDepth(5);
       this.stepTabs.push({ bg, txt });
     });
 
     this.phaseTitleText = this.add
-      .text(this.workbenchCenter.x, 116, '', {
+      .text(this.workbenchCenter.x, isNarrow ? 104 : 116, '', {
         fontFamily: 'Playfair Display, serif',
-        fontSize: '20.5px',
+        fontSize: isNarrow ? '17px' : '20.5px',
         fontStyle: 'bold',
         color: '#4B2E1E'
       })
@@ -392,21 +395,21 @@ export class KitchenScene extends Phaser.Scene {
       .setDepth(5);
 
     this.phaseSubText = this.add
-      .text(this.workbenchCenter.x, 142, '', {
+      .text(this.workbenchCenter.x, isNarrow ? 132 : 142, '', {
         fontFamily: 'Plus Jakarta Sans, sans-serif',
-        fontSize: '11.5px',
+        fontSize: isNarrow ? '10.5px' : '11.5px',
         fontStyle: 'bold',
         color: '#B8522E',
         align: 'center',
-        wordWrap: { width: isNarrow ? width - 64 : width * 0.45 }
+        wordWrap: { width: isNarrow ? width - 44 : width * 0.45 }
       })
       .setResolution(2)
       .setOrigin(0.5)
       .setDepth(5);
 
     // Wood-framed progress meter pill on lower right counter
-    const meterW = Math.min(340, isNarrow ? width - 90 : width * 0.35);
-    const meterY = height - 100;
+    const meterW = Math.min(340, isNarrow ? width - 76 : width * 0.35);
+    const meterY = isNarrow ? height - 110 : height - 100;
     const meterCard = this.add.graphics().setDepth(3);
     meterCard.fillStyle(0xfffaf0, 0.92);
     meterCard.lineStyle(1.5, 0xc89b6e, 1);
@@ -777,14 +780,14 @@ export class KitchenScene extends Phaser.Scene {
   }
 
   private buildPantryShelf(width: number, height: number, isNarrow: boolean): void {
-    const panelW = isNarrow ? width - 28 : width * 0.44;
-    const panelH = isNarrow ? height - 180 : height - 270;
-    const panelX = isNarrow ? 14 : 20;
-    const panelY = 178;
-    const colGap = Math.min(182, Math.floor((panelW - 36) / 3));
-    const rowGap = Math.min(144, Math.floor((panelH - 16) / 3));
-    const tileW = Math.min(164, colGap - 14);
-    const tileH = Math.min(126, rowGap - 14);
+    const panelW = isNarrow ? width - 24 : width * 0.44;
+    const panelH = isNarrow ? Math.min(240, Math.max(198, height - 355)) : height - 270;
+    const panelX = isNarrow ? 12 : 20;
+    const panelY = isNarrow ? 164 : 178;
+    const colGap = Math.min(182, Math.floor((panelW - (isNarrow ? 16 : 36)) / 3));
+    const rowGap = Math.min(144, Math.floor((panelH - (isNarrow ? 6 : 16)) / 3));
+    const tileW = Math.min(164, colGap - (isNarrow ? 8 : 14));
+    const tileH = Math.min(126, rowGap - (isNarrow ? 6 : 14));
     const startX = panelX + panelW / 2 - colGap;
     const startY = panelY + panelH / 2 - rowGap;
 
@@ -1110,6 +1113,12 @@ export class KitchenScene extends Phaser.Scene {
     const cfg = this.getActivePhaseCfg();
     const useStoveLayout = Boolean(cfg?.flames && !this.isNarrowLayout && !this.dishFinished);
     this.workbenchCenter.x = useStoveLayout ? this.scale.width * 0.622 : this.baseWorkbenchX;
+    this.workbenchCenter.y = this.isNarrowLayout
+      ? step === 1
+        ? Math.max(442, this.scale.height - 172)
+        : Math.max(300, this.scale.height * 0.48)
+      : this.scale.height * 0.5;
+    this.vesselContainer.setScale(this.isNarrowLayout && step === 1 ? 0.62 : 1);
     this.vesselContainer.setPosition(this.workbenchCenter.x, this.workbenchCenter.y);
     this.rhythmGroup.setPosition(this.workbenchCenter.x, this.workbenchCenter.y - 10);
     this.steamEmitter.setPosition(this.workbenchCenter.x, this.workbenchCenter.y - 44);
@@ -1147,8 +1156,9 @@ export class KitchenScene extends Phaser.Scene {
 
     if (step === 1) {
       this.stoveOn = false;
+      this.pantryTiles.forEach((t) => t.container.setVisible(true));
       this.phaseTitleText.setText('Gather Authentic Ingredients');
-      this.phaseSubText.setText('Step 1: Drag authentic spices from the left shelf into the bowl!');
+      this.phaseSubText.setText('Step 1: Drag authentic spices into the bowl (or tap)!');
       this.drawVessel(this.dish.step2.vessel, 0xeadac0, false);
       this.toolContainer.setVisible(false);
       this.flamesLayer.setVisible(false);
@@ -1159,9 +1169,10 @@ export class KitchenScene extends Phaser.Scene {
       this.setChefReaction('chef-guide', `Let’s gather the authentic ingredients for ${this.dish.name}! Pick from the wooden box.`);
       this.toastText.setText(`Drag or tap the ${this.dish.ingredients.filter((i) => i.ok).length} authentic ingredients!`);
     } else if (cfg) {
-      // Lock pantry tiles visually after Phase 1
+      // Lock pantry tiles visually after Phase 1 (hide on narrow screens for a clean workbench)
       this.pantryTiles.forEach((t) => {
         t.container.disableInteractive();
+        t.container.setVisible(!this.isNarrowLayout);
         t.container.setAlpha(t.picked ? 0.92 : 0.25);
       });
 

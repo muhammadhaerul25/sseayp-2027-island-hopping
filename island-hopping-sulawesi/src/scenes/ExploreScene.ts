@@ -652,19 +652,19 @@ export class ExploreScene extends Phaser.Scene {
             <strong>${uiIcon('zoomIn', 12)} ${activeCallout?.label}:</strong> ${activeCallout?.desc}
           </div>
 
-          <div style="display:flex; flex-direction:column; gap:5px;">
+          <div style="display:flex; flex-direction:column; gap:4px;">
             <div class="ing-chip-list">
               ${okIngredients.map((i) => `<span class="ing-chip">${i.name}</span>`).join('')}
             </div>
             <div class="feedback-box ${d.hasWarningAllergen ? 'error' : 'success'}" style="padding:5px 10px; font-size:11px;">
-              ${d.allergen}
+              ${uiIcon(d.hasWarningAllergen ? 'alert' : 'check', 12)} ${d.allergen}
             </div>
           </div>
-
-          <button class="primary-btn" id="enterKitchenBtn" style="width:100%;">
-            ${uiIcon('chef', 15)} Enter Kitchen &amp; Cook ${d.name} →
-          </button>
         </div>
+
+        <button class="primary-btn" id="enterKitchenBtn" style="width:100%; flex-shrink:0;">
+          ${uiIcon('chef', 15)} Enter Kitchen &amp; Cook ${d.name} →
+        </button>
 
         <div class="explore-host-dock" id="exploreHostDock">
           <button type="button" class="host-avatar-btn" id="exploreHostAvatarBtn" title="Tap me for animations & culinary facts!">
