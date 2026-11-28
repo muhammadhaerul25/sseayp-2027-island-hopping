@@ -1,0 +1,7 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "installCommand": "cd island-hopping-sulawesi && npm ci",
+  "buildCommand": "cd island-hopping-sulawesi && npm run build",
+  "outputDirectory": "."
+}
