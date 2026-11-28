@@ -12,6 +12,19 @@ interface PantryTile {
   picked: boolean;
 }
 
+interface KitchenResumeState {
+  cookStep: 1 | 2 | 3 | 4;
+  phaseProgress: number;
+  pickedIds: string[];
+  mistakes: number;
+  combo: number;
+  perfectHits: number;
+  heatFramesTotal: number;
+  heatFramesInZone: number;
+  currentHeat: number;
+  dishFinished: boolean;
+}
+
 export class KitchenScene extends Phaser.Scene {
   private dish!: DishConfig;
   private cookStep: 1 | 2 | 3 | 4 = 1;
@@ -24,6 +37,9 @@ export class KitchenScene extends Phaser.Scene {
   private heatFramesInZone = 0;
   private transitioning = false;
   private dishFinished = false;
+  private resumeData?: KitchenResumeState;
+  private resizeTimer?: number;
+  private lastSize = { w: 0, h: 0 };
 
   // Interactive containers
   private workbenchCenter = { x: 840, y: 315 };
@@ -78,35 +94,79 @@ export class KitchenScene extends Phaser.Scene {
     super({ key: 'KitchenScene' });
   }
 
+  public init(data?: KitchenResumeState): void {
+    this.resumeData = data && data.cookStep ? data : undefined;
+  }
+
   public create(): void {
     this.dish = store.getDish();
-    this.cookStep = 1;
-    this.phaseProgress = 0;
-    this.pickedIds.clear();
-    this.mistakes = 0;
-    this.combo = 0;
-    this.perfectHits = 0;
-    this.heatFramesTotal = 0;
-    this.heatFramesInZone = 0;
+    this.cookStep = this.resumeData?.cookStep ?? 1;
+    this.phaseProgress = this.resumeData?.phaseProgress ?? 0;
+    this.pickedIds = new Set(this.resumeData?.pickedIds ?? []);
+    this.mistakes = this.resumeData?.mistakes ?? 0;
+    this.combo = this.resumeData?.combo ?? 0;
+    this.perfectHits = this.resumeData?.perfectHits ?? 0;
+    this.heatFramesTotal = this.resumeData?.heatFramesTotal ?? 0;
+    this.heatFramesInZone = this.resumeData?.heatFramesInZone ?? 0;
     this.transitioning = false;
-    this.dishFinished = false;
+    this.dishFinished = this.resumeData?.dishFinished ?? false;
+    this.currentHeat = this.resumeData?.currentHeat ?? 52;
     this.pantryTiles = [];
 
     const { width, height } = this.scale;
+    this.lastSize = { w: width, h: height };
     const isNarrow = width < 860;
-    this.workbenchCenter = isNarrow ? { x: width * 0.5, y: 370 } : { x: width * 0.725, y: height * 0.52 };
+    this.workbenchCenter = isNarrow ? { x: width * 0.5, y: height * 0.58 } : { x: width * 0.728, y: height * 0.51 };
 
     this.drawWorkbenchPanels(width, height, isNarrow);
     this.createParticles();
     this.buildWorkbenchCenter();
     this.buildMiniGameWidgets();
-    this.buildPantryShelf(width, isNarrow);
+    this.buildPantryShelf(width, height, isNarrow);
     this.setupInputs();
 
     this.ceremonyLayer = this.add.container(0, 0).setDepth(50);
 
-    this.enterPhase(1, true);
+    // Restore already-picked ingredient chips if resuming from resize
+    if (this.pickedIds.size > 0) {
+      this.dish.ingredients.forEach((ing) => {
+        if (this.pickedIds.has(ing.id)) this.addIngredientChipToVessel(ing);
+      });
+    }
+
+    if (this.dishFinished) {
+      this.enterPhase(this.cookStep, true);
+      this.finishDishVisualOnly();
+    } else {
+      this.enterPhase(this.cookStep, true);
+    }
     this.renderDomHud();
+
+    const onResize = (gameSize: Phaser.Structs.Size) => {
+      if (Math.abs(gameSize.width - this.lastSize.w) < 6 && Math.abs(gameSize.height - this.lastSize.h) < 6) return;
+      if (this.resizeTimer) window.clearTimeout(this.resizeTimer);
+      this.resizeTimer = window.setTimeout(() => {
+        if (!this.scene.isActive('KitchenScene')) return;
+        const snapshot: KitchenResumeState = {
+          cookStep: this.cookStep,
+          phaseProgress: this.phaseProgress,
+          pickedIds: [...this.pickedIds],
+          mistakes: this.mistakes,
+          combo: this.combo,
+          perfectHits: this.perfectHits,
+          heatFramesTotal: this.heatFramesTotal,
+          heatFramesInZone: this.heatFramesInZone,
+          currentHeat: this.currentHeat,
+          dishFinished: this.dishFinished
+        };
+        this.scene.restart(snapshot);
+      }, 90);
+    };
+    this.scale.on('resize', onResize);
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+      this.scale.off('resize', onResize);
+      if (this.resizeTimer) window.clearTimeout(this.resizeTimer);
+    });
   }
 
   private drawWorkbenchPanels(width: number, height: number, isNarrow: boolean): void {
@@ -287,7 +347,9 @@ export class KitchenScene extends Phaser.Scene {
     this.rhythmGroup.setVisible(false);
 
     // 2. Live Stove Heat Gauge (right of vessel on flame steps)
-    const gx = this.workbenchCenter.x + 178;
+    const rightPanelW = this.scale.width < 860 ? this.scale.width - 28 : this.scale.width * 0.505;
+    const gaugeOffset = Math.min(182, rightPanelW * 0.34);
+    const gx = this.workbenchCenter.x + gaugeOffset;
     const gy = this.workbenchCenter.y;
     this.heatGaugeGroup = this.add.container(gx, gy).setDepth(28);
     const trackBg = this.add.rectangle(0, 0, 22, 160, 0xede3cf).setStrokeStyle(1.5, 0xbfa982);
@@ -309,7 +371,7 @@ export class KitchenScene extends Phaser.Scene {
     this.heatGaugeGroup.setVisible(false);
 
     // 3. Hold-to-Pour Precision Gauge (Step 4 plate/mug)
-    this.pourGroup = this.add.container(this.workbenchCenter.x + 172, this.workbenchCenter.y).setDepth(28);
+    this.pourGroup = this.add.container(this.workbenchCenter.x + gaugeOffset, this.workbenchCenter.y).setDepth(28);
     const pTrack = this.add.rectangle(0, 0, 24, 160, 0xede3cf).setStrokeStyle(1.5, 0xbfa982);
     const pSweet = this.add.rectangle(0, -56, 22, 30, 0xf7c957, 0.72).setStrokeStyle(1.5, 0xd98e04);
     this.pourFillRect = this.add.rectangle(0, 78, 18, 2, 0x175743).setOrigin(0.5, 1);
@@ -353,11 +415,17 @@ export class KitchenScene extends Phaser.Scene {
     return c;
   }
 
-  private buildPantryShelf(width: number, isNarrow: boolean): void {
-    const startX = isNarrow ? width * 0.5 - 125 : 20 + (width * 0.44) / 2 - 150;
-    const startY = isNarrow ? 175 : 138;
-    const colGap = isNarrow ? 125 : 150;
-    const rowGap = isNarrow ? 82 : 112;
+  private buildPantryShelf(width: number, height: number, isNarrow: boolean): void {
+    const panelW = isNarrow ? width - 28 : width * 0.44;
+    const panelH = height - 112;
+    const panelX = isNarrow ? 14 : 20;
+    const panelY = 56;
+    const colGap = Math.min(165, Math.floor((panelW - 30) / 3));
+    const rowGap = Math.min(126, Math.floor((panelH - 60) / 3));
+    const tileW = Math.min(142, colGap - 14);
+    const tileH = Math.min(100, rowGap - 14);
+    const startX = panelX + panelW / 2 - colGap;
+    const startY = panelY + Math.max(66, (panelH - rowGap * 2 - 42) / 2);
 
     this.dish.ingredients.forEach((ing, idx) => {
       const col = idx % 3;
@@ -367,25 +435,27 @@ export class KitchenScene extends Phaser.Scene {
 
       const c = this.add.container(hx, hy).setDepth(15);
       const bg = this.add.graphics();
-      this.paintPantryBg(bg, false, false);
+      c.setData('w', tileW);
+      c.setData('h', tileH);
+      this.paintPantryBg(bg, false, false, tileW, tileH);
 
-      const icon = this.add.image(0, -14, ing.texKey);
+      const icon = this.add.image(0, -tileH * 0.16, ing.texKey);
       const maxDim = Math.max(icon.width, icon.height) || 64;
-      icon.setScale(44 / maxDim);
+      icon.setScale(Math.min(46, tileH * 0.46) / maxDim);
 
       const name = this.add
-        .text(0, 20, ing.name, {
+        .text(0, tileH * 0.2, ing.name, {
           fontFamily: 'Plus Jakarta Sans, sans-serif',
           fontSize: '11px',
           fontStyle: 'bold',
           color: '#4B2E1E',
           align: 'center',
-          wordWrap: { width: 118 }
+          wordWrap: { width: tileW - 10 }
         })
         .setOrigin(0.5);
 
       const role = this.add
-        .text(0, 35, ing.role, {
+        .text(0, tileH * 0.36, ing.role, {
           fontFamily: 'Plus Jakarta Sans, sans-serif',
           fontSize: '9.5px',
           color: '#5F5044'
@@ -393,7 +463,7 @@ export class KitchenScene extends Phaser.Scene {
         .setOrigin(0.5);
 
       c.add([bg, icon, name, role]);
-      c.setSize(128, 94);
+      c.setSize(tileW, tileH);
       c.setInteractive({ useHandCursor: true, draggable: true });
       this.input.setDraggable(c);
 
@@ -422,17 +492,21 @@ export class KitchenScene extends Phaser.Scene {
         }
       });
 
-      const tile: PantryTile = { ing, container: c, bg, homeX: hx, homeY: hy, picked: false };
+      const tile: PantryTile = { ing, container: c, bg, homeX: hx, homeY: hy, picked: this.pickedIds.has(ing.id) };
+      if (tile.picked) {
+        this.paintPantryBg(bg, true, false, tileW, tileH);
+        c.disableInteractive();
+      }
       this.pantryTiles.push(tile);
     });
   }
 
-  private paintPantryBg(bg: Phaser.GameObjects.Graphics, picked: boolean, wrong: boolean): void {
+  private paintPantryBg(bg: Phaser.GameObjects.Graphics, picked: boolean, wrong: boolean, w = 128, h = 92): void {
     bg.clear();
     bg.fillStyle(picked ? 0xedf4f0 : wrong ? 0xfbf0ea : 0xfffdf8, 1);
     bg.lineStyle(2, picked ? 0x175743 : wrong ? 0xb8522e : 0xe3d5bc, 1);
-    bg.fillRoundedRect(-64, -46, 128, 92, 13);
-    bg.strokeRoundedRect(-64, -46, 128, 92, 13);
+    bg.fillRoundedRect(-w / 2, -h / 2, w, h, 13);
+    bg.strokeRoundedRect(-w / 2, -h / 2, w, h, 13);
   }
 
   private attemptPickIngredient(ing: IngredientDef, tile: PantryTile): void {
@@ -446,7 +520,9 @@ export class KitchenScene extends Phaser.Scene {
       this.pickedIds.add(ing.id);
       this.combo++;
       sfx.pickCorrect(this.combo);
-      this.paintPantryBg(tile.bg, true, false);
+      const tw = (tile.container.getData('w') as number) || 128;
+      const th = (tile.container.getData('h') as number) || 92;
+      this.paintPantryBg(tile.bg, true, false, tw, th);
       tile.container.disableInteractive();
 
       // Arc fly clone into vessel
@@ -495,7 +571,9 @@ export class KitchenScene extends Phaser.Scene {
       this.combo = 0;
       sfx.pickWrong();
       this.cameras.main.shake(140, 0.004);
-      this.paintPantryBg(tile.bg, false, true);
+      const tw = (tile.container.getData('w') as number) || 128;
+      const th = (tile.container.getData('h') as number) || 92;
+      this.paintPantryBg(tile.bg, false, true, tw, th);
       this.tweens.add({
         targets: tile.container,
         x: tile.homeX,
@@ -503,7 +581,7 @@ export class KitchenScene extends Phaser.Scene {
         scale: 1,
         duration: 280,
         ease: 'Back.easeOut',
-        onComplete: () => this.paintPantryBg(tile.bg, false, false)
+        onComplete: () => this.paintPantryBg(tile.bg, false, false, tw, th)
       });
       this.spawnCallout('✗ Wrong Spice!', this.workbenchCenter.x, this.workbenchCenter.y - 75, '#B8522E');
       this.toastText.setText(`Oops! ${ing.name} isn't in ${this.dish.name}. Check your Recipe Card!`);
@@ -1120,12 +1198,6 @@ export class KitchenScene extends Phaser.Scene {
 
   private finishDish(): void {
     this.dishFinished = true;
-    this.rhythmGroup.setVisible(false);
-    this.heatGaugeGroup.setVisible(false);
-    this.pourGroup.setVisible(false);
-    this.toolContainer.setVisible(false);
-    this.flamesLayer.setVisible(false);
-
     const heatAcc = this.heatFramesTotal > 0 ? Math.round((this.heatFramesInZone / this.heatFramesTotal) * 100) : 92;
     const rawScore = 78 - this.mistakes * 7 + Math.min(12, this.perfectHits * 4) + Math.round((heatAcc - 50) * 0.2);
     const totalScore = Phaser.Math.Clamp(rawScore, 65, 100);
@@ -1144,8 +1216,19 @@ export class KitchenScene extends Phaser.Scene {
 
     store.recordDishCompletion(score);
     sfx.victory();
+    this.finishDishVisualOnly();
+    this.spiceEmitter.setParticleTint([0xd98e04, 0x175743, 0xb8522e, 0xf7c957]);
+    this.spiceEmitter.explode(28, this.workbenchCenter.x, this.workbenchCenter.y);
+  }
 
-    // Display finished dish hero sprite on workbench
+  private finishDishVisualOnly(): void {
+    this.rhythmGroup.setVisible(false);
+    this.heatGaugeGroup.setVisible(false);
+    this.pourGroup.setVisible(false);
+    this.toolContainer.setVisible(false);
+    this.flamesLayer.setVisible(false);
+
+    const score = store.state.scoresByDish[this.dish.id];
     this.contentsLayer.removeAll(true);
     this.vesselGfx.clear();
     const glow = this.add.image(0, -10, 'tex-glow').setScale(1.45);
@@ -1155,10 +1238,9 @@ export class KitchenScene extends Phaser.Scene {
     this.contentsLayer.add([glow, hero]);
 
     this.phaseTitleText.setText(`Freshly Made ${this.dish.name}!`);
-    this.phaseSubText.setText(`Rank ${rank} • Quality Score ${totalScore}/100`);
-    this.spiceEmitter.setParticleTint([0xd98e04, 0x175743, 0xb8522e, 0xf7c957]);
-    this.spiceEmitter.explode(28, this.workbenchCenter.x, this.workbenchCenter.y);
-
+    this.phaseSubText.setText(score ? `Rank ${score.rank} • Quality Score ${score.totalScore}/100` : 'Cooking Complete!');
+    this.phaseProgress = 100;
+    this.updateProgressBar();
     this.renderDomHud();
   }
 

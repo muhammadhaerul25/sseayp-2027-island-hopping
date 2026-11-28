@@ -30,9 +30,26 @@ html, body {
 }
 
 body {
-  padding: 12px;
+  padding: 10px;
+  height: 100dvh;
   background: #E8EDE3;
   position: relative;
+  display: flex;
+  flex-direction: column;
+}
+
+/* True Full-Bleed Booth Kiosk Mode when Fullscreen is active */
+:fullscreen body,
+body:fullscreen {
+  padding: 0 !important;
+}
+:fullscreen .game-shell,
+.game-shell:fullscreen {
+  max-width: 100% !important;
+  width: 100vw !important;
+  height: 100dvh !important;
+  border-radius: 0 !important;
+  border: none !important;
 }
 
 /* Full-Viewport Cross-Fading World Vibes */
@@ -61,12 +78,15 @@ body[data-stage="3"] .ambient-world.vibe-3 {
 
 .game-shell {
   width: 100%;
-  max-width: 1200px;
+  max-width: 1420px;
+  height: 100%;
   margin: 0 auto;
   background: var(--bg-cream);
   border: 2px solid var(--border-warm);
-  border-radius: 22px;
+  border-radius: 20px;
   overflow: hidden;
+  display: flex;
+  flex-direction: column;
   transition: border-color 0.7s ease, box-shadow 0.7s ease;
 }
 .game-shell[data-stage="1"] {
@@ -332,11 +352,12 @@ body[data-stage="3"] .ambient-world.vibe-3 {
   font-size: 12px;
 }
 
-/* Main Phaser + Overlay Stage Frame */
+/* Main Phaser + Overlay Stage Frame fills remaining viewport cleanly */
 .stage-frame {
   position: relative;
   width: 100%;
-  height: 615px;
+  flex: 1;
+  min-height: 480px;
   overflow: hidden;
   transition: background 0.7s ease;
 }
@@ -379,37 +400,40 @@ body[data-stage="3"] .ambient-world.vibe-3 {
   pointer-events: auto;
 }
 
-/* Stage 1 Overlay Card positioned cleanly on the right 52% */
+/* Stage 1 Overlay Card positioned cleanly on the right 50% */
 .explore-drawer {
   position: absolute;
-  right: 18px;
-  top: 16px;
-  bottom: 16px;
-  width: min(560px, 51%);
+  right: 16px;
+  top: 12px;
+  bottom: 12px;
+  width: min(640px, 49.5%);
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  justify-content: center;
+  gap: 12px;
 }
 
 .map-overlay-controls {
   position: absolute;
-  left: 18px;
-  top: 16px;
+  left: 26px;
+  top: 20px;
   display: flex;
   align-items: center;
   gap: 8px;
 }
 .map-origin-pill {
   position: absolute;
-  left: 18px;
-  bottom: 16px;
-  background: rgba(255, 253, 247, 0.94);
+  left: 24.5%;
+  transform: translateX(-50%);
+  bottom: 20px;
+  background: rgba(255, 253, 247, 0.96);
   border: 1px solid var(--border-warm);
   color: var(--spice-brown);
-  padding: 6px 14px;
+  padding: 5px 14px;
   border-radius: 999px;
   font-size: 11.5px;
   font-weight: 800;
+  white-space: nowrap;
   box-shadow: 0 4px 12px rgba(42, 32, 24, 0.12);
 }
 
@@ -445,15 +469,15 @@ body[data-stage="3"] .ambient-world.vibe-3 {
 .pick-icon img { width: 32px; height: 32px; object-fit: contain; }
 
 .story-panel {
-  flex: 1;
+  flex: 0 1 auto;
   background: rgba(255, 253, 247, 0.97);
   border: 1.5px solid var(--border-warm);
   border-radius: 16px;
-  padding: 15px 17px;
+  padding: 18px 20px;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
-  gap: 10px;
+  justify-content: center;
+  gap: 12px;
   box-shadow: 0 12px 28px rgba(15, 61, 46, 0.08);
   overflow-y: auto;
 }
@@ -774,7 +798,9 @@ body[data-stage="3"] .ambient-world.vibe-3 {
 @keyframes curtainSweep { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 
 @media (max-width: 920px) {
-  .stage-frame { height: auto; min-height: 540px; }
+  body { height: auto; min-height: 100dvh; }
+  .game-shell { height: auto; }
+  .stage-frame { flex: none; height: auto; min-height: 540px; }
   .phaser-host { min-height: 460px; }
   .explore-drawer {
     position: relative;
@@ -782,7 +808,7 @@ body[data-stage="3"] .ambient-world.vibe-3 {
     width: 100%;
     margin-top: 390px;
   }
-  .map-origin-pill { top: 345px; bottom: auto; }
+  .map-origin-pill { left: 50%; top: 345px; bottom: auto; }
   .stage3-grid { grid-template-columns: 1fr; }
 }
 @media (max-width: 560px) {

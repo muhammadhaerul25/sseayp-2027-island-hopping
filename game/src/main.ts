@@ -6,15 +6,19 @@ import { KitchenScene } from './scenes/KitchenScene';
 import { RewardScene } from './scenes/RewardScene';
 import { HudController } from './ui/HudController';
 
+const host = document.getElementById('phaserHost');
+const initW = host?.clientWidth || 1280;
+const initH = host?.clientHeight || 620;
+
 const config: Phaser.Types.Core.GameConfig = {
   type: Phaser.AUTO,
   parent: 'phaserHost',
-  width: 1160,
-  height: 615,
+  width: initW,
+  height: initH,
   transparent: true,
   antialias: true,
   scale: {
-    mode: Phaser.Scale.FIT,
+    mode: Phaser.Scale.RESIZE,
     autoCenter: Phaser.Scale.CENTER_BOTH
   },
   scene: [BootScene, ExploreScene, KitchenScene, RewardScene]

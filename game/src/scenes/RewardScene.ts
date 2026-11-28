@@ -6,13 +6,16 @@ import { sfx } from '../audio/SoundManager';
 export class RewardScene extends Phaser.Scene {
   private confettiEmitter!: Phaser.GameObjects.Particles.ParticleEmitter;
   private unsubscribe?: () => void;
+  private resizeTimer?: number;
+  private lastSize = { w: 0, h: 0 };
 
   constructor() {
     super({ key: 'RewardScene' });
   }
 
   public create(): void {
-    const { width } = this.scale;
+    const { width, height } = this.scale;
+    this.lastSize = { w: width, h: height };
 
     // GPU Confetti Cannon in Phaser behind the celebration cards
     this.confettiEmitter = this.add.particles(width / 2, -10, 'tex-confetti', {
@@ -40,7 +43,18 @@ export class RewardScene extends Phaser.Scene {
       }
     });
 
+    const onResize = (gameSize: Phaser.Structs.Size) => {
+      if (Math.abs(gameSize.width - this.lastSize.w) < 6 && Math.abs(gameSize.height - this.lastSize.h) < 6) return;
+      if (this.resizeTimer) window.clearTimeout(this.resizeTimer);
+      this.resizeTimer = window.setTimeout(() => {
+        if (this.scene.isActive('RewardScene')) this.scene.restart();
+      }, 90);
+    };
+    this.scale.on('resize', onResize);
+
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+      this.scale.off('resize', onResize);
+      if (this.resizeTimer) window.clearTimeout(this.resizeTimer);
       if (this.unsubscribe) this.unsubscribe();
     });
   }

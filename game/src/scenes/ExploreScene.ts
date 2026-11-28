@@ -12,6 +12,8 @@ export class ExploreScene extends Phaser.Scene {
   private mapBounds = { w: 420, h: 480 };
   private baseCenter = { x: 285, y: 310 };
   private unsubscribe?: () => void;
+  private resizeTimer?: number;
+  private lastSize = { w: 0, h: 0 };
 
   constructor() {
     super({ key: 'ExploreScene' });
@@ -19,35 +21,38 @@ export class ExploreScene extends Phaser.Scene {
 
   public create(): void {
     const { width, height } = this.scale;
+    this.lastSize = { w: width, h: height };
     const isNarrow = width < 820;
 
     this.baseCenter = isNarrow
-      ? { x: width * 0.5, y: 205 }
+      ? { x: width * 0.5, y: 195 }
       : { x: width * 0.245, y: height * 0.5 };
 
     // Framed parchment map card backdrop drawn in Phaser
-    const cardW = isNarrow ? width - 28 : width * 0.455;
-    const cardH = isNarrow ? 345 : height - 32;
+    const cardW = isNarrow ? width - 24 : width * 0.465;
+    const cardH = isNarrow ? 345 : height - 24;
     const cardBg = this.add.graphics();
     cardBg.fillStyle(0xfffdf7, 0.96);
     cardBg.lineStyle(2, 0xe3d5bc, 1);
     cardBg.fillRoundedRect(this.baseCenter.x - cardW / 2, this.baseCenter.y - cardH / 2, cardW, cardH, 18);
     cardBg.strokeRoundedRect(this.baseCenter.x - cardW / 2, this.baseCenter.y - cardH / 2, cardW, cardH, 18);
 
-    const innerW = cardW - 36;
-    const innerH = cardH - 86;
+    const innerW = cardW - 32;
+    const innerH = cardH - 104;
+    const mapCenterY = this.baseCenter.y - 2;
     const innerBg = this.add.graphics();
     innerBg.fillStyle(0xf6ecd6, 1);
     innerBg.lineStyle(1.5, 0xdfd0b2, 1);
-    innerBg.fillRoundedRect(this.baseCenter.x - innerW / 2, this.baseCenter.y - innerH / 2, innerW, innerH, 14);
-    innerBg.strokeRoundedRect(this.baseCenter.x - innerW / 2, this.baseCenter.y - innerH / 2, innerW, innerH, 14);
+    innerBg.fillRoundedRect(this.baseCenter.x - innerW / 2, mapCenterY - innerH / 2, innerW, innerH, 14);
+    innerBg.strokeRoundedRect(this.baseCenter.x - innerW / 2, mapCenterY - innerH / 2, innerW, innerH, 14);
 
     // Mask inside inner map viewport so zoom stays crisply framed
     const maskShape = this.make.graphics();
     maskShape.fillStyle(0xffffff);
-    maskShape.fillRoundedRect(this.baseCenter.x - innerW / 2, this.baseCenter.y - innerH / 2, innerW, innerH, 14);
+    maskShape.fillRoundedRect(this.baseCenter.x - innerW / 2, mapCenterY - innerH / 2, innerW, innerH, 14);
     const mask = maskShape.createGeometryMask();
 
+    this.baseCenter.y = mapCenterY;
     this.mapContainer = this.add.container(this.baseCenter.x, this.baseCenter.y);
     this.mapContainer.setMask(mask);
 
@@ -100,7 +105,18 @@ export class ExploreScene extends Phaser.Scene {
       }
     });
 
+    const onResize = (gameSize: Phaser.Structs.Size) => {
+      if (Math.abs(gameSize.width - this.lastSize.w) < 6 && Math.abs(gameSize.height - this.lastSize.h) < 6) return;
+      if (this.resizeTimer) window.clearTimeout(this.resizeTimer);
+      this.resizeTimer = window.setTimeout(() => {
+        if (this.scene.isActive('ExploreScene')) this.scene.restart();
+      }, 90);
+    };
+    this.scale.on('resize', onResize);
+
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+      this.scale.off('resize', onResize);
+      if (this.resizeTimer) window.clearTimeout(this.resizeTimer);
       if (this.unsubscribe) this.unsubscribe();
     });
   }
