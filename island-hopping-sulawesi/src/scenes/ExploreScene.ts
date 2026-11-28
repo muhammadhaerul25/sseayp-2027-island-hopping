@@ -81,9 +81,6 @@ export class ExploreScene extends Phaser.Scene {
     // Draw regional provincial boundaries & labels directly onto Sulawesi landmass
     this.drawSulawesiProvinces();
 
-    // Non-interactive culinary showcase pins enriching North, Gorontalo, Central & Southeast Sulawesi
-    this.drawShowcaseDishes();
-
     this.linesGfx = this.add.graphics();
     this.mapContainer.add(this.linesGfx);
 
@@ -208,71 +205,6 @@ export class ExploreScene extends Phaser.Scene {
         .setOrigin(0.5)
         .setAlpha(0.88);
       this.mapContainer.add(lbl);
-    });
-  }
-
-  private drawShowcaseDishes(): void {
-    const showcases: Array<{
-      name: string;
-      texKey: string;
-      x: number;
-      y: number;
-      dx: number;
-      dy: number;
-    }> = [
-      { name: 'Tinutuan', texKey: 'show-tinutuan', x: 0.82, y: 0.12, dx: -16, dy: -28 },
-      { name: 'Binte Biluhuta', texKey: 'show-binte', x: 0.49, y: 0.155, dx: -10, dy: -28 },
-      { name: 'Kaledo', texKey: 'show-kaledo', x: 0.25, y: 0.34, dx: -68, dy: -6 },
-      { name: 'Sinonggi', texKey: 'show-sinonggi', x: 0.63, y: 0.78, dx: 6, dy: 24 }
-    ];
-
-    const lineGfx = this.add.graphics();
-    lineGfx.lineStyle(1.3, 0xa39171, 0.55);
-    this.mapContainer.add(lineGfx);
-
-    showcases.forEach((s) => {
-      const px = (s.x - 0.5) * this.mapBounds.w;
-      const py = (s.y - 0.5) * this.mapBounds.h;
-      const lx = px + s.dx;
-      const ly = py + s.dy;
-
-      this.drawDashedLine(lineGfx, px, py, lx, ly, 3, 3);
-
-      // Display-only parchment medallion (never interactive)
-      const marker = this.add.container(px, py);
-      const bg = this.add.graphics();
-      bg.fillStyle(0x2a1a0e, 0.14);
-      bg.fillCircle(0, 1.5, 14.5);
-      bg.fillStyle(0xf9f1df, 0.96);
-      bg.lineStyle(1.8, 0xb89c70, 0.92);
-      bg.fillCircle(0, 0, 14);
-      bg.strokeCircle(0, 0, 14);
-
-      const img = this.add.image(0, 0, s.texKey);
-      const maxDim = Math.max(img.width, img.height) || 120;
-      img.setScale(21 / maxDim);
-      marker.add([bg, img]);
-      this.mapContainer.add(marker);
-
-      // Display-only muted regional dish tag
-      const lbl = this.add
-        .text(0, 0, s.name, {
-          fontFamily: 'Plus Jakarta Sans, sans-serif',
-          fontSize: '9.5px',
-          fontStyle: 'bold',
-          color: '#5A4938'
-        })
-        .setOrigin(0.5);
-      const pw = lbl.width + 14;
-      const ph = 18;
-      const pBg = this.add.graphics();
-      pBg.fillStyle(0xfff9ec, 0.92);
-      pBg.lineStyle(1.2, 0xc8b48e, 0.9);
-      pBg.fillRoundedRect(-pw / 2, -ph / 2, pw, ph, 9);
-      pBg.strokeRoundedRect(-pw / 2, -ph / 2, pw, ph, 9);
-
-      const pill = this.add.container(lx, ly, [pBg, lbl]);
-      this.mapContainer.add(pill);
     });
   }
 
@@ -447,7 +379,7 @@ export class ExploreScene extends Phaser.Scene {
             <span class="map-card-sub">Culinary Heritage Map</span>
           </div>
         </div>
-        <div class="map-origin-pill">🗺️ 6 Provinces • 4 Signature Interactive Dishes + Regional Showcase</div>
+        <div class="map-origin-pill">🗺️ 6 Provinces • 4 Signature Culinary Heritage Dishes</div>
 
         <div class="explore-drawer">
           <div class="explore-welcome-card">
