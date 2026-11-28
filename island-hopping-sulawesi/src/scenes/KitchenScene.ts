@@ -125,6 +125,9 @@ export class KitchenScene extends Phaser.Scene {
   private moldPolishSweeps = 0;
   private lastSwipeDir: -1 | 1 | 0 = 0;
   private packDrainCount = 0;
+  private isMovingVessel = false;
+  private vesselDragStart = { x: 0, y: 0 };
+  private vesselMovedDist = 0;
   private pourGroup!: Phaser.GameObjects.Container;
   private pourFillRect!: Phaser.GameObjects.Rectangle;
   private pourStatusTxt!: Phaser.GameObjects.Text;
@@ -1145,6 +1148,8 @@ export class KitchenScene extends Phaser.Scene {
     this.moldPolishSweeps = 0;
     this.lastSwipeDir = 0;
     this.packDrainCount = 0;
+    this.isMovingVessel = false;
+    this.vesselMovedDist = 0;
     this.poundTargetIdx = 0;
     this.pourCueTxt.setVisible(false);
     this.swirlGuideRing.setVisible(false);
@@ -1158,7 +1163,7 @@ export class KitchenScene extends Phaser.Scene {
       this.stoveOn = false;
       this.pantryTiles.forEach((t) => t.container.setVisible(true));
       this.phaseTitleText.setText('Gather Authentic Ingredients');
-      this.phaseSubText.setText('Step 1: Drag authentic spices into the bowl (or tap)!');
+      this.phaseSubText.setText('Step 1: Drag or tap spices into the bowl — you can move the vessel on the mat too!');
       this.drawVessel(this.dish.step2.vessel, 0xeadac0, false);
       this.toolContainer.setVisible(false);
       this.flamesLayer.setVisible(false);
@@ -1577,13 +1582,68 @@ export class KitchenScene extends Phaser.Scene {
     this.toolContainer.add(g);
   }
 
+  private moveVesselCenter(nx: number, ny: number): void {
+    const { width, height } = this.scale;
+    const cfg = this.getActivePhaseCfg();
+    let minX: number;
+    let maxX: number;
+    let minY: number;
+    let maxY: number;
+
+    if (this.isNarrowLayout) {
+      minX = 78;
+      maxX = width - 78;
+      if (this.cookStep === 1) {
+        minY = Math.max(428, height - 188);
+        maxY = height - 138;
+      } else {
+        minY = 225;
+        maxY = height - 148;
+      }
+    } else {
+      minX = cfg?.flames ? width * 0.54 : width * 0.54;
+      maxX = cfg?.flames ? width * 0.69 : width * 0.88;
+      minY = 225;
+      maxY = height - 150;
+    }
+
+    const cx = Phaser.Math.Clamp(nx, minX, maxX);
+    const cy = Phaser.Math.Clamp(ny, minY, maxY);
+    this.workbenchCenter.x = cx;
+    this.workbenchCenter.y = cy;
+
+    this.vesselContainer.setPosition(cx, cy);
+    this.rhythmGroup.setPosition(cx, cy - 10);
+    this.steamEmitter.setPosition(cx, cy - 44);
+    this.bubbleEmitter.setPosition(cx, cy - 14);
+    this.pourCueTxt.setPosition(cx, cy + 84);
+    this.children.list.forEach((obj) => {
+      if (obj instanceof Phaser.GameObjects.Zone && obj.getData('arenaHit')) {
+        obj.setPosition(cx, cy - 10);
+      }
+    });
+  }
+
   private handleArenaPointerDown(ptr: Phaser.Input.Pointer): void {
-    if (this.cookStep <= 1 || this.transitioning || this.dishFinished) return;
+    if (this.transitioning || this.dishFinished) return;
+
+    if (this.cookStep === 1) {
+      this.isMovingVessel = true;
+      this.vesselMovedDist = 0;
+      this.vesselDragStart = { x: ptr.x - this.workbenchCenter.x, y: ptr.y - this.workbenchCenter.y };
+      sfx.dragPickup();
+      const baseScale = this.isNarrowLayout ? 0.62 : 1;
+      this.tweens.add({ targets: this.vesselContainer, scale: baseScale * 1.04, duration: 90, ease: 'Quad.easeOut' });
+      return;
+    }
+
     const cfg = this.getActivePhaseCfg();
     if (!cfg) return;
 
     if (cfg.mode === 'pound') {
-      this.executePoundHit();
+      this.isMovingVessel = true;
+      this.vesselMovedDist = 0;
+      this.vesselDragStart = { x: ptr.x - this.workbenchCenter.x, y: ptr.y - this.workbenchCenter.y };
     } else if (cfg.mode === 'stir') {
       this.isDraggingArena = true;
       this.lastPointerAngle = Math.atan2(ptr.y - this.workbenchCenter.y, ptr.x - this.workbenchCenter.x);
@@ -1623,7 +1683,30 @@ export class KitchenScene extends Phaser.Scene {
   }
 
   private handleGlobalPointerMove(ptr: Phaser.Input.Pointer): void {
-    if (this.cookStep <= 1 || this.transitioning || this.dishFinished) return;
+    if (this.transitioning || this.dishFinished) return;
+
+    // Freely reposition vessel on workbench mat during Phase 1 or Phase 2 drag
+    if (this.isMovingVessel && ptr.isDown) {
+      const dx = ptr.x - ptr.prevPosition.x;
+      const dy = ptr.y - ptr.prevPosition.y;
+      this.vesselMovedDist += Math.hypot(dx, dy);
+      if (this.cookStep === 1 || this.vesselMovedDist >= 10) {
+        this.moveVesselCenter(ptr.x - this.vesselDragStart.x, ptr.y - this.vesselDragStart.y);
+        this.vesselContainer.setAngle(Phaser.Math.Clamp(dx * 0.45, -5.5, 5.5));
+      }
+      return;
+    }
+
+    if (this.cookStep <= 1) {
+      const dist = Math.hypot(ptr.x - this.workbenchCenter.x, ptr.y - this.workbenchCenter.y);
+      if (dist < 130) {
+        this.vesselContainer.setAngle(Phaser.Math.Clamp((ptr.x - this.workbenchCenter.x) * 0.025, -2.5, 2.5));
+      } else if (this.vesselContainer.angle !== 0) {
+        this.vesselContainer.setAngle(0);
+      }
+      return;
+    }
+
     const cfg = this.getActivePhaseCfg();
     if (!cfg) return;
 
@@ -1675,6 +1758,10 @@ export class KitchenScene extends Phaser.Scene {
       const deltaX = ptr.x - this.lastSwipeX;
       this.lastSwipeX = ptr.x;
       this.toolContainer.setPosition(Phaser.Math.Clamp(ptr.x - this.workbenchCenter.x, -56, 56), -46);
+      this.vesselContainer.setPosition(
+        this.workbenchCenter.x + Phaser.Math.Clamp((ptr.x - this.workbenchCenter.x) * 0.32, -26, 26),
+        this.workbenchCenter.y
+      );
       if (Math.abs(deltaX) >= 16) {
         const dir: -1 | 1 = deltaX > 0 ? 1 : -1;
         if (dir !== this.lastSwipeDir) {
@@ -1692,6 +1779,18 @@ export class KitchenScene extends Phaser.Scene {
   }
 
   private handleGlobalPointerUp(): void {
+    if (this.isMovingVessel) {
+      this.isMovingVessel = false;
+      const cfg = this.getActivePhaseCfg();
+      const baseScale = this.cookStep === 1 && this.isNarrowLayout ? 0.62 : 1;
+      this.tweens.add({ targets: this.vesselContainer, angle: 0, scale: baseScale, duration: 180, ease: 'Back.easeOut' });
+      if (this.cookStep === 2 && cfg?.mode === 'pound' && this.vesselMovedDist < 10) {
+        this.executePoundHit();
+      } else if (this.vesselMovedDist >= 10) {
+        sfx.pourTick(0.25);
+      }
+      this.vesselMovedDist = 0;
+    }
     this.isDraggingArena = false;
     this.lastPointerAngle = null;
     this.lastSwipeX = null;
