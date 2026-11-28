@@ -9,7 +9,7 @@ Interactive 3-stage gastrodiplomacy game featuring **Coto Makassar**, **Sarabba*
 
 ## Audio
 - Tactile Web Audio SFX across taps, drags, zoom, *cetek* spark ignition, sizzling heat, and card flips (`src/audio/SoundManager.ts`).
-- Traditional Sulawesi instrumental playlist (`src/audio/SulawesiMusic.ts`): *Anging Mammiri*, *O Ina Ni Keke*, and *Si Patokaan*.
+- Traditional Sulawesi YouTube audio playlist (`src/audio/SulawesiMusic.ts` & `public/audio/`): *Anging Mammiri*, *Lita'na Mandar*, *Indo' Logo*, and *Tenggang-Tenggang Lopi*.
 
 ## Commands
 ```bash
