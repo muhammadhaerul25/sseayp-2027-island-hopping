@@ -15,6 +15,9 @@ export class ExploreScene extends Phaser.Scene {
   private resizeTimer?: number;
   private lastSize = { w: 0, h: 0 };
   private activeCalloutId: string | null = null;
+  private zoomedCalloutId: string | null = null;
+  private lastRenderedDishId: DishId | null = null;
+  private lineAnimRaf: number | null = null;
   private anatomyObserver?: ResizeObserver;
 
   constructor() {
@@ -119,6 +122,10 @@ export class ExploreScene extends Phaser.Scene {
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       this.scale.off('resize', onResize);
       if (this.resizeTimer) window.clearTimeout(this.resizeTimer);
+      if (this.lineAnimRaf !== null) {
+        cancelAnimationFrame(this.lineAnimRaf);
+        this.lineAnimRaf = null;
+      }
       if (this.anatomyObserver) {
         this.anatomyObserver.disconnect();
         this.anatomyObserver = undefined;
@@ -240,8 +247,13 @@ export class ExploreScene extends Phaser.Scene {
     const d = store.getDish();
     const okIngredients = d.ingredients.filter((i) => i.ok);
 
-    if (!this.activeCalloutId || !d.callouts.some((c) => c.id === this.activeCalloutId)) {
+    if (this.lastRenderedDishId !== d.id) {
+      this.zoomedCalloutId = null;
       this.activeCalloutId = d.callouts[0]?.id || null;
+      this.lastRenderedDishId = d.id;
+    } else if (!this.activeCalloutId || !d.callouts.some((c) => c.id === this.activeCalloutId)) {
+      this.activeCalloutId = d.callouts[0]?.id || null;
+      this.zoomedCalloutId = null;
     }
     const activeCallout = d.callouts.find((c) => c.id === this.activeCalloutId) || d.callouts[0];
 
@@ -296,28 +308,32 @@ export class ExploreScene extends Phaser.Scene {
                 <span class="badge ${d.badgeClass}">${d.category}</span>
                 <span class="taste-tag">${d.taste}</span>
               </div>
-              <span style="font-size:10px; font-weight:700; color:var(--terracotta);">👆 Tap labels to inspect dish</span>
+              <span id="anatomyHintLabel" style="font-size:10px; font-weight:700; color:var(--terracotta);">
+                ${this.zoomedCalloutId ? '🔍 Tap again or background to zoom out' : '👆 Tap labels or dots to zoom in'}
+              </span>
             </div>
             <p style="font-size:11.6px; line-height:1.38; color:var(--text-main);">${d.story}</p>
           </div>
 
-          <div class="dish-anatomy-stage" id="dishAnatomyStage">
+          <div class="dish-anatomy-stage ${this.zoomedCalloutId ? 'is-zoomed' : ''}" id="dishAnatomyStage">
             <svg class="anatomy-lines-svg" id="anatomyLinesSvg"></svg>
             ${fxHtml}
-            <div class="dish-img-wrap motion-${d.motionType}" id="dishHeroImgWrap" title="Tap dish!">
-              <img src="${d.iconPath}" alt="${d.name}" id="dishHeroImg"/>
-              ${d.callouts
-                .map(
-                  (c) => `
-                <button
-                  class="anatomy-dot ${c.id === activeCallout?.id ? 'active' : ''}"
-                  data-callout-dot="${c.id}"
-                  style="left:${c.dot.x}%; top:${c.dot.y}%;"
-                  aria-label="${c.label}"
-                ></button>
-              `
-                )
-                .join('')}
+            <div class="dish-camera-rig" id="dishCameraRig">
+              <div class="dish-img-wrap motion-${d.motionType}" id="dishHeroImgWrap" title="Tap dish or part to zoom in">
+                <img src="${d.iconPath}" alt="${d.name}" id="dishHeroImg"/>
+                ${d.callouts
+                  .map(
+                    (c) => `
+                  <button
+                    class="anatomy-dot ${c.id === activeCallout?.id ? 'active' : ''}"
+                    data-callout-dot="${c.id}"
+                    style="left:${c.dot.x}%; top:${c.dot.y}%;"
+                    aria-label="${c.label}"
+                  ></button>
+                `
+                  )
+                  .join('')}
+              </div>
             </div>
 
             ${d.callouts
@@ -334,6 +350,10 @@ export class ExploreScene extends Phaser.Scene {
             `
               )
               .join('')}
+
+            <button class="anatomy-zoom-reset ${this.zoomedCalloutId ? 'visible' : ''}" id="anatomyZoomResetBtn" type="button">
+              🔍 Zoom Out (1x)
+            </button>
           </div>
 
           <div class="anatomy-detail-box" id="anatomyDetailBox">
@@ -356,11 +376,42 @@ export class ExploreScene extends Phaser.Scene {
       </div>
     `;
 
-    const selectCallout = (cid: string, playAudio = true) => {
+    const applyZoomState = (zoomCid: string | null) => {
+      this.zoomedCalloutId = zoomCid;
+      const stage = document.getElementById('dishAnatomyStage');
+      const rig = document.getElementById('dishCameraRig');
+      const resetBtn = document.getElementById('anatomyZoomResetBtn');
+      const hintEl = document.getElementById('anatomyHintLabel');
+      const target = zoomCid ? d.callouts.find((c) => c.id === zoomCid) : null;
+
+      if (stage) stage.classList.toggle('is-zoomed', Boolean(target));
+      if (resetBtn) resetBtn.classList.toggle('visible', Boolean(target));
+      if (hintEl) {
+        hintEl.textContent = target
+          ? '🔍 Tap again or background to zoom out'
+          : '👆 Tap labels or dots to zoom in';
+      }
+      if (rig) {
+        if (target) {
+          const txPct = -(target.dot.x - 50) * 1.38;
+          const tyPct = -(target.dot.y - 50) * 1.28;
+          rig.style.transform = `translate(${txPct.toFixed(1)}%, ${tyPct.toFixed(1)}%) scale(1.68)`;
+        } else {
+          rig.style.transform = 'translate(0%, 0%) scale(1)';
+        }
+      }
+      this.startLineTrackingLoop(580);
+    };
+
+    const selectCallout = (cid: string, playAudio = true, toggleZoom = false) => {
+      const nextZoom = toggleZoom ? (this.zoomedCalloutId === cid ? null : cid) : this.zoomedCalloutId;
       this.activeCalloutId = cid;
       const found = d.callouts.find((c) => c.id === cid);
       if (!found) return;
-      if (playAudio) sfx.tone(680, 0.05, 'sine', 0.05);
+
+      if (playAudio) {
+        sfx.tone(toggleZoom && nextZoom === null ? 440 : 690, 0.06, 'triangle', 0.06);
+      }
 
       overlay.querySelectorAll<HTMLElement>('[data-callout-dot]').forEach((el) => {
         el.classList.toggle('active', el.dataset.calloutDot === cid);
@@ -372,32 +423,81 @@ export class ExploreScene extends Phaser.Scene {
       if (detail) {
         detail.innerHTML = `<strong>🔍 ${found.label}:</strong> ${found.desc}`;
       }
-      this.drawAnatomyLines(cid);
+
+      if (toggleZoom) {
+        applyZoomState(nextZoom);
+      } else {
+        this.drawAnatomyLines(cid);
+      }
     };
 
     overlay.querySelectorAll<HTMLElement>('[data-callout-dot]').forEach((el) => {
       const cid = el.dataset.calloutDot!;
-      el.addEventListener('mouseenter', () => selectCallout(cid, false));
-      el.addEventListener('click', () => selectCallout(cid, true));
+      el.addEventListener('mouseenter', () => {
+        if (!this.zoomedCalloutId) selectCallout(cid, false, false);
+      });
+      el.addEventListener('click', (e) => {
+        e.stopPropagation();
+        selectCallout(cid, true, true);
+      });
     });
     overlay.querySelectorAll<HTMLElement>('[data-callout-pill]').forEach((el) => {
       const cid = el.dataset.calloutPill!;
-      el.addEventListener('mouseenter', () => selectCallout(cid, false));
-      el.addEventListener('click', () => selectCallout(cid, true));
+      el.addEventListener('mouseenter', () => {
+        if (!this.zoomedCalloutId) selectCallout(cid, false, false);
+      });
+      el.addEventListener('click', (e) => {
+        e.stopPropagation();
+        selectCallout(cid, true, true);
+      });
     });
+
+    const zoomResetBtn = document.getElementById('anatomyZoomResetBtn');
+    if (zoomResetBtn) {
+      zoomResetBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        sfx.tone(440, 0.06, 'sine', 0.05);
+        applyZoomState(null);
+      });
+    }
+
+    const anatomyStageEl = document.getElementById('dishAnatomyStage');
+    if (anatomyStageEl) {
+      anatomyStageEl.addEventListener('click', (e) => {
+        if (this.zoomedCalloutId && e.target === anatomyStageEl) {
+          sfx.tone(440, 0.06, 'sine', 0.05);
+          applyZoomState(null);
+        }
+      });
+    }
 
     const heroWrap = document.getElementById('dishHeroImgWrap');
     const heroImg = document.getElementById('dishHeroImg') as HTMLImageElement | null;
     if (heroWrap) {
-      heroWrap.addEventListener('click', () => {
-        sfx.tone(590, 0.07, 'triangle', 0.06);
+      heroWrap.addEventListener('click', (e) => {
+        e.stopPropagation();
+        sfx.tone(620, 0.07, 'triangle', 0.06);
         heroWrap.classList.add('pop-tap');
         setTimeout(() => heroWrap.classList.remove('pop-tap'), 180);
-        // Cycle to next part callout when tapping the dish
+        // Cycle to next part callout and smoothly zoom onto it
         const idx = d.callouts.findIndex((c) => c.id === this.activeCalloutId);
         const next = d.callouts[(idx + 1) % d.callouts.length];
-        if (next) selectCallout(next.id, false);
+        if (next) {
+          this.zoomedCalloutId = null; // Ensure next call zooms into `next` cleanly
+          selectCallout(next.id, false, true);
+        }
       });
+    }
+
+    // Re-apply zoom transform if DOM re-rendered while zoomed (e.g. timer tick)
+    if (this.zoomedCalloutId) {
+      const target = d.callouts.find((c) => c.id === this.zoomedCalloutId);
+      const rig = document.getElementById('dishCameraRig');
+      if (target && rig) {
+        const txPct = -(target.dot.x - 50) * 1.38;
+        const tyPct = -(target.dot.y - 50) * 1.28;
+        rig.style.transform = `translate(${txPct.toFixed(1)}%, ${tyPct.toFixed(1)}%) scale(1.68)`;
+      }
     }
 
     const redrawNow = () => this.drawAnatomyLines(this.activeCalloutId);
@@ -419,6 +519,7 @@ export class ExploreScene extends Phaser.Scene {
       btn.onclick = () => {
         const id = btn.dataset.selectDish as DishId;
         this.activeCalloutId = null;
+        this.zoomedCalloutId = null;
         store.selectDish(id, false);
         sfx.tone(520, 0.07);
       };
@@ -439,6 +540,28 @@ export class ExploreScene extends Phaser.Scene {
         window.dispatchEvent(new CustomEvent('sulawesi:navigate', { detail: { stage: 2 } }));
       };
     }
+  }
+
+  private startLineTrackingLoop(durationMs = 580): void {
+    if (this.lineAnimRaf !== null) {
+      cancelAnimationFrame(this.lineAnimRaf);
+      this.lineAnimRaf = null;
+    }
+    const start = performance.now();
+    const tick = (now: number) => {
+      if (!this.scene.isActive('ExploreScene')) {
+        this.lineAnimRaf = null;
+        return;
+      }
+      this.drawAnatomyLines(this.activeCalloutId);
+      if (now - start < durationMs) {
+        this.lineAnimRaf = requestAnimationFrame(tick);
+      } else {
+        this.lineAnimRaf = null;
+        this.drawAnatomyLines(this.activeCalloutId);
+      }
+    };
+    this.lineAnimRaf = requestAnimationFrame(tick);
   }
 
   private drawAnatomyLines(activeId: string | null): void {
