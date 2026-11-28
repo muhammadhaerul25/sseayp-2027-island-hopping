@@ -522,7 +522,7 @@ body[data-stage="3"] .ambient-world.vibe-3 {
   position: absolute;
   left: 24.5%;
   transform: translateX(-50%);
-  bottom: 20px;
+  bottom: 24px;
   background: rgba(255, 253, 247, 0.96);
   border: 1px solid var(--border-warm);
   color: var(--spice-brown);

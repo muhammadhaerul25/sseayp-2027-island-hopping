@@ -10,7 +10,6 @@ SULAWESI`,x:.54,y:.72}].forEach(a=>{const[o,r]=s(a.x,a.y),l=this.add.text(o,r,a.
             <span class="map-card-sub">Culinary Heritage Map</span>
           </div>
         </div>
-        <div class="map-origin-pill">${p("compass",13)} 6 Provinces • 4 Signature Culinary Heritage Dishes</div>
 
         <div class="explore-drawer">
           <div class="explore-welcome-card">

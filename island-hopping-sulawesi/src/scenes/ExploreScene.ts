@@ -380,7 +380,6 @@ export class ExploreScene extends Phaser.Scene {
             <span class="map-card-sub">Culinary Heritage Map</span>
           </div>
         </div>
-        <div class="map-origin-pill">${uiIcon('compass', 13)} 6 Provinces • 4 Signature Culinary Heritage Dishes</div>
 
         <div class="explore-drawer">
           <div class="explore-welcome-card">
