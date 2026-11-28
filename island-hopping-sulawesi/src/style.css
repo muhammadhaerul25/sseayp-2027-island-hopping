@@ -76,6 +76,12 @@ body[data-stage="3"] .ambient-world.vibe-3 {
   opacity: 1;
 }
 
+.ui-ico {
+  display: inline-block;
+  vertical-align: -0.18em;
+  flex-shrink: 0;
+}
+
 .game-shell {
   width: 100%;
   max-width: 1420px;
@@ -1637,7 +1643,13 @@ body[data-stage="3"] .ambient-world.vibe-3 {
 
 @media (max-width: 920px) {
   body { height: auto; min-height: 100dvh; }
-  .game-shell { height: auto; }
+  .ui-ico {
+  display: inline-block;
+  vertical-align: -0.18em;
+  flex-shrink: 0;
+}
+
+.game-shell { height: auto; }
   .stage-frame { flex: none; height: auto; min-height: 540px; }
   .phaser-host { min-height: 460px; }
   .explore-drawer {

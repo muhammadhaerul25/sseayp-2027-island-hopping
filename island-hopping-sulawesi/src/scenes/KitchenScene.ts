@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import { CookingPhaseDef, DishConfig, IngredientDef, ScoreBreakdown } from '../data/dishes';
 import { store } from '../state/GameStore';
 import { sfx } from '../audio/SoundManager';
+import { uiIcon } from '../ui/icons';
 
 interface PantryTile {
   ing: IngredientDef;
@@ -253,7 +254,7 @@ export class KitchenScene extends Phaser.Scene {
       g.fillTriangle(bubbleX + 2, 98, bubbleX - 12, 108, bubbleX + 2, 118);
 
       this.add
-        .text(bubbleX + 14, 68, `🧾 ORDER • ${this.dish.name.toUpperCase()}`, {
+        .text(bubbleX + 14, 68, `ORDER • ${this.dish.name.toUpperCase()}`, {
           fontFamily: 'Plus Jakarta Sans, sans-serif',
           fontSize: '10px',
           fontStyle: 'bold',
@@ -898,7 +899,7 @@ export class KitchenScene extends Phaser.Scene {
 
       if (this.pickedIds.size >= reqTotal) {
         this.setChefReaction('chef-happy', `Awesome! All ${reqTotal} ingredients for ${this.dish.name} are ready!`);
-        this.toastText.setText(`🎉 All ${reqTotal} authentic ingredients ready!`);
+        this.toastText.setText(`★ All ${reqTotal} authentic ingredients ready!`);
         this.toastText.setColor('#0F3D2E');
         this.completeCurrentPhase();
       } else {
@@ -1201,11 +1202,11 @@ export class KitchenScene extends Phaser.Scene {
 
           this.pourCueTxt.setPosition(this.workbenchCenter.x, this.workbenchCenter.y + 84);
           this.pourCueTxt
-            .setText('👇 PRESS & HOLD the button below (or bowl) → Release in the GOLD ZONE!')
+            .setText('PRESS & HOLD the button below (or bowl) → Release in the GOLD ZONE!')
             .setColor('#0F3D2E')
             .setBackgroundColor('#E4F5EC')
             .setVisible(true);
-          this.toastText.setText(`🥣 Press & HOLD the Pour button (bottom right) and release in the Gold Zone!`);
+          this.toastText.setText(`Press & HOLD the Pour button (bottom right) and release in the Gold Zone!`);
           this.toastText.setColor('#0F3D2E');
         } else {
           this.toastText.setText(`✨ ${cfg.instruction}`);
@@ -1564,8 +1565,8 @@ export class KitchenScene extends Phaser.Scene {
 
     this.phaseSubText.setText(cfg.instruction);
     this.setChefReaction('chef-cook', `Burner is lit! Set heat to ${cfg.targetLabel || 'Target Heat'} and stir.`);
-    this.spawnCallout('⚡ CLICK! Burner Lit!', this.workbenchCenter.x, this.workbenchCenter.y - 78, '#175743');
-    this.toastText.setText(`🔥 Burner ignited! Now dial to ${cfg.targetLabel || 'Target Heat'} and swirl the vessel.`);
+    this.spawnCallout('★ CLICK! Burner Lit!', this.workbenchCenter.x, this.workbenchCenter.y - 78, '#175743');
+    this.toastText.setText(`Burner ignited! Now dial to ${cfg.targetLabel || 'Target Heat'} and swirl the vessel.`);
     this.toastText.setColor('#0F3D2E');
     this.renderDomHud(true);
   }
@@ -1798,7 +1799,7 @@ export class KitchenScene extends Phaser.Scene {
       sfx.pourSplash();
       this.addArcadeScore(250, 'PERFECT!');
       this.setChefReaction('chef-happy', 'Perfection! That broth pour looks balanced and mouthwatering!');
-      this.spawnCallout('🌟 PERFECT POUR!', this.workbenchCenter.x, this.workbenchCenter.y - 78, '#175743');
+      this.spawnCallout('★ PERFECT POUR!', this.workbenchCenter.x, this.workbenchCenter.y - 78, '#175743');
       this.spiceEmitter.setParticleTint(this.dish.step4.particleColors);
       this.spiceEmitter.explode(16, this.workbenchCenter.x, this.workbenchCenter.y - 10);
       this.completeCurrentPhase();
@@ -1808,17 +1809,17 @@ export class KitchenScene extends Phaser.Scene {
       this.pourFillRect.setFillStyle(0x175743);
       if (this.pourPlatingImg) this.pourPlatingImg.setAlpha(0.5);
       this.pourStatusTxt.setText('SPILLED!').setColor('#B8522E');
-      this.pourCueTxt.setText('💦 Overflowed! HOLD again and release inside the Gold Zone').setColor('#8F2D12').setBackgroundColor('#FBE9E2');
+      this.pourCueTxt.setText('Overflowed! HOLD again and release inside the Gold Zone').setColor('#8F2D12').setBackgroundColor('#FBE9E2');
       sfx.pickWrong();
       this.setChefReaction('chef-oops', 'Oops, it spilled! Hold gently and release right inside the Gold Zone!');
-      this.spawnCallout('💦 SPILLED! Try again', this.workbenchCenter.x, this.workbenchCenter.y - 78, '#B8522E');
+      this.spawnCallout('✗ SPILLED! Try again', this.workbenchCenter.x, this.workbenchCenter.y - 78, '#B8522E');
     } else {
       this.phaseProgress = Math.max(this.phaseProgress, Math.round(this.pourLevel));
       this.updateProgressBar();
       this.pourStatusTxt.setText(`${Math.round(this.pourLevel)}%`).setColor('#175743');
       this.setChefReaction('chef-guide', 'Almost there! Hold a little longer to reach the Gold Zone!');
       this.pourCueTxt
-        .setText(`👍 Keep HOLDING (+${Math.max(1, Math.round(76 - this.pourLevel))}%) to reach the GOLD ZONE!`)
+        .setText(`Keep HOLDING (+${Math.max(1, Math.round(76 - this.pourLevel))}%) to reach the GOLD ZONE!`)
         .setColor('#8A5800')
         .setBackgroundColor('#FDF6E4');
       this.spawnCallout('Hold to Gold Zone!', this.workbenchCenter.x, this.workbenchCenter.y - 78, '#D98E04');
@@ -2032,7 +2033,7 @@ export class KitchenScene extends Phaser.Scene {
       score ? `${starsTxt} Rank ${score.rank} • Quality Score ${score.totalScore}/100` : 'All 4 Kitchen Steps Complete!'
     );
     this.phaseSubText.setColor('#175743');
-    this.toastText.setText(`🎉 Congratulations! ${this.dish.name} is freshly cooked — tap Claim Reward!`);
+    this.toastText.setText(`★ Congratulations! ${this.dish.name} is freshly cooked — tap Claim Reward!`);
     this.toastText.setColor('#0F3D2E');
     this.phaseProgress = 100;
     this.updateProgressBar();
@@ -2098,7 +2099,7 @@ export class KitchenScene extends Phaser.Scene {
       this.heatFramesTotal++;
       if (inZone) this.heatFramesInZone++;
 
-      this.heatStatusTxt.setText(!this.stoveOn ? 'OFF' : inZone ? '✓ OK!' : diff < 0 ? 'COOL ❄️' : 'HOT 🔥');
+      this.heatStatusTxt.setText(!this.stoveOn ? 'OFF' : inZone ? '✓ OK!' : diff < 0 ? 'COOL' : 'HOT');
       this.heatStatusTxt.setColor(!this.stoveOn ? '#5F5044' : inZone ? '#0F3D2E' : '#B8522E');
       this.heatNumTxt.setText(`${Math.round(this.currentHeat)}°`);
 
@@ -2192,7 +2193,7 @@ export class KitchenScene extends Phaser.Scene {
     if (pwrOnBtn) {
       pwrOnBtn.classList.toggle('active', this.stoveOn);
       pwrOnBtn.classList.toggle('needs-ignite', !this.stoveOn);
-      pwrOnBtn.textContent = this.stoveOn ? '🔥 ON' : '🔥 Turn ON';
+      pwrOnBtn.innerHTML = this.stoveOn ? `${uiIcon('flame', 11)} ON` : `${uiIcon('flame', 11)} Turn ON`;
     }
     if (heatSection) heatSection.classList.toggle('is-off', !this.stoveOn);
     if (dock) dock.classList.toggle('needs-ignite', !this.stoveOn);
@@ -2208,22 +2209,22 @@ export class KitchenScene extends Phaser.Scene {
     if (badge) {
       if (!this.stoveOn) {
         badge.className = 'stove-zone-badge off';
-        badge.textContent = '⚡ OFF — Click Turn ON first';
+        badge.innerHTML = `${uiIcon('power', 12)} OFF — Click Turn ON first`;
       } else if (inZone) {
         badge.className = 'stove-zone-badge ok';
-        badge.textContent = `✓ SWEET SPOT! (${Math.round(this.currentHeat)}°)`;
+        badge.innerHTML = `${uiIcon('check', 12)} SWEET SPOT! (${Math.round(this.currentHeat)}°)`;
       } else if (diff < 0) {
         badge.className = 'stove-zone-badge cool';
-        badge.textContent = `❄️ Too Low (${Math.round(this.currentHeat)}°) → Turn Up`;
+        badge.innerHTML = `${uiIcon('snowflake', 12)} Too Low (${Math.round(this.currentHeat)}°) → Turn Up`;
       } else {
         badge.className = 'stove-zone-badge hot';
-        badge.textContent = `🔥 Too High (${Math.round(this.currentHeat)}°) → Turn Down`;
+        badge.innerHTML = `${uiIcon('flame', 12)} Too High (${Math.round(this.currentHeat)}°) → Turn Down`;
       }
     }
 
     if (step1) {
       step1.className = `stove-step-row ${this.stoveOn ? 'done' : 'active'}`;
-      step1.textContent = this.stoveOn ? '✓ 1. Burner is ON' : '👉 1. Turn Burner ON';
+      step1.textContent = this.stoveOn ? '✓ 1. Burner is ON' : '1. Turn Burner ON';
     }
     if (step2) {
       step2.className = `stove-step-row ${!this.stoveOn ? '' : inZone ? 'done' : 'active'}`;
@@ -2258,13 +2259,13 @@ export class KitchenScene extends Phaser.Scene {
     this.lastHudKey = hudKey;
 
     let actionBtnText = `Cook ${this.dish.name}`;
-    if (this.dishFinished) actionBtnText = `🎁 Claim Your ${this.dish.name} Reward →`;
+    if (this.dishFinished) actionBtnText = `${uiIcon('gift', 14)} Claim Your ${this.dish.name} Reward →`;
     else if (this.cookStep === 1) actionBtnText = `Picked ${this.pickedIds.size} / ${reqTotal}`;
-    else if (cfg?.flames && !this.stoveOn) actionBtnText = '⚡ Click Knob to Ignite Burner';
-    else if (cfg?.mode === 'pound') actionBtnText = '🔨 Tap on Green Ring! (Space)';
-    else if (cfg?.mode === 'stir') actionBtnText = '🌀 Swirl Bowl or Tap to Stir';
-    else if (cfg?.vessel === 'plate' || cfg?.vessel === 'mug') actionBtnText = '🥣 HOLD to Pour → Release in Gold Zone';
-    else actionBtnText = '↔️ Swipe / Tap to Finish!';
+    else if (cfg?.flames && !this.stoveOn) actionBtnText = `${uiIcon('power', 14)} Click Turn ON to Ignite`;
+    else if (cfg?.mode === 'pound') actionBtnText = `${uiIcon('touch', 14)} Tap on Green Ring! (Space)`;
+    else if (cfg?.mode === 'stir') actionBtnText = `${uiIcon('refresh', 14)} Swirl Bowl or Tap to Stir`;
+    else if (cfg?.vessel === 'plate' || cfg?.vessel === 'mug') actionBtnText = `${uiIcon('touch', 14)} HOLD to Pour → Release in Gold Zone`;
+    else actionBtnText = `${uiIcon('touch', 14)} Swipe / Tap to Finish!`;
 
     const targetHeat = cfg?.targetHeat ?? 55;
     const targetPreset = targetHeat < 44 ? 'low' : targetHeat < 69 ? 'med' : 'high';
@@ -2273,13 +2274,13 @@ export class KitchenScene extends Phaser.Scene {
         ? `
       <div class="stove-control-dock ${!this.stoveOn ? 'needs-ignite' : ''}" id="stoveControlDock">
         <div style="display:flex; justify-content:space-between; align-items:center;">
-          <span style="font-size:10.5px; font-weight:800; color:var(--spice-brown); text-transform:uppercase; letter-spacing:0.4px;">🔥 Stove Control</span>
+          <span style="font-size:10.5px; font-weight:800; color:var(--spice-brown); text-transform:uppercase; letter-spacing:0.4px;">${uiIcon('flame', 12)} Stove Control</span>
           <span style="font-size:10px; font-weight:800; color:var(--emerald);">${cfg.targetLabel || 'Med Heat'}</span>
         </div>
 
         <div class="stove-checklist">
           <div class="stove-step-row ${this.stoveOn ? 'done' : 'active'}" id="stoveStep1">
-            ${this.stoveOn ? '✓ 1. Burner is ON' : '👉 1. Turn Burner ON'}
+            ${this.stoveOn ? '✓ 1. Burner is ON' : '1. Turn Burner ON'}
           </div>
           <div class="stove-step-row" id="stoveStep2">2. Set Heat to ${cfg.targetLabel || 'Recipe'}</div>
           <div class="stove-step-row" id="stoveStep3">3. Stir the vessel (${this.phaseProgress}%)</div>
@@ -2303,7 +2304,7 @@ export class KitchenScene extends Phaser.Scene {
                 OFF
               </button>
               <button type="button" class="stove-pwr-btn on-btn ${this.stoveOn ? 'active' : 'needs-ignite'}" id="stovePowerOnBtn" data-sfx="custom">
-                ${this.stoveOn ? '🔥 ON' : '🔥 Turn ON'}
+                ${this.stoveOn ? `${uiIcon('flame', 11)} ON` : `${uiIcon('flame', 11)} Turn ON`}
               </button>
             </div>
           </div>
@@ -2311,19 +2312,19 @@ export class KitchenScene extends Phaser.Scene {
           <!-- Line 2: Heat Level Controls Underneath -->
           <div class="stove-heat-section ${!this.stoveOn ? 'is-off' : ''}" id="stoveHeatSection">
             <div class="stove-heat-header">
-              <span>🌡️ Heat Level</span>
+              <span>${uiIcon('thermometer', 11)} Heat Level</span>
               <span style="color:var(--emerald);">${cfg.targetLabel || 'Target'}</span>
             </div>
 
             <div class="stove-presets">
               <button type="button" class="stove-preset-btn ${targetPreset === 'low' ? 'target-hint' : ''}" data-heat-preset="low" data-sfx="custom">
-                ❄️ LOW
+                ${uiIcon('snowflake', 11)} LOW
               </button>
               <button type="button" class="stove-preset-btn ${targetPreset === 'med' ? 'target-hint' : ''}" data-heat-preset="med" data-sfx="custom">
-                🔥 MED
+                ${uiIcon('flame', 11)} MED
               </button>
               <button type="button" class="stove-preset-btn ${targetPreset === 'high' ? 'target-hint' : ''}" data-heat-preset="high" data-sfx="custom">
-                🌋 HIGH
+                ${uiIcon('flameHigh', 11)} HIGH
               </button>
             </div>
 
@@ -2339,9 +2340,9 @@ export class KitchenScene extends Phaser.Scene {
           </div>
         </div>
 
-        <div class="stove-zone-badge off" id="stoveZoneBadge">⚡ OFF — Click Turn ON first</div>
+        <div class="stove-zone-badge off" id="stoveZoneBadge">${uiIcon('power', 12)} OFF — Click Turn ON first</div>
 
-        ${cfg.heatGuide ? `<div class="stove-recipe-guide"><strong>📖 Recipe:</strong> ${cfg.heatGuide}</div>` : ''}
+        ${cfg.heatGuide ? `<div class="stove-recipe-guide"><strong>${uiIcon('bulb', 12)} Recipe:</strong> ${cfg.heatGuide}</div>` : ''}
       </div>
     `
         : '';
@@ -2349,9 +2350,9 @@ export class KitchenScene extends Phaser.Scene {
     const completeDockHtml = this.dishFinished
       ? `
       <div class="kitchen-complete-dock">
-        <div class="complete-done-stamp">✅ ALL 4/4 STEPS COMPLETE • READY TO SERVE!</div>
+        <div class="complete-done-stamp">${uiIcon('check', 13)} ALL 4/4 STEPS COMPLETE • READY TO SERVE!</div>
         <button class="primary-btn emerald complete-claim-cta" id="kCenterClaimBtn">
-          🎁 Claim Your ${this.dish.name} Reward →
+          ${uiIcon('gift', 15)} Claim Your ${this.dish.name} Reward →
         </button>
       </div>
     `
@@ -2360,11 +2361,11 @@ export class KitchenScene extends Phaser.Scene {
     overlay.innerHTML = `
       <div class="kitchen-hud-top">
         <div class="kitchen-pill" style="${this.dishFinished ? 'background:#E4F5EC; border-color:#2C9B76; color:#0F3D2E;' : ''}">
-          ${this.dishFinished ? `✅ ${this.dish.name} • Cooking Complete!` : `👨‍🍳 ${this.dish.name} • Phase ${this.cookStep}/4`}
+          ${this.dishFinished ? `${uiIcon('check', 13)} ${this.dish.name} • Cooking Complete!` : `${uiIcon('chef', 13)} ${this.dish.name} • Phase ${this.cookStep}/4`}
         </div>
         <div style="display:flex; gap:8px; align-items:center;">
-          <div class="kitchen-pill" id="hudScoreVal" style="background:#FFF8E1; border-color:#D98E04; color:#8A5800;">⭐ ${this.arcadeScore.toLocaleString()} pts</div>
-          ${this.combo >= 2 ? `<div class="kitchen-pill" style="background:#FDF6E4; color:#8A5800;">🔥 ${this.combo}x Combo</div>` : ''}
+          <div class="kitchen-pill" id="hudScoreVal" style="background:#FFF8E1; border-color:#D98E04; color:#8A5800;">★ ${this.arcadeScore.toLocaleString()} pts</div>
+          ${this.combo >= 2 ? `<div class="kitchen-pill" style="background:#FDF6E4; color:#8A5800;">${uiIcon('flame', 12)} ${this.combo}x Combo</div>` : ''}
           <div class="kitchen-pill" style="color:${this.mistakes === 0 ? '#0F3D2E' : '#8A5800'};">
             ${this.mistakes === 0 ? '★★★ Master Pace' : `${this.mistakes} Mistake(s)`}
           </div>
@@ -2377,7 +2378,7 @@ export class KitchenScene extends Phaser.Scene {
       <div class="kitchen-hud-bottom">
         <div style="display:flex; gap:8px; align-items:center;">
           <button class="ghost-btn" id="kBackBtn">← Map</button>
-          ${this.cookStep === 1 && !this.dishFinished ? `<button class="ghost-btn" id="kHintBtn">💡 Hint</button>` : ''}
+          ${this.cookStep === 1 && !this.dishFinished ? `<button class="ghost-btn" id="kHintBtn">${uiIcon('bulb', 13)} Hint</button>` : ''}
         </div>
 
         ${

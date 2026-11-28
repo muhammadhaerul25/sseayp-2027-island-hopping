@@ -3,6 +3,7 @@ import { DISHES, DishId } from '../data/dishes';
 import { store } from '../state/GameStore';
 import { sfx } from '../audio/SoundManager';
 import { bgm } from '../audio/SulawesiMusic';
+import { uiIcon } from '../ui/icons';
 
 export class ExploreScene extends Phaser.Scene {
   private mapContainer!: Phaser.GameObjects.Container;
@@ -379,7 +380,7 @@ export class ExploreScene extends Phaser.Scene {
             <span class="map-card-sub">Culinary Heritage Map</span>
           </div>
         </div>
-        <div class="map-origin-pill">🗺️ 6 Provinces • 4 Signature Culinary Heritage Dishes</div>
+        <div class="map-origin-pill">${uiIcon('compass', 13)} 6 Provinces • 4 Signature Culinary Heritage Dishes</div>
 
         <div class="explore-drawer">
           <div class="explore-welcome-card">
@@ -392,7 +393,7 @@ export class ExploreScene extends Phaser.Scene {
               title="Tap me to wave & react!"
             />
             <div class="host-welcome-bubble" id="welcomeHostBubble">
-              🙏 Welcome to Dis(h)cover Indonesia — Sulawesi! Let's explore our heritage dishes.
+              ${uiIcon('sparkle', 13)} Welcome to Dis(h)cover Indonesia — Sulawesi! Let's explore our heritage dishes.
             </div>
             <div style="display:flex; flex-direction:column; align-items:center; gap:2px;">
               <h2 style="font-family:var(--font-display); font-size:26px; color:var(--spice-brown); line-height:1.1;">
@@ -406,10 +407,10 @@ export class ExploreScene extends Phaser.Scene {
               Discover the origins, stories, and authentic spices across Sulawesi, then step into our interactive kitchen to cook them!
             </p>
             <button class="primary-btn emerald tap-start-cta" id="tapStartExploreBtn">
-              👆 Tap to Start Exploring
+              ${uiIcon('touch', 16)} Tap to Start Exploring
             </button>
             <span style="font-size:11px; font-weight:700; color:var(--emerald);">
-              ⏱ The 3-minute Explore timer starts automatically once you begin
+              ${uiIcon('clock', 12)} The 3-minute Explore timer starts automatically once you begin
             </span>
           </div>
         </div>
@@ -422,10 +423,10 @@ export class ExploreScene extends Phaser.Scene {
           sfx.pickCorrect(1);
           const seq: Array<'welcome' | 'wave' | 'thumbs' | 'point'> = ['welcome', 'wave', 'thumbs', 'point'];
           const msgs = [
-            '🙏 Welcome to Dis(h)cover Indonesia — Sulawesi! Let’s explore our heritage dishes.',
-            '👋 Hello SSEAYP delegates! Press Tap to Start to begin your culinary journey!',
-            '👍 Ready to cook Coto Makassar, Sarabba, Kacang Disko & Coklat Macoa?',
-            '👉 Hit the green button below to unlock the Sulawesi Culinary Map!'
+            `${uiIcon('sparkle', 13)} Welcome to Dis(h)cover Indonesia — Sulawesi! Let’s explore our heritage dishes.`,
+            `${uiIcon('compass', 13)} Hello SSEAYP delegates! Press Tap to Start to begin your culinary journey!`,
+            `${uiIcon('chef', 13)} Ready to cook Coto Makassar, Sarabba, Kacang Disko & Coklat Macoa?`,
+            `${uiIcon('touch', 13)} Hit the green button below to unlock the Sulawesi Culinary Map!`
           ];
           this.hostQuoteIdx = (this.hostQuoteIdx + 1) % seq.length;
           this.hostPose = seq[this.hostQuoteIdx];
@@ -433,7 +434,7 @@ export class ExploreScene extends Phaser.Scene {
           wHost.classList.remove('pop');
           void wHost.offsetWidth;
           wHost.classList.add('pop');
-          if (wBubble) wBubble.textContent = msgs[this.hostQuoteIdx];
+          if (wBubble) wBubble.innerHTML = msgs[this.hostQuoteIdx];
         });
       }
 
@@ -460,7 +461,7 @@ export class ExploreScene extends Phaser.Scene {
             <span class="map-card-sub">Culinary Heritage Map</span>
           </div>
         </div>
-        <div class="map-origin-pill">👆 Click any dish photo on the map to view its story</div>
+        <div class="map-origin-pill">${uiIcon('touch', 13)} Click any dish photo on the map to view its story</div>
 
         <div class="explore-drawer">
           <div class="dish-cards-2x2" role="tablist" aria-label="Select Sulawesi Dish">
@@ -510,7 +511,7 @@ export class ExploreScene extends Phaser.Scene {
           pHost.classList.add('pop');
           if (pTxt) {
             pTxt.innerHTML =
-              '✨ Tip: Try clicking <strong>Coto Makassar</strong> or <strong>Coklat Macoa</strong> right on the Sulawesi map to zoom in!';
+              `${uiIcon('sparkle', 13)} Tip: Try clicking <strong>Coto Makassar</strong> or <strong>Coklat Macoa</strong> right on the Sulawesi map to zoom in!`;
           }
         });
       }
@@ -566,11 +567,11 @@ export class ExploreScene extends Phaser.Scene {
         </div>
         <div class="map-header-right">
           <button class="ghost-btn" id="mapZoomBtn" data-sfx="custom">
-            ${store.state.isMapZoomed ? '🔍 Zoom Out (100%)' : '🔎 Zoom Map'}
+            ${store.state.isMapZoomed ? `${uiIcon('zoomOut', 13)} Zoom Out (100%)` : `${uiIcon('zoomIn', 13)} Zoom Map`}
           </button>
         </div>
       </div>
-      <div class="map-origin-pill">📍 ${d.origin}</div>
+      <div class="map-origin-pill">${uiIcon('pin', 13)} ${d.origin}</div>
 
       <div class="explore-drawer">
         <div class="dish-cards-2x2" role="tablist" aria-label="Select Sulawesi Dish">
@@ -598,7 +599,7 @@ export class ExploreScene extends Phaser.Scene {
                 <span class="taste-tag">${d.taste}</span>
               </div>
               <span id="anatomyHintLabel" style="font-size:10px; font-weight:700; color:var(--terracotta);">
-                ${this.zoomedCalloutId ? '🔍 Tap again or background to zoom out' : '👆 Tap labels or dots to zoom in'}
+                ${this.zoomedCalloutId ? `${uiIcon('zoomOut', 12)} Tap again or background to zoom out` : `${uiIcon('touch', 12)} Tap labels or dots to zoom in`}
               </span>
             </div>
             <p style="font-size:11.6px; line-height:1.38; color:var(--text-main);">${d.story}</p>
@@ -643,12 +644,12 @@ export class ExploreScene extends Phaser.Scene {
               .join('')}
 
             <button class="anatomy-zoom-reset ${this.zoomedCalloutId ? 'visible' : ''}" id="anatomyZoomResetBtn" data-sfx="custom" type="button">
-              🔍 Zoom Out (1x)
+              ${uiIcon('zoomOut', 12)} Zoom Out (1x)
             </button>
           </div>
 
           <div class="anatomy-detail-box" id="anatomyDetailBox">
-            <strong>🔍 ${activeCallout?.label}:</strong> ${activeCallout?.desc}
+            <strong>${uiIcon('zoomIn', 12)} ${activeCallout?.label}:</strong> ${activeCallout?.desc}
           </div>
 
           <div style="display:flex; flex-direction:column; gap:5px;">
@@ -661,7 +662,7 @@ export class ExploreScene extends Phaser.Scene {
           </div>
 
           <button class="primary-btn" id="enterKitchenBtn" style="width:100%;">
-            👨‍🍳 Enter Kitchen &amp; Cook ${d.name} →
+            ${uiIcon('chef', 15)} Enter Kitchen &amp; Cook ${d.name} →
           </button>
         </div>
 
@@ -671,7 +672,7 @@ export class ExploreScene extends Phaser.Scene {
           </button>
           <div style="min-width:0; flex:1;">
             <div style="font-size:9.5px; font-weight:800; color:var(--emerald); text-transform:uppercase; letter-spacing:0.4px;">
-              🎙️ Sulawesi Culinary Host • Tap Avatar!
+              ${uiIcon('mic', 11)} Sulawesi Culinary Host • Tap Avatar!
             </div>
             <div id="exploreHostSpeech" style="font-size:11.6px; font-weight:700; color:var(--spice-brown); line-height:1.3;">
               Great pick! ${d.name} hails from ${d.origin}. Tap ingredient labels to zoom in or enter the kitchen!
@@ -695,10 +696,10 @@ export class ExploreScene extends Phaser.Scene {
         void eHostBtn.offsetWidth;
         eHostBtn.classList.add('pop');
         const notes = [
-          `👍 ${d.name} brings a "${d.taste}" flavor profile — let’s cook it together!`,
-          `👋 ${d.themeLink}`,
-          `🙏 Every ingredient in ${d.name} celebrates authentic local spices from Sulawesi!`,
-          `👉 Click the “Enter Kitchen” button above whenever you’re ready to cook!`
+          `${d.name} brings a “${d.taste}” flavor profile — let’s cook it together!`,
+          `${d.themeLink}`,
+          `Every ingredient in ${d.name} celebrates authentic local spices from Sulawesi!`,
+          `Click “Enter Kitchen” above whenever you’re ready to start cooking!`
         ];
         this.hostQuoteIdx = (this.hostQuoteIdx + 1) % notes.length;
         if (eHostSpeech) eHostSpeech.textContent = notes[this.hostQuoteIdx];
@@ -716,9 +717,9 @@ export class ExploreScene extends Phaser.Scene {
       if (stage) stage.classList.toggle('is-zoomed', Boolean(target));
       if (resetBtn) resetBtn.classList.toggle('visible', Boolean(target));
       if (hintEl) {
-        hintEl.textContent = target
-          ? '🔍 Tap again or background to zoom out'
-          : '👆 Tap labels or dots to zoom in';
+        hintEl.innerHTML = target
+          ? `${uiIcon('zoomOut', 12)} Tap again or background to zoom out`
+          : `${uiIcon('touch', 12)} Tap labels or dots to zoom in`;
       }
       if (rig) {
         if (target) {
@@ -752,7 +753,7 @@ export class ExploreScene extends Phaser.Scene {
       });
       const detail = document.getElementById('anatomyDetailBox');
       if (detail) {
-        detail.innerHTML = `<strong>🔍 ${found.label}:</strong> ${found.desc}`;
+        detail.innerHTML = `<strong>${uiIcon('zoomIn', 12)} ${found.label}:</strong> ${found.desc}`;
       }
 
       if (toggleZoom) {

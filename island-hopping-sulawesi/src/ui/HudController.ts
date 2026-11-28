@@ -3,6 +3,7 @@ import { StageId } from '../data/dishes';
 import { SECTION_BUDGETS, store } from '../state/GameStore';
 import { sfx } from '../audio/SoundManager';
 import { bgm } from '../audio/SulawesiMusic';
+import { uiIcon } from './icons';
 
 export class HudController {
   private game: Phaser.Game;
@@ -37,14 +38,14 @@ export class HudController {
     const track = bgm.getCurrentTrack();
 
     if (soundBtn) {
-      soundBtn.textContent = sfx.enabled ? '🔊 Sound' : '🔇 Muted';
+      soundBtn.innerHTML = sfx.enabled ? `${uiIcon('soundOn', 13)} Sound` : `${uiIcon('soundOff', 13)} Muted`;
     }
     if (bgmPill) {
       bgmPill.classList.toggle('paused', !bgm.isPlaying());
       bgmPill.title = `${track.title} (${track.origin}) — 1 min auto-rotation`;
     }
     if (playBtn) {
-      playBtn.textContent = bgm.isPlaying() ? `🎵 ${track.title}` : `⏸ ${track.title}`;
+      playBtn.innerHTML = bgm.isPlaying() ? `${uiIcon('music', 13)} ${track.title}` : `${uiIcon('pause', 13)} ${track.title}`;
     }
   }
 
@@ -225,7 +226,7 @@ export class HudController {
     const msgEl = document.getElementById('pacingGuideMsg');
 
     if (clockEl) {
-      clockEl.textContent = `⏱ ${this.formatClock(st.sectionRemainingSec)}`;
+      clockEl.innerHTML = `${uiIcon('clock', 13)} ${this.formatClock(st.sectionRemainingSec)}`;
       clockEl.className =
         'timer-clock' +
         (st.timerState === 'ended'
@@ -246,12 +247,12 @@ export class HudController {
         if (st.currentStage === 1) {
           const canGo = Boolean(st.selectedDishId);
           msgEl.innerHTML = canGo
-            ? `⏰ <strong>Explore Time (3:00) is up!</strong> Let's head to the kitchen to cook ${store.getDish().name}! <button class="nudge-go-btn" id="nudgeGoNextBtn">Go to Kitchen →</button>`
-            : `⏰ <strong>Explore Time (3:00) is up!</strong> Pick any Sulawesi dish on the map or cards to enter the Kitchen!`;
+            ? `${uiIcon('clock', 13)} <strong>Explore Time (3:00) is up!</strong> Let's head to the kitchen to cook ${store.getDish().name}! <button class="nudge-go-btn" id="nudgeGoNextBtn">Go to Kitchen →</button>`
+            : `${uiIcon('clock', 13)} <strong>Explore Time (3:00) is up!</strong> Pick any Sulawesi dish on the map or cards to enter the Kitchen!`;
         } else if (st.currentStage === 2) {
-          msgEl.innerHTML = `⏰ <strong>Kitchen Time (4:00) is up!</strong> Please finish up your dish and proceed to <strong>Reward</strong>!`;
+          msgEl.innerHTML = `${uiIcon('clock', 13)} <strong>Kitchen Time (4:00) is up!</strong> Please finish up your dish and proceed to <strong>Reward</strong>!`;
         } else {
-          msgEl.innerHTML = `🎉 <strong>3-Minute Gift Lounge session complete!</strong> Click <strong>↺ New Group</strong> when the next group is ready.`;
+          msgEl.innerHTML = `${uiIcon('award', 13)} <strong>3-Minute Gift Lounge session complete!</strong> Click <strong>New Group</strong> when the next group is ready.`;
         }
         document.getElementById('nudgeGoNextBtn')?.addEventListener('click', () => {
           this.navigateToStage(2);
@@ -259,8 +260,8 @@ export class HudController {
       } else if (st.timerState === 'running' && st.sectionRemainingSec <= 20 && st.sectionRemainingSec > 0) {
         msgEl.innerHTML =
           st.currentStage < 3
-            ? `⏳ <strong>${st.sectionRemainingSec}s left</strong> in ${secCfg.label} — get ready to move to the next stage!`
-            : `⏳ <strong>${st.sectionRemainingSec}s left</strong> in the Gift Lounge session!`;
+            ? `${uiIcon('clock', 13)} <strong>${st.sectionRemainingSec}s left</strong> in ${secCfg.label} — get ready to move to the next stage!`
+            : `${uiIcon('clock', 13)} <strong>${st.sectionRemainingSec}s left</strong> in the Gift Lounge session!`;
       } else {
         msgEl.innerHTML = '';
       }

@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import { DISHES, DishConfig } from '../data/dishes';
 import { store } from '../state/GameStore';
 import { sfx } from '../audio/SoundManager';
+import { uiIcon } from '../ui/icons';
 
 export class RewardScene extends Phaser.Scene {
   private confettiEmitter!: Phaser.GameObjects.Particles.ParticleEmitter;
@@ -104,7 +105,7 @@ export class RewardScene extends Phaser.Scene {
     if (store.state.giftClaimedView) {
       overlay.innerHTML = `
         <div class="gift-finale">
-          <span class="badge b-green">🎁 Journey Complete • Sulawesi Booth Gift</span>
+          <span class="badge b-green">${uiIcon('gift', 12)} Journey Complete • Sulawesi Booth Gift</span>
           <div class="reward-finale-hero">
             <img
               src="assets/kitchen/host-gift-cheer.png"
@@ -115,11 +116,11 @@ export class RewardScene extends Phaser.Scene {
             />
             <div style="text-align:left; max-width:410px;">
               <h2 style="font-family:var(--font-display); font-size:27px; color:var(--spice-brown); line-height:1.12; margin-bottom:6px;">
-                Congratulations! This Is Your Gift! 🎉
+                Congratulations! This Is Your Gift!
               </h2>
               ${
                 isGrandMaster
-                  ? `<div class="grand-master-banner">🏆 <strong>Sulawesi Grand Culinary Master!</strong> All 4 treats unlocked!</div>`
+                  ? `<div class="grand-master-banner">${uiIcon('award', 14)} <strong>Sulawesi Grand Culinary Master!</strong> All 4 treats unlocked!</div>`
                   : `<div class="star-stamp">Rank ${score.rank} • ${score.totalScore}/100 • ${starLabel}</div>`
               }
               <p style="font-size:12.5px; color:var(--text-main); line-height:1.42; margin-top:6px;">
@@ -147,7 +148,7 @@ export class RewardScene extends Phaser.Scene {
           </div>
 
           <div style="display:flex; gap:10px; flex-wrap:wrap; justify-content:center;">
-            <button class="primary-btn emerald" id="nextParticipantBtn">🎉 Done! Start Next Participant →</button>
+            <button class="primary-btn emerald" id="nextParticipantBtn">${uiIcon('award', 14)} Done! Start Next Participant →</button>
             <button class="ghost-btn" id="backClaimBtn">← Back to Details</button>
           </div>
         </div>
@@ -179,13 +180,13 @@ export class RewardScene extends Phaser.Scene {
       <div class="stage3-grid">
         <div class="reward-ticket">
           <span class="badge b-green">Stage 3 of 3 • Cooking Complete!</span>
-          <h2 style="font-family:var(--font-display); font-size:25px; color:var(--spice-brown);">🎉 You Made ${d.name}!</h2>
+          <h2 style="font-family:var(--font-display); font-size:25px; color:var(--spice-brown);">You Made ${d.name}!</h2>
           <div class="star-stamp">Rank ${score.rank} (${score.totalScore}/100) • ${starLabel}</div>
 
           <div class="score-breakdown">
-            <span class="score-chip">🎯 Mistakes: ${score.mistakes}</span>
-            <span class="score-chip">⚡ Perfects: ${score.perfectHits}</span>
-            <span class="score-chip">🔥 Heat Control: ${score.heatAccuracyPct}%</span>
+            <span class="score-chip">${uiIcon('target', 12)} Mistakes: ${score.mistakes}</span>
+            <span class="score-chip">${uiIcon('sparkle', 12)} Perfects: ${score.perfectHits}</span>
+            <span class="score-chip">${uiIcon('flame', 12)} Heat Control: ${score.heatAccuracyPct}%</span>
           </div>
 
           <div class="reward-icon-big">
@@ -229,7 +230,7 @@ export class RewardScene extends Phaser.Scene {
             </button>
             <div style="min-width:0; flex:1;">
               <div style="font-size:9.5px; font-weight:800; color:var(--emerald); text-transform:uppercase; letter-spacing:0.4px;">
-                🎁 Your Sulawesi Host • Tap Avatar!
+                ${uiIcon('gift', 11)} Your Sulawesi Host • Tap Avatar!
               </div>
               <div id="rewardHostSpeech" style="font-size:12px; font-weight:700; color:var(--spice-brown); line-height:1.35;">
                 I’ve prepared your <strong>1× ${d.name}</strong> craft souvenir! Tap “Finished! Claim Your Gift” below when ready.
@@ -238,17 +239,17 @@ export class RewardScene extends Phaser.Scene {
           </div>
 
           <div class="exchange-card">
-            <strong>💬 Cross-Cultural Exchange Question:</strong><br/>
+            <strong>${uiIcon('chat', 13)} Cross-Cultural Exchange Question:</strong><br/>
             ${d.exchangeQ}
           </div>
 
           <div style="display:flex; flex-direction:column; gap:8px;">
             <button class="primary-btn emerald" id="claimFinaleBtn" style="width:100%; font-size:14.5px; padding:12px 18px;">
-              🎁 Finished! Claim Your Gift
+              ${uiIcon('gift', 15)} Finished! Claim Your Gift
             </button>
             <div style="display:flex; gap:8px; flex-wrap:wrap;">
-              <button class="primary-btn" id="cookAnotherBtn" style="flex:1;">🔄 Cook Another Dish →</button>
-              <button class="ghost-btn" id="replayDishBtn">↺ Replay ${d.name}</button>
+              <button class="primary-btn" id="cookAnotherBtn" style="flex:1;">${uiIcon('refresh', 14)} Cook Another Dish →</button>
+              <button class="ghost-btn" id="replayDishBtn">${uiIcon('refresh', 13)} Replay ${d.name}</button>
             </div>
           </div>
         </div>
@@ -270,8 +271,8 @@ export class RewardScene extends Phaser.Scene {
       if (spk) {
         spk.innerHTML =
           this.giftHostPose === 'host-gift-cheer'
-            ? `🎉 Amazing cooking on <strong>${d.name}</strong>! Don’t forget to grab your recipe card too!`
-            : `🎁 Ready to receive your <strong>1× ${d.rewardName}</strong>? Press Finished below!`;
+            ? `${uiIcon('sparkle', 13)} Amazing cooking on <strong>${d.name}</strong>! Don’t forget to grab your recipe card too!`
+            : `${uiIcon('gift', 13)} Ready to receive your <strong>1× ${d.rewardName}</strong>? Press Finished below!`;
       }
     });
 
