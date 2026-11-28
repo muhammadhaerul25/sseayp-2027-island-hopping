@@ -373,7 +373,10 @@ export class ExploreScene extends Phaser.Scene {
 
       overlay.innerHTML = `
         <div class="map-overlay-controls">
-          <span class="badge b-green">Sulawesi</span>
+          <div class="map-header-center">
+            <h2 class="map-card-title">Sulawesi</h2>
+            <span class="map-card-sub">Culinary Heritage Map</span>
+          </div>
         </div>
         <div class="map-origin-pill">🗺️ 6 Provinces • 4 Signature Culinary Heritage Icons</div>
 
@@ -446,7 +449,10 @@ export class ExploreScene extends Phaser.Scene {
 
       overlay.innerHTML = `
         <div class="map-overlay-controls">
-          <span class="badge b-green">Sulawesi</span>
+          <div class="map-header-center">
+            <h2 class="map-card-title">Sulawesi</h2>
+            <span class="map-card-sub">Culinary Heritage Map</span>
+          </div>
         </div>
         <div class="map-origin-pill">👆 Klik foto makanan di peta untuk melihat detailnya</div>
 
@@ -548,10 +554,15 @@ export class ExploreScene extends Phaser.Scene {
 
     overlay.innerHTML = `
       <div class="map-overlay-controls">
-        <span class="badge b-green">Sulawesi</span>
-        <button class="ghost-btn" id="mapZoomBtn" data-sfx="custom">
-          ${store.state.isMapZoomed ? '🔍 Zoom Out (100%)' : '🔎 Zoom Map'}
-        </button>
+        <div class="map-header-center">
+          <h2 class="map-card-title">Sulawesi</h2>
+          <span class="map-card-sub">Culinary Heritage Map</span>
+        </div>
+        <div class="map-header-right">
+          <button class="ghost-btn" id="mapZoomBtn" data-sfx="custom">
+            ${store.state.isMapZoomed ? '🔍 Zoom Out (100%)' : '🔎 Zoom Map'}
+          </button>
+        </div>
       </div>
       <div class="map-origin-pill">📍 ${d.origin}</div>
 

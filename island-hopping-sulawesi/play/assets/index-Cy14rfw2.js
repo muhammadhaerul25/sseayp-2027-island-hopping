@@ -5,7 +5,10 @@ SULAWESI`,x:.21,y:.47},{name:`SOUTH
 SULAWESI`,x:.21,y:.69},{name:`SOUTHEAST
 SULAWESI`,x:.54,y:.72}].forEach(n=>{const[a,l]=t(n.x,n.y),r=this.add.text(a,l,n.name,{fontFamily:"Plus Jakarta Sans, sans-serif",fontSize:"8.5px",fontStyle:"bold",color:"#FFF8E1",stroke:"#0F3D2E",strokeThickness:2.5,align:"center"}).setOrigin(.5).setAlpha(.88);this.mapContainer.add(r)})}createPhotoPin(e,t,s,i,n){const a=this.add.container(i,n),l=this.add.graphics();l.fillStyle(2759182,.22),l.fillCircle(0,2,18),l.fillStyle(16776695,1),l.lineStyle(2.5,s,1),l.fillCircle(0,0,17),l.strokeCircle(0,0,17);const r=this.add.image(0,0,t),c=Math.max(r.width,r.height)||64;return r.setScale(25/c),a.add([l,r]),a.setSize(38,38),a.setInteractive({useHandCursor:!0}),a.on("pointerover",()=>this.tweens.add({targets:a,scale:1.24,duration:130})),a.on("pointerout",()=>this.tweens.add({targets:a,scale:u.state.selectedDishId===e?1.2:1,duration:130})),a.on("pointerdown",()=>this.onPinClicked(e)),a}createPinPill(e,t,s,i,n){const a=this.add.container(i,n),l=this.add.text(0,0,t,{fontFamily:"Plus Jakarta Sans, sans-serif",fontSize:"11px",fontStyle:"bold",color:"#FFFDF7"}).setOrigin(.5),r=l.width+18,c=24,p=this.add.graphics();return p.fillStyle(s,1),p.lineStyle(2,16776695,1),p.fillRoundedRect(-r/2,-c/2,r,c,12),p.strokeRoundedRect(-r/2,-c/2,r,c,12),a.add([p,l]),a.setSize(r,c),a.setInteractive({useHandCursor:!0}),a.on("pointerover",()=>this.tweens.add({targets:a,scale:1.07,duration:130})),a.on("pointerout",()=>this.tweens.add({targets:a,scale:u.state.selectedDishId===e?1.08:1,duration:130})),a.on("pointerdown",()=>this.onPinClicked(e)),a}onPinClicked(e){const t=!u.state.hasStarted;u.selectDish(e,!0),O.unlockAndStart(),t&&window.dispatchEvent(new CustomEvent("sulawesi:segment-start",{detail:{stage:1}})),u.state.isMapZoomed?g.zoomIn():g.zoomOut()}syncMapVisuals(e){const t=u.state.selectedDishId,s=u.state.isMapZoomed&&t!==null,i=t?M[t]:null;this.linesGfx.clear(),Object.values(M).forEach(r=>{const c=(r.dot.x-.5)*this.mapBounds.w,p=(r.dot.y-.5)*this.mapBounds.h,m=c+r.labelOffset.dx,S=p+r.labelOffset.dy,b=r.id===t;this.linesGfx.lineStyle(b?2.8:1.6,r.colorNum,t===null?.72:b?.95:.42),this.drawDashedLine(this.linesGfx,c,p,m,S,5,4);const x=this.pinMarkers[r.id],f=this.pinPills[r.id];x&&(x.setScale(t===null?1:b?1.2:.92),x.setAlpha(t===null||b?1:.86),this.mapContainer.bringToTop(x)),f&&(f.setAlpha(t===null?.96:b?1:.82),f.setScale(b?1.08:.96),this.mapContainer.bringToTop(f))});let n=this.baseCenter.x,a=this.baseCenter.y;const l=s?1.62:1;if(i){const r=(i.dot.x-.5)*this.mapBounds.w,c=(i.dot.y-.5)*this.mapBounds.h;this.pulseRing.setVisible(!0),this.pulseRing.setPosition(r,c),this.pulseRing.setStrokeStyle(2.5,i.colorNum,.9),this.pinMarkers[i.id]&&this.mapContainer.bringToTop(this.pinMarkers[i.id]),s&&(n=this.baseCenter.x-(r+44)*1.25,a=this.baseCenter.y-c*1.28)}else this.pulseRing.setVisible(!1);this.tweens.killTweensOf(this.mapContainer),e?(this.mapContainer.setScale(l),this.mapContainer.setPosition(n,a)):this.tweens.add({targets:this.mapContainer,scale:l,x:n,y:a,duration:620,ease:"Cubic.easeInOut"})}drawDashedLine(e,t,s,i,n,a,l){const r=Math.hypot(i-t,n-s),c=Math.floor(r/(a+l)),p=(i-t)/r,m=(n-s)/r;for(let S=0;S<=c;S++){const b=S*(a+l),x=Math.min(r,b+a);e.beginPath(),e.moveTo(t+p*b,s+m*b),e.lineTo(t+p*x,s+m*x),e.strokePath()}}renderDomPanel(){var P,R,L;const e=document.getElementById("domOverlay");if(!e)return;const t=u.state.selectedDishId;if(!u.state.hasStarted){this.lastRenderedDishId=null,this.activeCalloutId=null,this.zoomedCalloutId=null,e.innerHTML=`
         <div class="map-overlay-controls">
-          <span class="badge b-green">Sulawesi</span>
+          <div class="map-header-center">
+            <h2 class="map-card-title">Sulawesi</h2>
+            <span class="map-card-sub">Culinary Heritage Map</span>
+          </div>
         </div>
         <div class="map-origin-pill">🗺️ 6 Provinces • 4 Signature Culinary Heritage Icons</div>
 
@@ -38,7 +41,10 @@ SULAWESI`,x:.54,y:.72}].forEach(n=>{const[a,l]=t(n.x,n.y),r=this.add.text(a,l,n.
         </div>
       `;const d=document.getElementById("welcomeHostImg"),C=document.getElementById("welcomeHostBubble");d&&d.addEventListener("click",()=>{g.pickCorrect(1);const k=["welcome","wave","thumbs","point"],A=["🙏 Selamat datang di Dis(h)cover Sulawesi! Mari menjelajah kuliner khas kami.","👋 Halo delegasi SSEAYP! Klik Tap to Start untuk mulai petualangan!","👍 Siap memasak Coto Makassar, Sarabba, Kacang Disko & Coklat Macoa?","👉 Tekan tombol hijau di bawah untuk membuka Peta Kuliner Sulawesi!"];this.hostQuoteIdx=(this.hostQuoteIdx+1)%k.length,this.hostPose=k[this.hostQuoteIdx],d.src=`assets/kitchen/host-${this.hostPose}.png`,d.classList.remove("pop"),d.offsetWidth,d.classList.add("pop"),C&&(C.textContent=A[this.hostQuoteIdx])}),(P=document.getElementById("tapStartExploreBtn"))==null||P.addEventListener("click",()=>{g.tabSwitch(),O.unlockAndStart(),this.hostPose="point",u.startExploring(),window.dispatchEvent(new CustomEvent("sulawesi:segment-start",{detail:{stage:1}}))});return}if(!t){this.lastRenderedDishId=null,this.activeCalloutId=null,this.zoomedCalloutId=null,this.hostPose==="welcome"&&(this.hostPose="point"),e.innerHTML=`
         <div class="map-overlay-controls">
-          <span class="badge b-green">Sulawesi</span>
+          <div class="map-header-center">
+            <h2 class="map-card-title">Sulawesi</h2>
+            <span class="map-card-sub">Culinary Heritage Map</span>
+          </div>
         </div>
         <div class="map-origin-pill">👆 Klik foto makanan di peta untuk melihat detailnya</div>
 
@@ -84,10 +90,15 @@ SULAWESI`,x:.54,y:.72}].forEach(n=>{const[a,l]=t(n.x,n.y),r=this.add.text(a,l,n.
            <span class="dish-sparkle" style="left:38%; top:34%; animation-delay:0.2s;"></span>
            <span class="dish-sparkle" style="left:58%; top:56%; animation-delay:0.95s;"></span>`;e.innerHTML=`
       <div class="map-overlay-controls">
-        <span class="badge b-green">Sulawesi</span>
-        <button class="ghost-btn" id="mapZoomBtn" data-sfx="custom">
-          ${u.state.isMapZoomed?"🔍 Zoom Out (100%)":"🔎 Zoom Map"}
-        </button>
+        <div class="map-header-center">
+          <h2 class="map-card-title">Sulawesi</h2>
+          <span class="map-card-sub">Culinary Heritage Map</span>
+        </div>
+        <div class="map-header-right">
+          <button class="ghost-btn" id="mapZoomBtn" data-sfx="custom">
+            ${u.state.isMapZoomed?"🔍 Zoom Out (100%)":"🔎 Zoom Map"}
+          </button>
+        </div>
       </div>
       <div class="map-origin-pill">📍 ${i.origin}</div>
 
