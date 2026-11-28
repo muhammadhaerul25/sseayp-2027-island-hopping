@@ -112,9 +112,19 @@ export class KitchenScene extends Phaser.Scene {
   private heatStatusTxt!: Phaser.GameObjects.Text;
   private heatNumTxt!: Phaser.GameObjects.Text;
 
-  // Hold-to-Pour / Swipe (finish)
+  // Hold-to-Pour / Swipe / Multi-Stage Finish Mechanics
   private isHoldingPour = false;
   private pourLevel = 0;
+  private pourCompletedStage = false;
+  private heatMidAnnounced = false;
+  private poundTargetIdx = 0;
+  private poundReticle!: Phaser.GameObjects.Arc;
+  private garnishGroup!: Phaser.GameObjects.Container;
+  private garnishesPlaced: boolean[] = [false, false, false];
+  private garnishVisuals: Array<{ cx: number; cy: number; chip: Phaser.GameObjects.Container; idx: number }> = [];
+  private moldPolishSweeps = 0;
+  private lastSwipeDir: -1 | 1 | 0 = 0;
+  private packDrainCount = 0;
   private pourGroup!: Phaser.GameObjects.Container;
   private pourFillRect!: Phaser.GameObjects.Rectangle;
   private pourStatusTxt!: Phaser.GameObjects.Text;
@@ -584,6 +594,8 @@ export class KitchenScene extends Phaser.Scene {
     this.vesselSprite = this.add.image(0, 4, 'eq-wok').setVisible(false);
     this.liquidGfx = this.add.graphics();
     this.moldGroup = this.add.container(0, 0).setVisible(false);
+    this.garnishGroup = this.add.container(0, 0).setVisible(false);
+    this.poundReticle = this.add.circle(-32, -8, 17, 0xf7c957, 0.14).setStrokeStyle(2.5, 0xd98e04, 0.92).setVisible(false);
     this.swirlGfx = this.add.graphics();
     this.pourStreamGfx = this.add.graphics();
     this.contentsLayer = this.add.container(0, -10);
@@ -616,6 +628,8 @@ export class KitchenScene extends Phaser.Scene {
       this.vesselSprite,
       this.liquidGfx,
       this.moldGroup,
+      this.garnishGroup,
+      this.poundReticle,
       this.swirlGfx,
       this.flamesLayer,
       this.contentsLayer,
@@ -1112,6 +1126,17 @@ export class KitchenScene extends Phaser.Scene {
     this.moldGroup.setVisible(false);
     this.moldGroup.removeAll(true);
     this.moldCellVisuals = [];
+    this.garnishGroup.setVisible(false);
+    this.garnishGroup.removeAll(true);
+    this.garnishVisuals = [];
+    this.poundReticle.setVisible(false);
+    this.tweens.killTweensOf(this.poundReticle);
+    this.heatMidAnnounced = Boolean(this.phaseProgress >= 50 && cfg?.midHeat != null);
+    this.pourCompletedStage = false;
+    this.moldPolishSweeps = 0;
+    this.lastSwipeDir = 0;
+    this.packDrainCount = 0;
+    this.poundTargetIdx = 0;
     this.pourCueTxt.setVisible(false);
     this.swirlGuideRing.setVisible(false);
     this.swirlGfx.clear();
@@ -1169,29 +1194,35 @@ export class KitchenScene extends Phaser.Scene {
       if (cfg.mode === 'pound') {
         this.rhythmGroup.setVisible(true);
         this.rhythmScale = 1.75;
-        this.setChefReaction('chef-cook', 'Pound the spices smoothly! Tap right when the ring hits the green sweet spot!');
+        this.poundReticle.setPosition(-32, -8).setScale(1).setVisible(true);
+        this.tweens.add({ targets: this.poundReticle, scale: { from: 0.9, to: 1.18 }, duration: 540, yoyo: true, repeat: -1 });
+        this.setChefReaction('chef-cook', 'Aim at the glowing target & pound smoothly when the ring hits green!');
       } else if (cfg.mode === 'stir') {
+        const activeHeat = this.getActiveHeatTarget(cfg);
         this.swirlGuideRing.setVisible(!cfg.flames || this.stoveOn);
         this.swirlGuideRing.setAlpha(1);
         this.setChefReaction(
           cfg.flames && !this.stoveOn ? 'chef-guide' : 'chef-cook',
           cfg.flames && !this.stoveOn
-            ? `Click the Stove Knob to ignite, then dial to ${cfg.targetLabel || 'target heat'} & stir!`
-            : `Keep stirring steadily and hold the heat inside ${cfg.targetLabel || 'the green zone'}!`
+            ? `Ignite the burner, dial to ${activeHeat.targetLabel}, and swirl smoothly in circles!`
+            : `Keep swirling in circles and hold the heat inside ${activeHeat.targetLabel}!`
         );
       } else if (cfg.mode === 'finish') {
         this.setChefReaction(
           'chef-guide',
           cfg.vessel === 'plate' || cfg.vessel === 'mug'
-            ? 'Press & HOLD to pour, then release right inside the Golden Zone!'
-            : 'Finishing touches! Get this warm Sulawesi dish ready to serve!'
+            ? 'First, HOLD to pour into the Golden Zone — then add the 3 final garnishes!'
+            : cfg.vessel === 'pack'
+            ? 'Swipe rapidly LEFT ↔ RIGHT across the basket to shake off excess oil!'
+            : 'Click or swipe each empty mold slot, then polish & chill the chocolate bar!'
         );
       }
 
       if (cfg.flames && cfg.targetHeat != null) {
+        const activeHeat = this.getActiveHeatTarget(cfg);
         this.heatGaugeGroup.setVisible(true);
-        const zoneY = 78 - ((cfg.targetHeat / 100) * 148);
-        const zoneH = ((cfg.heatTolerance || 18) * 2 / 100) * 148;
+        const zoneY = 78 - ((activeHeat.targetHeat / 100) * 148);
+        const zoneH = (activeHeat.tol * 2 / 100) * 148;
         this.heatZoneRect.setPosition(0, zoneY).setSize(18, zoneH);
         this.flamesLayer.setVisible(this.stoveOn);
         this.flameHalo.setVisible(this.stoveOn);
@@ -1208,22 +1239,33 @@ export class KitchenScene extends Phaser.Scene {
           this.toolContainer.setPosition(-28, -60).setRotation(0.12);
           const preview = this.add.image(0, -4, this.dish.iconKey);
           preview.setScale(132 / (Math.max(preview.width, preview.height) || 120));
-          preview.setAlpha(0.32);
+          preview.setAlpha(this.phaseProgress >= 50 ? 0.96 : 0.32);
           this.contentsLayer.add(preview);
           this.pourPlatingImg = preview;
 
-          this.pourGroup.setVisible(true);
-          this.pourFillRect.setDisplaySize(18, 2);
-          this.pourFillRect.setFillStyle(0x175743);
-          this.pourStatusTxt.setText('0%').setColor('#175743');
+          if (this.phaseProgress >= 50 && cfg.garnishes?.length) {
+            this.pourCompletedStage = true;
+            this.initFinishGarnishes(cfg.garnishes);
+            this.pourCueTxt.setPosition(this.workbenchCenter.x, this.workbenchCenter.y + 88);
+            this.pourCueTxt
+              .setText(`Step 2/2: TAP all ${cfg.garnishes.length} garnishes to plate!`)
+              .setColor('#0F3D2E')
+              .setBackgroundColor('#E4F5EC')
+              .setVisible(true);
+          } else {
+            this.pourGroup.setVisible(true);
+            this.pourFillRect.setDisplaySize(18, 2);
+            this.pourFillRect.setFillStyle(0x175743);
+            this.pourStatusTxt.setText('0%').setColor('#175743');
 
-          this.pourCueTxt.setPosition(this.workbenchCenter.x, this.workbenchCenter.y + 84);
-          this.pourCueTxt
-            .setText('PRESS & HOLD the button below (or bowl) → Release in the GOLD ZONE!')
-            .setColor('#0F3D2E')
-            .setBackgroundColor('#E4F5EC')
-            .setVisible(true);
-          this.toastText.setText(`Press & HOLD the Pour button (bottom right) and release in the Gold Zone!`);
+            this.pourCueTxt.setPosition(this.workbenchCenter.x, this.workbenchCenter.y + 84);
+            this.pourCueTxt
+              .setText('Step 1/2: HOLD button (or bowl) → Release in GOLD ZONE!')
+              .setColor('#0F3D2E')
+              .setBackgroundColor('#E4F5EC')
+              .setVisible(true);
+          }
+          this.toastText.setText(cfg.instruction);
           this.toastText.setColor('#0F3D2E');
         } else if (cfg.vessel === 'mold') {
           this.toolContainer.setPosition(-57, -62).setRotation(-0.18);
@@ -1231,7 +1273,26 @@ export class KitchenScene extends Phaser.Scene {
           const prefilled = this.moldCellsFilled.filter(Boolean).length;
           this.pourCueTxt.setPosition(this.workbenchCenter.x, this.workbenchCenter.y + 84);
           this.pourCueTxt
-            .setText(`CLICK or SWIPE each empty mold slot (${prefilled}/6 filled)`)
+            .setText(
+              prefilled < 6
+                ? `Step 1/2: CLICK or SWIPE each empty mold slot (${prefilled}/6 filled)`
+                : `Step 2/2: SWIPE LEFT ↔ RIGHT to polish & chill gloss!`
+            )
+            .setColor('#0F3D2E')
+            .setBackgroundColor('#E4F5EC')
+            .setVisible(true);
+          this.toastText.setText(cfg.instruction);
+          this.toastText.setColor('#0F3D2E');
+        } else if (cfg.vessel === 'pack') {
+          for (let p = 0; p < 12; p++) {
+            const ang = (p / 12) * Math.PI * 2;
+            const dot = this.add.ellipse(Math.cos(ang) * (18 + (p % 3) * 14), Math.sin(ang) * (8 + (p % 2) * 8) + 6, 13, 9, p % 2 === 0 ? 0xd98e04 : 0xe5a224);
+            dot.setStrokeStyle(1, 0x8c5b1a, 0.85);
+            this.contentsLayer.add(dot);
+          }
+          this.pourCueTxt.setPosition(this.workbenchCenter.x, this.workbenchCenter.y + 84);
+          this.pourCueTxt
+            .setText('SWIPE BACK & FORTH LEFT ↔ RIGHT across the basket to drain oil!')
             .setColor('#0F3D2E')
             .setBackgroundColor('#E4F5EC')
             .setVisible(true);
@@ -1516,21 +1577,36 @@ export class KitchenScene extends Phaser.Scene {
       this.isDraggingArena = true;
       this.lastPointerAngle = Math.atan2(ptr.y - this.workbenchCenter.y, ptr.x - this.workbenchCenter.x);
       this.stirAccum = 0;
-      this.advanceStir(8);
+      this.advanceStir(3);
     } else if (cfg.mode === 'finish') {
       if (cfg.vessel === 'plate' || cfg.vessel === 'mug') {
-        this.isHoldingPour = true;
-      } else if (cfg.vessel === 'mold') {
-        const slot = this.findMoldSlotAt(ptr.x, ptr.y);
-        if (slot >= 0 && !this.moldCellsFilled[slot]) {
-          this.pourMoldCell(slot);
+        if (!this.pourCompletedStage) {
+          this.isHoldingPour = true;
         } else {
-          this.pourNextEmptyMoldCell();
+          const gIdx = this.findGarnishAt(ptr.x, ptr.y);
+          if (gIdx >= 0 && !this.garnishesPlaced[gIdx]) {
+            this.placeGarnish(gIdx);
+          } else {
+            this.placeNextGarnish();
+          }
+        }
+      } else if (cfg.vessel === 'mold') {
+        if (this.moldCellsFilled.filter(Boolean).length < 6) {
+          const slot = this.findMoldSlotAt(ptr.x, ptr.y);
+          if (slot >= 0 && !this.moldCellsFilled[slot]) {
+            this.pourMoldCell(slot);
+          } else {
+            this.pourNextEmptyMoldCell();
+          }
+        } else {
+          this.lastSwipeX = ptr.x;
+          this.swipeAccum = 0;
+          this.advanceMoldPolish(1);
         }
       } else {
         this.lastSwipeX = ptr.x;
         this.swipeAccum = 0;
-        this.advanceFinishAction(18);
+        this.triggerPackShake(this.lastSwipeDir === 1 ? -1 : 1, 7);
       }
     }
   }
@@ -1552,32 +1628,54 @@ export class KitchenScene extends Phaser.Scene {
       this.toolContainer.setRotation(Math.cos(ang) * 0.25);
 
       this.stirAccum += Math.abs(diff);
-      if (this.stirAccum >= 0.65) {
+      if (this.stirAccum >= 0.55) {
         this.stirAccum = 0;
-        this.advanceStir(9);
+        this.advanceStir(5);
       }
     } else if (cfg.mode === 'finish' && cfg.vessel === 'mold') {
-      const hoverSlot = this.findMoldSlotAt(ptr.x, ptr.y);
-      this.moldCellVisuals.forEach((cell) => {
-        if (this.moldCellsFilled[cell.slotIdx]) return;
-        if (cell.slotIdx === hoverSlot) {
-          cell.ring.setStrokeStyle(2.5, 0xf7c957, 1).setFillStyle(0xf7c957, 0.24);
-        } else {
-          cell.ring.setStrokeStyle(2, 0xd98e04, 0.78).setFillStyle(0xf7c957, 0.1);
+      const filledTotal = this.moldCellsFilled.filter(Boolean).length;
+      if (filledTotal < 6) {
+        const hoverSlot = this.findMoldSlotAt(ptr.x, ptr.y);
+        this.moldCellVisuals.forEach((cell) => {
+          if (this.moldCellsFilled[cell.slotIdx]) return;
+          if (cell.slotIdx === hoverSlot) {
+            cell.ring.setStrokeStyle(2.5, 0xf7c957, 1).setFillStyle(0xf7c957, 0.24);
+          } else {
+            cell.ring.setStrokeStyle(2, 0xd98e04, 0.78).setFillStyle(0xf7c957, 0.1);
+          }
+        });
+        if (ptr.isDown && hoverSlot >= 0 && !this.moldCellsFilled[hoverSlot]) {
+          this.pourMoldCell(hoverSlot);
         }
-      });
-      if (ptr.isDown && hoverSlot >= 0 && !this.moldCellsFilled[hoverSlot]) {
-        this.pourMoldCell(hoverSlot);
+      } else if (ptr.isDown) {
+        if (this.lastSwipeX === null) this.lastSwipeX = ptr.x;
+        const deltaX = ptr.x - this.lastSwipeX;
+        this.lastSwipeX = ptr.x;
+        this.swipeAccum += Math.abs(deltaX);
+        this.toolContainer.setPosition(Phaser.Math.Clamp(ptr.x - this.workbenchCenter.x, -76, 76), -44);
+        this.toolContainer.setRotation(Phaser.Math.Clamp(deltaX * 0.02, -0.35, 0.35));
+        if (this.swipeAccum >= 52) {
+          this.swipeAccum = 0;
+          this.advanceMoldPolish(1);
+        }
       }
     } else if (cfg.mode === 'finish' && ptr.isDown && cfg.vessel === 'pack') {
       if (this.lastSwipeX === null) this.lastSwipeX = ptr.x;
-      const dx = Math.abs(ptr.x - this.lastSwipeX);
+      const deltaX = ptr.x - this.lastSwipeX;
       this.lastSwipeX = ptr.x;
-      this.swipeAccum += dx;
-      this.toolContainer.setPosition(Phaser.Math.Clamp(ptr.x - this.workbenchCenter.x, -48, 48), -46);
-      if (this.swipeAccum >= 38) {
+      this.toolContainer.setPosition(Phaser.Math.Clamp(ptr.x - this.workbenchCenter.x, -56, 56), -46);
+      if (Math.abs(deltaX) >= 16) {
+        const dir: -1 | 1 = deltaX > 0 ? 1 : -1;
+        if (dir !== this.lastSwipeDir) {
+          this.triggerPackShake(dir, 9);
+          this.swipeAccum = 0;
+          return;
+        }
+      }
+      this.swipeAccum += Math.abs(deltaX);
+      if (this.swipeAccum >= 56) {
         this.swipeAccum = 0;
-        this.advanceFinishAction(14);
+        this.triggerPackShake(deltaX >= 0 ? 1 : -1, 6);
       }
     }
   }
@@ -1678,9 +1776,32 @@ export class KitchenScene extends Phaser.Scene {
       return;
     }
     if (cfg.mode === 'pound') this.executePoundHit();
-    else if (cfg.mode === 'stir') this.advanceStir(16);
-    else if (cfg.vessel === 'mold') this.pourNextEmptyMoldCell();
-    else this.advanceFinishAction(24);
+    else if (cfg.mode === 'stir') this.advanceStir(6);
+    else if (cfg.vessel === 'plate' || cfg.vessel === 'mug') {
+      if (this.pourCompletedStage) this.placeNextGarnish();
+    } else if (cfg.vessel === 'mold') {
+      if (this.moldCellsFilled.filter(Boolean).length < 6) this.pourNextEmptyMoldCell();
+      else this.advanceMoldPolish(1);
+    } else if (cfg.vessel === 'pack') {
+      this.triggerPackShake(this.lastSwipeDir === 1 ? -1 : 1, 7);
+    } else this.advanceFinishAction(14);
+  }
+
+  private getActiveHeatTarget(cfg?: CookingPhaseDef | null): {
+    targetHeat: number;
+    targetLabel: string;
+    heatGuide: string;
+    tol: number;
+    isStage2: boolean;
+  } {
+    const isStage2 = Boolean(cfg?.midHeat != null && this.phaseProgress >= 50);
+    return {
+      targetHeat: isStage2 ? (cfg!.midHeat as number) : (cfg?.targetHeat ?? 55),
+      targetLabel: isStage2 ? (cfg?.midLabel || 'Stage 2 Heat') : (cfg?.targetLabel || 'Med Heat'),
+      heatGuide: isStage2 ? (cfg?.midGuide || cfg?.heatGuide || '') : (cfg?.heatGuide || ''),
+      tol: cfg?.heatTolerance ?? 16,
+      isStage2
+    };
   }
 
   private executePoundHit(): void {
@@ -1697,12 +1818,17 @@ export class KitchenScene extends Phaser.Scene {
     sfx.pound(isPerfect);
     this.cameras.main.shake(90, isPerfect ? 0.004 : 0.002);
 
-    // Pestle slam animation
+    const poundOffsets = [-32, 0, 32];
+    const tx = poundOffsets[this.poundTargetIdx % poundOffsets.length];
+
+    // Pestle slams into the targeted spice cluster inside the mortar
+    this.tweens.killTweensOf(this.toolContainer);
+    this.toolContainer.setPosition(tx, -54);
     this.tweens.add({
       targets: this.toolContainer,
       y: -18,
       scaleY: 1.08,
-      duration: 90,
+      duration: 95,
       yoyo: true,
       ease: 'Cubic.easeIn'
     });
@@ -1714,46 +1840,73 @@ export class KitchenScene extends Phaser.Scene {
       yoyo: true
     });
 
-    // Bounce all spices inside the cobek realistically on each pestle impact!
+    // Advance target reticle to the next spice spot
+    this.poundTargetIdx = (this.poundTargetIdx + 1) % poundOffsets.length;
+    this.tweens.add({
+      targets: this.poundReticle,
+      x: poundOffsets[this.poundTargetIdx],
+      duration: 180,
+      ease: 'Cubic.easeOut'
+    });
+
+    const inc = isPerfect ? 14 : 7;
+    this.phaseProgress = Math.min(100, this.phaseProgress + inc);
+    const crushRatio = this.phaseProgress / 100;
+
+    // Bounce & flatten spice chunks into creamy ground paste inside the vessel
     this.contentsLayer.list.forEach((child, i) => {
       const container = child as Phaser.GameObjects.Container;
       const baseY = (container.getData('homeY') as number) ?? container.y;
+      const baseScale = Math.max(0.52, 1 - crushRatio * 0.46);
       container.y = baseY;
       this.tweens.add({
         targets: container,
         y: baseY - 10 - (i % 2) * 3,
-        scale: 1.12,
+        scale: baseScale + 0.14,
         duration: 85,
         yoyo: true,
-        ease: 'Cubic.easeOut'
+        ease: 'Cubic.easeOut',
+        onComplete: () => container.setScale(baseScale)
       });
     });
 
-    // Expanding shockwave
-    const wave = this.add.circle(this.workbenchCenter.x, this.workbenchCenter.y - 10, 32, 0xd98e04, 0).setStrokeStyle(3, isPerfect ? 0x2c9b76 : 0xd98e04, 0.95);
+    // Gradually expand rich ground spice paste pool in the cobek/mortar
+    if (crushRatio > 0.12) {
+      const pasteW = 48 + crushRatio * 84;
+      const pasteH = 20 + crushRatio * 28;
+      this.liquidGfx.fillStyle(cfg.fillColor, 0.25 + crushRatio * 0.52);
+      this.liquidGfx.fillEllipse(0, -2, pasteW, pasteH);
+      this.liquidGfx.fillStyle(0xfffdf7, 0.14);
+      this.liquidGfx.fillEllipse(-12, -5, pasteW * 0.45, pasteH * 0.35);
+    }
+
+    // Expanding shockwave at the active spot
+    const wave = this.add.circle(this.workbenchCenter.x + tx, this.workbenchCenter.y - 10, 28, 0xd98e04, 0).setStrokeStyle(3, isPerfect ? 0x2c9b76 : 0xd98e04, 0.95);
     this.tweens.add({
       targets: wave,
-      scale: 2.3,
+      scale: 2.1,
       alpha: 0,
-      duration: 380,
+      duration: 360,
       onComplete: () => wave.destroy()
     });
 
     this.spiceEmitter.setParticleTint(cfg.particleColors);
-    this.spiceEmitter.explode(isPerfect ? 14 : 7, this.workbenchCenter.x, this.workbenchCenter.y - 12);
+    this.spiceEmitter.explode(isPerfect ? 13 : 6, this.workbenchCenter.x + tx, this.workbenchCenter.y - 12);
 
-    const inc = isPerfect ? 28 : 15;
-    this.phaseProgress = Math.min(100, this.phaseProgress + inc);
     this.updateProgressBar();
-    this.addArcadeScore(isPerfect ? 160 : 80, isPerfect ? 'PERFECT!' : '');
-    this.setChefReaction(
-      isPerfect ? 'chef-happy' : 'chef-cook',
-      isPerfect ? 'Spot-on crush! That rich spice aroma is coming right out!' : 'Good! Keep pounding right on the green ring!'
-    );
+    this.addArcadeScore(isPerfect ? 150 : 75, isPerfect ? 'PERFECT!' : '');
+    const stageText =
+      this.phaseProgress < 35
+        ? 'Coarse crush started! Keep pounding on the glowing green ring!'
+        : this.phaseProgress < 75
+        ? 'Spice oils releasing nicely! Crush across all clusters!'
+        : 'Almost silky smooth! Finish the final aromatic pounds!';
+    this.setChefReaction(isPerfect ? 'chef-happy' : 'chef-cook', stageText);
+    this.toastText.setText(stageText);
 
     this.spawnCallout(
-      isPerfect ? `🌟 PERFECT! +${inc}%` : `GOOD +${inc}%`,
-      this.workbenchCenter.x,
+      isPerfect ? `★ PERFECT! +${inc}%` : `GOOD +${inc}%`,
+      this.workbenchCenter.x + tx,
       this.workbenchCenter.y - 78,
       isPerfect ? '#175743' : '#D98E04'
     );
@@ -1770,9 +1923,9 @@ export class KitchenScene extends Phaser.Scene {
     if (cfg.flames && !this.stoveOn) {
       sfx.pickWrong();
       this.tweens.add({ targets: this.vesselContainer, x: this.workbenchCenter.x + 5, duration: 55, yoyo: true, repeat: 1 });
-      this.setChefReaction('chef-oops', 'Burner is still OFF! Click the Stove Knob to light the flame first!');
-      this.spawnCallout('⚡ Turn on burner first!', this.workbenchCenter.x, this.workbenchCenter.y - 78, '#B8522E');
-      this.toastText.setText('Burner is OFF! Click the Stove Knob ("Click!") first to ignite the flame.');
+      this.setChefReaction('chef-oops', 'Burner is still OFF! Click Turn ON on the stove panel first!');
+      this.spawnCallout('TURN ON BURNER FIRST!', this.workbenchCenter.x, this.workbenchCenter.y - 78, '#B8522E');
+      this.toastText.setText('Burner is OFF! Click Turn ON first to ignite the flame.');
       this.toastText.setColor('#8F2D12');
       return;
     }
@@ -1784,11 +1937,11 @@ export class KitchenScene extends Phaser.Scene {
     // Animated glossy concentric swirl ripples inside the cooking liquid
     this.swirlGfx.clear();
     const sy = cfg.flames ? -12 : -2;
-    this.swirlGfx.lineStyle(2.5, 0xfffdf7, 0.42);
+    this.swirlGfx.lineStyle(2.5, 0xfffdf7, 0.45);
     this.swirlGfx.beginPath();
     this.swirlGfx.arc(0, sy, 36, this.swirlRotation, this.swirlRotation + Math.PI * 1.15);
     this.swirlGfx.strokePath();
-    this.swirlGfx.lineStyle(2, 0xf7c957, 0.36);
+    this.swirlGfx.lineStyle(2, 0xf7c957, 0.4);
     this.swirlGfx.beginPath();
     this.swirlGfx.arc(0, sy, 22, -this.swirlRotation * 1.2, -this.swirlRotation * 1.2 + Math.PI * 0.95);
     this.swirlGfx.strokePath();
@@ -1796,12 +1949,12 @@ export class KitchenScene extends Phaser.Scene {
     // Gently orbit ingredient chips while stirring
     this.contentsLayer.setRotation(Math.sin(this.swirlRotation) * 0.08);
 
+    const activeHeat = this.getActiveHeatTarget(cfg);
     let mult = 1.0;
     let inSweetSpot = true;
     if (cfg.flames && cfg.targetHeat != null) {
-      const tol = cfg.heatTolerance || 18;
-      inSweetSpot = Math.abs(this.currentHeat - cfg.targetHeat) <= tol;
-      mult = inSweetSpot ? 1.6 : 0.72;
+      inSweetSpot = Math.abs(this.currentHeat - activeHeat.targetHeat) <= activeHeat.tol;
+      mult = inSweetSpot ? 1.45 : 0.45;
     }
 
     if (this.sizzleCooldown <= 0) {
@@ -1809,23 +1962,43 @@ export class KitchenScene extends Phaser.Scene {
       this.sizzleCooldown = 120;
     }
 
-    const inc = Math.round(baseInc * mult);
+    const inc = Math.max(1, Math.round(baseInc * mult));
     const prevBucket = Math.floor(this.phaseProgress / 25);
     this.phaseProgress = Math.min(100, this.phaseProgress + inc);
     const newBucket = Math.floor(this.phaseProgress / 25);
     if (this.phaseProgress >= 18) this.swirlGuideRing.setVisible(false);
-    this.addArcadeScore(inSweetSpot ? 90 : 40);
-    if (inSweetSpot) {
-      this.setChefReaction('chef-cook', 'Smells amazing! Keep stirring evenly until cooked through!');
-    } else if (cfg.flames && cfg.targetHeat != null) {
+
+    // Non-heated Kacang batter toss builds visible crispy golden glaze in bowl
+    if (!cfg.flames && cfg.vessel === 'bowl') {
+      const coat = this.phaseProgress / 100;
+      this.liquidGfx.fillStyle(cfg.fillColor, 0.14 + coat * 0.45);
+      this.liquidGfx.fillEllipse(0, 6, 86 + coat * 46, 34 + coat * 20);
+    }
+
+    // Dynamic mid-cook temperature shift at 50%!
+    if (cfg.flames && cfg.midHeat != null && this.phaseProgress >= 50 && !this.heatMidAnnounced) {
+      this.heatMidAnnounced = true;
+      const newZoneY = 78 - (cfg.midHeat / 100) * 148;
+      this.tweens.add({ targets: this.heatZoneRect, y: newZoneY, duration: 400, ease: 'Cubic.easeOut' });
+      sfx.knobClick(cfg.midHeat);
+      sfx.tone(720, 0.14, 'triangle', 0.1);
+      this.spawnCallout(`CHANGE HEAT → ${cfg.midLabel || 'NEW ZONE'}!`, this.workbenchCenter.x, this.workbenchCenter.y - 84, '#0F3D2E');
+      this.toastText.setText(cfg.midGuide || `Halfway cooked! Now adjust burner to ${cfg.midLabel}!`);
+      this.toastText.setColor('#0F3D2E');
+      this.setChefReaction('chef-guide', cfg.midGuide || `Great! Now shift flame to ${cfg.midLabel} and keep swirling!`);
+      this.renderDomHud(true);
+    } else if (inSweetSpot) {
+      this.setChefReaction('chef-cook', `Aroma rising! Keep swirling smoothly at ${activeHeat.targetLabel}!`);
+    } else if (cfg.flames) {
       this.setChefReaction(
         'chef-oops',
-        this.currentHeat < cfg.targetHeat
-          ? `Flame is too low! Turn it up to ${cfg.targetLabel || 'Target'}!`
-          : `Whoa, flame is too high! Turn it down to ${cfg.targetLabel || 'Target'}!`
+        this.currentHeat < activeHeat.targetHeat
+          ? `Flame is too low! Turn it up to ${activeHeat.targetLabel}!`
+          : `Flame is too high! Turn it down to ${activeHeat.targetLabel}!`
       );
     }
 
+    this.addArcadeScore(inSweetSpot ? 75 : 30);
     this.tweens.add({ targets: this.vesselContainer, angle: { from: -2, to: 2 }, duration: 90, yoyo: true });
     this.spiceEmitter.setParticleTint(cfg.particleColors);
     this.spiceEmitter.explode(inSweetSpot ? 7 : 3, this.workbenchCenter.x, this.workbenchCenter.y - 12);
@@ -1833,9 +2006,9 @@ export class KitchenScene extends Phaser.Scene {
     if (newBucket > prevBucket || this.phaseProgress === 100) {
       const word = inSweetSpot
         ? cfg.callouts[newBucket % cfg.callouts.length]
-        : this.currentHeat < (cfg.targetHeat || 55)
-        ? '❄️ BOOST HEAT!'
-        : '🔥 TOO HOT!';
+        : this.currentHeat < activeHeat.targetHeat
+        ? '▲ BOOST HEAT!'
+        : '▼ LOWER HEAT!';
       this.spawnCallout(word, this.workbenchCenter.x, this.workbenchCenter.y - 78, inSweetSpot ? '#175743' : '#B8522E');
     }
 
@@ -1850,32 +2023,52 @@ export class KitchenScene extends Phaser.Scene {
     this.isHoldingPour = false;
     this.pourStreamGfx.clear();
     this.toolContainer.setRotation(0.12);
+    const cfg = this.dish.step4;
     const hitSweet = this.pourLevel >= 74 && this.pourLevel <= 97;
     if (hitSweet) {
       this.perfectHits++;
-      this.phaseProgress = 100;
-      this.updateProgressBar();
-      this.pourCueTxt.setVisible(false);
-      this.pourStatusTxt.setText('PERFECT! ★').setColor('#0F3D2E');
       sfx.pourSplash();
-      this.addArcadeScore(250, 'PERFECT!');
-      this.setChefReaction('chef-happy', 'Perfection! That broth pour looks balanced and mouthwatering!');
-      this.spawnCallout('★ PERFECT POUR!', this.workbenchCenter.x, this.workbenchCenter.y - 78, '#175743');
-      this.spiceEmitter.setParticleTint(this.dish.step4.particleColors);
-      this.spiceEmitter.explode(16, this.workbenchCenter.x, this.workbenchCenter.y - 10);
-      this.completeCurrentPhase();
+      this.addArcadeScore(220, 'PERFECT!');
+      this.spiceEmitter.setParticleTint(cfg.particleColors);
+      this.spiceEmitter.explode(14, this.workbenchCenter.x, this.workbenchCenter.y - 10);
+
+      if (cfg.garnishes && cfg.garnishes.length > 0) {
+        this.pourCompletedStage = true;
+        this.pourGroup.setVisible(false);
+        this.phaseProgress = 50;
+        this.updateProgressBar();
+        this.initFinishGarnishes(cfg.garnishes);
+        this.pourCueTxt.setPosition(this.workbenchCenter.x, this.workbenchCenter.y + 88);
+        this.pourCueTxt
+          .setText(`Step 2/2: TAP all ${cfg.garnishes.length} garnishes around the bowl (0/${cfg.garnishes.length})`)
+          .setColor('#0F3D2E')
+          .setBackgroundColor('#E4F5EC')
+          .setVisible(true);
+        this.toastText.setText('Broth poured cleanly! Now tap all 3 garnishes to plate the dish!');
+        this.setChefReaction('chef-happy', 'Spot-on pour! Now place the 3 traditional garnishes onto the dish!');
+        this.spawnCallout('★ POUR SET! ADD GARNISH!', this.workbenchCenter.x, this.workbenchCenter.y - 78, '#175743');
+        this.renderDomHud(true);
+      } else {
+        this.phaseProgress = 100;
+        this.updateProgressBar();
+        this.pourCueTxt.setVisible(false);
+        this.pourStatusTxt.setText('PERFECT! ★').setColor('#0F3D2E');
+        this.setChefReaction('chef-happy', 'Perfection! That broth pour looks balanced and mouthwatering!');
+        this.spawnCallout('★ PERFECT POUR!', this.workbenchCenter.x, this.workbenchCenter.y - 78, '#175743');
+        this.completeCurrentPhase();
+      }
     } else if (this.pourLevel > 97) {
-      this.pourLevel = 32;
-      this.pourFillRect.setDisplaySize(18, Math.max(2, (32 / 100) * 148));
+      this.pourLevel = 28;
+      this.pourFillRect.setDisplaySize(18, Math.max(2, (28 / 100) * 148));
       this.pourFillRect.setFillStyle(0x175743);
-      if (this.pourPlatingImg) this.pourPlatingImg.setAlpha(0.5);
+      if (this.pourPlatingImg) this.pourPlatingImg.setAlpha(0.45);
       this.pourStatusTxt.setText('SPILLED!').setColor('#B8522E');
       this.pourCueTxt.setText('Overflowed! HOLD again and release inside the Gold Zone').setColor('#8F2D12').setBackgroundColor('#FBE9E2');
       sfx.pickWrong();
       this.setChefReaction('chef-oops', 'Oops, it spilled! Hold gently and release right inside the Gold Zone!');
       this.spawnCallout('✗ SPILLED! Try again', this.workbenchCenter.x, this.workbenchCenter.y - 78, '#B8522E');
     } else {
-      this.phaseProgress = Math.max(this.phaseProgress, Math.round(this.pourLevel));
+      this.phaseProgress = Math.max(this.phaseProgress, Math.round((this.pourLevel / 100) * 44));
       this.updateProgressBar();
       this.pourStatusTxt.setText(`${Math.round(this.pourLevel)}%`).setColor('#175743');
       this.setChefReaction('chef-guide', 'Almost there! Hold a little longer to reach the Gold Zone!');
@@ -1884,6 +2077,198 @@ export class KitchenScene extends Phaser.Scene {
         .setColor('#8A5800')
         .setBackgroundColor('#FDF6E4');
       this.spawnCallout('Hold to Gold Zone!', this.workbenchCenter.x, this.workbenchCenter.y - 78, '#D98E04');
+    }
+  }
+
+  private initFinishGarnishes(garnishes: Array<{ id: string; label: string; color: number }>): void {
+    this.garnishGroup.removeAll(true);
+    this.garnishGroup.setVisible(true);
+    this.garnishesPlaced = garnishes.map(() => false);
+    this.garnishVisuals = [];
+
+    const positions = [
+      { cx: -102, cy: -50 },
+      { cx: 102, cy: -50 },
+      { cx: 0, cy: 52 }
+    ];
+
+    garnishes.forEach((gItem, idx) => {
+      const pos = positions[idx % positions.length];
+      const chip = this.add.container(pos.cx, pos.cy);
+      const pill = this.add.graphics();
+      pill.fillStyle(0xfffdf7, 0.98);
+      pill.lineStyle(2.5, gItem.color, 1);
+      pill.fillRoundedRect(-52, -16, 104, 32, 16);
+      pill.strokeRoundedRect(-52, -16, 104, 32, 16);
+      const dot = this.add.circle(-35, 0, 6.5, gItem.color, 1);
+      const txt = this.add
+        .text(8, 0, gItem.label, {
+          fontFamily: 'Plus Jakarta Sans, sans-serif',
+          fontSize: '10.5px',
+          fontStyle: 'bold',
+          color: '#2B180D'
+        })
+        .setOrigin(0.5);
+      txt.setResolution(2);
+      chip.add([pill, dot, txt]);
+
+      this.tweens.add({
+        targets: chip,
+        y: pos.cy - 4,
+        duration: 720,
+        delay: idx * 110,
+        yoyo: true,
+        repeat: -1,
+        ease: 'Sine.easeInOut'
+      });
+
+      this.garnishGroup.add(chip);
+      this.garnishVisuals.push({ cx: pos.cx, cy: pos.cy, chip, idx });
+    });
+  }
+
+  private findGarnishAt(pointerX: number, pointerY: number): number {
+    const lx = pointerX - this.workbenchCenter.x;
+    const ly = pointerY - this.workbenchCenter.y;
+    for (let i = 0; i < this.garnishVisuals.length; i++) {
+      const g = this.garnishVisuals[i];
+      if (!this.garnishesPlaced[g.idx] && Math.abs(lx - g.cx) <= 56 && Math.abs(ly - g.cy) <= 22) {
+        return g.idx;
+      }
+    }
+    return -1;
+  }
+
+  private placeNextGarnish(): void {
+    const nextIdx = this.garnishesPlaced.findIndex((p) => !p);
+    if (nextIdx >= 0) this.placeGarnish(nextIdx);
+  }
+
+  private placeGarnish(idx: number): void {
+    if (this.transitioning || this.dishFinished || idx < 0 || idx >= this.garnishesPlaced.length || this.garnishesPlaced[idx]) return;
+    const gVisual = this.garnishVisuals[idx];
+    const gDef = this.dish.step4.garnishes?.[idx];
+    if (!gVisual || !gDef) return;
+
+    this.garnishesPlaced[idx] = true;
+    const placedCount = this.garnishesPlaced.filter(Boolean).length;
+    const totalCount = this.garnishesPlaced.length;
+
+    this.tweens.killTweensOf(gVisual.chip);
+    this.tweens.add({
+      targets: gVisual.chip,
+      x: (idx - 1) * 16,
+      y: -8,
+      scale: 0.45,
+      alpha: 0,
+      duration: 280,
+      ease: 'Back.easeIn'
+    });
+
+    sfx.pickCorrect(placedCount);
+    this.time.delayedCall(120, () => sfx.pourSplash());
+    this.tweens.add({ targets: this.vesselContainer, scaleY: 0.96, scaleX: 1.03, duration: 80, yoyo: true });
+    this.spiceEmitter.setParticleTint([gDef.color, 0xf7c957, 0xfffdf7]);
+    this.spiceEmitter.explode(10, this.workbenchCenter.x, this.workbenchCenter.y - 6);
+    this.addArcadeScore(140);
+    this.spawnCallout(`+ ${gDef.label.toUpperCase()}!`, this.workbenchCenter.x, this.workbenchCenter.y - 72, '#175743');
+
+    this.phaseProgress = Math.min(100, 50 + Math.round((placedCount / totalCount) * 50));
+    this.updateProgressBar();
+    this.pourCueTxt.setText(
+      placedCount < totalCount
+        ? `Step 2/2: TAP remaining garnishes (${placedCount}/${totalCount} placed)`
+        : 'All garnishes plated neatly!'
+    );
+    this.toastText.setText(
+      placedCount < totalCount
+        ? `Added ${gDef.label}! Place the remaining ${totalCount - placedCount} garnish${totalCount - placedCount === 1 ? '' : 'es'}.`
+        : `Beautifully plated with all ${totalCount} Sulawesi garnishes!`
+    );
+    this.setChefReaction(
+      placedCount === totalCount ? 'chef-happy' : 'chef-cook',
+      placedCount === totalCount ? 'Looks restaurant-worthy! Ready to serve!' : `Lovely! Add ${totalCount - placedCount} more garnish!`
+    );
+    this.renderDomHud(true);
+
+    if (placedCount >= totalCount) {
+      this.time.delayedCall(340, () => this.completeCurrentPhase());
+    }
+  }
+
+  private triggerPackShake(dir: -1 | 1, inc: number): void {
+    const cfg = this.dish.step4;
+    if (this.transitioning || this.dishFinished || cfg.vessel !== 'pack') return;
+
+    this.lastSwipeDir = dir;
+    this.packDrainCount++;
+
+    sfx.pourTick(this.phaseProgress / 100);
+    sfx.tone(440 + this.packDrainCount * 22, 0.065, 'triangle', 0.08);
+    this.tweens.killTweensOf(this.vesselContainer);
+    this.tweens.add({
+      targets: this.vesselContainer,
+      x: this.workbenchCenter.x + dir * 13,
+      angle: dir * 3.5,
+      duration: 85,
+      yoyo: true,
+      ease: 'Cubic.easeOut',
+      onComplete: () => {
+        this.vesselContainer.setPosition(this.workbenchCenter.x, this.workbenchCenter.y).setAngle(0);
+      }
+    });
+
+    // Bounce crunchy peanuts inside the strainer basket & drop tiny golden oil droplets down
+    this.contentsLayer.list.forEach((child, i) => {
+      const dot = child as Phaser.GameObjects.Ellipse;
+      this.tweens.add({
+        targets: dot,
+        y: dot.y - 9 - (i % 3) * 3,
+        duration: 85,
+        yoyo: true,
+        ease: 'Quad.easeOut'
+      });
+    });
+    for (let d = 0; d < 2; d++) {
+      const oilDrop = this.add.circle(this.workbenchCenter.x + (Math.random() - 0.5) * 70, this.workbenchCenter.y + 18, 3.2, 0xf7c957, 0.85).setDepth(22);
+      this.tweens.add({
+        targets: oilDrop,
+        y: oilDrop.y + 42,
+        alpha: 0,
+        duration: 280,
+        onComplete: () => oilDrop.destroy()
+      });
+    }
+
+    this.spiceEmitter.setParticleTint(cfg.particleColors);
+    this.spiceEmitter.explode(6, this.workbenchCenter.x + dir * 18, this.workbenchCenter.y - 12);
+    this.addArcadeScore(95);
+
+    const prevBucket = Math.floor(this.phaseProgress / 34);
+    this.phaseProgress = Math.min(100, this.phaseProgress + inc);
+    const newBucket = Math.floor(this.phaseProgress / 34);
+    if (newBucket > prevBucket || this.phaseProgress >= 100) {
+      this.spawnCallout(dir > 0 ? 'TOSS RIGHT!' : 'TOSS LEFT!', this.workbenchCenter.x, this.workbenchCenter.y - 76, '#175743');
+    }
+
+    this.pourCueTxt.setText(
+      this.phaseProgress < 100
+        ? `SWIPE BACK & FORTH LEFT ↔ RIGHT (${this.phaseProgress}% drained)`
+        : 'Excess oil drained! Crispy Kacang Disko sealed!'
+    );
+    this.setChefReaction(
+      this.phaseProgress >= 100 ? 'chef-happy' : 'chef-cook',
+      this.phaseProgress < 45
+        ? 'Great rhythm! Shake briskly Left ↔ Right to toss off cooking oil!'
+        : this.phaseProgress < 85
+        ? 'Hear that crisp rattle! Keep tossing Left ↔ Right!'
+        : 'Light, dry, and super crunchy! Almost sealed!'
+    );
+
+    this.updateProgressBar();
+    this.renderDomHud(true);
+    if (this.phaseProgress >= 100) {
+      this.time.delayedCall(220, () => this.completeCurrentPhase());
     }
   }
 
@@ -2047,27 +2432,76 @@ export class KitchenScene extends Phaser.Scene {
       '#6A3D22'
     );
 
-    this.phaseProgress = Math.min(100, Math.round((filledCount / 6) * 100));
+    this.phaseProgress = Math.min(75, Math.round((filledCount / 6) * 75));
     this.updateProgressBar();
     this.pourCueTxt.setText(
       filledCount < 6
-        ? `CLICK or SWIPE each empty mold slot (${filledCount}/6 filled)`
-        : 'All 6 glossy Macoa chocolate squares poured & set!'
+        ? `Step 1/2: CLICK or SWIPE each empty mold slot (${filledCount}/6 filled)`
+        : 'Step 2/2: SWIPE LEFT ↔ RIGHT across the tray to chill & polish! (0/4)'
     );
     this.toastText.setText(
       filledCount < 6
         ? `Poured smooth melted cacao into mold slot ${filledCount} of 6!`
-        : 'All 6 Coklat Macoa bar squares poured & gleaming!'
+        : 'All 6 squares poured! Now swipe Left ↔ Right across the tray to chill mirror gloss!'
     );
     this.setChefReaction(
       'chef-cook',
       filledCount < 6
         ? `Smooth pour! Fill the remaining ${6 - filledCount} mold slot${6 - filledCount === 1 ? '' : 's'}!`
-        : 'Silky glossy perfection! All 6 Macoa squares are set!'
+        : 'Great pour! Now sweep across the mold Left ↔ Right 4 times to chill mirror gloss!'
+    );
+    if (filledCount >= 6) {
+      this.drawTool('spatula');
+    }
+    this.renderDomHud(true);
+  }
+
+  private advanceMoldPolish(stepInc: number): void {
+    if (this.transitioning || this.dishFinished || this.moldCellsFilled.filter(Boolean).length < 6) return;
+    this.moldPolishSweeps = Math.min(4, this.moldPolishSweeps + stepInc);
+    this.phaseProgress = Math.min(100, 75 + Math.round((this.moldPolishSweeps / 4) * 25));
+    this.updateProgressBar();
+
+    sfx.pourTick(0.75 + this.moldPolishSweeps * 0.06);
+    sfx.tone(620 + this.moldPolishSweeps * 55, 0.08, 'sine', 0.08);
+    this.spiceEmitter.setParticleTint([0xfffdf7, 0xd98e04, 0x175743]);
+    this.spiceEmitter.explode(10, this.workbenchCenter.x, this.workbenchCenter.y - 6);
+    this.addArcadeScore(115);
+
+    this.moldCellVisuals.forEach((cell, i) => {
+      this.tweens.add({
+        targets: cell.gloss,
+        alpha: { from: 0.3, to: 1 },
+        scaleX: { from: 0.9, to: 1.08 },
+        duration: 180,
+        delay: i * 25,
+        yoyo: true
+      });
+    });
+
+    this.spawnCallout(
+      this.moldPolishSweeps >= 4 ? 'MIRROR CHILLED!' : `CHILL POLISH ${this.moldPolishSweeps}/4`,
+      this.workbenchCenter.x,
+      this.workbenchCenter.y - 76,
+      '#175743'
+    );
+    this.pourCueTxt.setText(
+      this.moldPolishSweeps < 4
+        ? `Step 2/2: SWIPE LEFT ↔ RIGHT across tray to chill & polish (${this.moldPolishSweeps}/4)`
+        : 'All 6 glossy Macoa chocolate squares chilled & ready!'
+    );
+    this.toastText.setText(
+      this.moldPolishSweeps < 4
+        ? `Mirror-temper sweep ${this.moldPolishSweeps} of 4 — keep polishing across the mold!`
+        : 'All 6 Coklat Macoa bar squares gleaming with mirror temper!'
+    );
+    this.setChefReaction(
+      this.moldPolishSweeps >= 4 ? 'chef-happy' : 'chef-cook',
+      this.moldPolishSweeps >= 4 ? 'Crisp snap & mirror shine! Coklat Macoa is tempered!' : `Keep sweeping Left ↔ Right (${4 - this.moldPolishSweeps} left)!`
     );
     this.renderDomHud(true);
 
-    if (filledCount >= 6) {
+    if (this.moldPolishSweeps >= 4) {
       this.time.delayedCall(340, () => this.completeCurrentPhase());
     }
   }
@@ -2224,6 +2658,10 @@ export class KitchenScene extends Phaser.Scene {
     this.moldGroup.setVisible(false);
     this.moldGroup.removeAll(true);
     this.moldCellVisuals = [];
+    this.garnishGroup.setVisible(false);
+    this.garnishGroup.removeAll(true);
+    this.garnishVisuals = [];
+    this.poundReticle.setVisible(false);
     this.pourCueTxt.setVisible(false);
     this.toolContainer.setVisible(false);
     this.flamesLayer.setVisible(false);
@@ -2343,8 +2781,9 @@ export class KitchenScene extends Phaser.Scene {
       const needleY = 78 - (this.currentHeat / 100) * 148;
       this.heatNeedle.setY(needleY);
 
-      const diff = this.currentHeat - cfg.targetHeat;
-      const inZone = this.stoveOn && Math.abs(diff) <= (cfg.heatTolerance || 18);
+      const activeHeat = this.getActiveHeatTarget(cfg);
+      const diff = this.currentHeat - activeHeat.targetHeat;
+      const inZone = this.stoveOn && Math.abs(diff) <= activeHeat.tol;
       this.heatFramesTotal++;
       if (inZone) this.heatFramesInZone++;
 
@@ -2368,8 +2807,8 @@ export class KitchenScene extends Phaser.Scene {
     }
 
     // Hold-to-Pour Fill Loop with live tilting ladle & pouring liquid ribbon
-    if (this.isHoldingPour && cfg.mode === 'finish') {
-      this.pourLevel = Math.min(100, this.pourLevel + delta * 0.048);
+    if (this.isHoldingPour && cfg.mode === 'finish' && !this.pourCompletedStage) {
+      this.pourLevel = Math.min(100, this.pourLevel + delta * 0.036);
       const fillH = Math.max(2, (this.pourLevel / 100) * 148);
       this.pourFillRect.setDisplaySize(18, fillH);
       const inGold = this.pourLevel >= 74 && this.pourLevel <= 97;
@@ -2399,10 +2838,10 @@ export class KitchenScene extends Phaser.Scene {
 
       if (inGold) {
         this.pourStatusTxt.setText('RELEASE! ★').setColor('#D98E04');
-        this.pourCueTxt.setText('🟢 IN GOLD ZONE! RELEASE NOW! ★').setColor('#0F3D2E').setBackgroundColor('#D6F5E3');
+        this.pourCueTxt.setText('★ IN GOLD ZONE! RELEASE NOW!').setColor('#0F3D2E').setBackgroundColor('#D6F5E3');
       } else {
         this.pourStatusTxt.setText(`${Math.round(this.pourLevel)}%`).setColor('#175743');
-        this.pourCueTxt.setText('⏳ Pouring... keep HOLDING until the Gold Zone!').setColor('#4B2E1E').setBackgroundColor('#FDF6E4');
+        this.pourCueTxt.setText('Pouring... keep HOLDING until the Gold Zone!').setColor('#4B2E1E').setBackgroundColor('#FDF6E4');
       }
 
       if (Math.random() < 0.12) sfx.pourTick(this.pourLevel);
@@ -2450,10 +2889,9 @@ export class KitchenScene extends Phaser.Scene {
       slider.value = String(this.stoveOn ? this.targetHeatSetting : 18);
     }
 
-    const target = cfg.targetHeat ?? 55;
-    const tol = cfg.heatTolerance ?? 18;
-    const diff = this.currentHeat - target;
-    const inZone = this.stoveOn && Math.abs(diff) <= tol;
+    const activeHeat = this.getActiveHeatTarget(cfg);
+    const diff = this.currentHeat - activeHeat.targetHeat;
+    const inZone = this.stoveOn && Math.abs(diff) <= activeHeat.tol;
 
     if (badge) {
       if (!this.stoveOn) {
@@ -2477,11 +2915,11 @@ export class KitchenScene extends Phaser.Scene {
     }
     if (step2) {
       step2.className = `stove-step-row ${!this.stoveOn ? '' : inZone ? 'done' : 'active'}`;
-      step2.textContent = inZone ? `✓ 2. ${cfg.targetLabel || 'Target'} matched` : `2. Set Heat to ${cfg.targetLabel || 'Recipe'}`;
+      step2.textContent = inZone ? `✓ 2. ${activeHeat.targetLabel} matched` : `2. Set Heat to ${activeHeat.targetLabel}`;
     }
     if (step3) {
       step3.className = `stove-step-row ${this.phaseProgress >= 100 ? 'done' : inZone ? 'active' : ''}`;
-      step3.textContent = `3. Stir the vessel (${this.phaseProgress}%)`;
+      step3.textContent = `3. Swirl in circles (${this.phaseProgress}%)`;
     }
 
     // Highlight closest preset pill
@@ -2499,9 +2937,12 @@ export class KitchenScene extends Phaser.Scene {
     if (!overlay) return;
     const cfg = this.getActivePhaseCfg();
     const reqTotal = this.dish.ingredients.filter((i) => i.ok).length;
+    const activeHeat = this.getActiveHeatTarget(cfg);
 
     const moldCount = this.moldCellsFilled.filter(Boolean).length;
-    const hudKey = `${this.cookStep}|${this.dishFinished}|${this.pickedIds.size}|${this.mistakes}|${this.combo}|${this.stoveOn}|${moldCount}`;
+    const garnishCount = this.garnishesPlaced.filter(Boolean).length;
+    const garnishTotal = cfg?.garnishes?.length ?? 3;
+    const hudKey = `${this.cookStep}|${this.dishFinished}|${this.pickedIds.size}|${this.mistakes}|${this.combo}|${this.stoveOn}|${activeHeat.isStage2}|${this.pourCompletedStage}|${moldCount}|${this.moldPolishSweeps}|${garnishCount}|${this.packDrainCount}`;
     if (!force && hudKey === this.lastHudKey) {
       this.syncStoveDomState();
       return;
@@ -2512,29 +2953,38 @@ export class KitchenScene extends Phaser.Scene {
     if (this.dishFinished) actionBtnText = `${uiIcon('gift', 14)} Claim Your ${this.dish.name} Reward →`;
     else if (this.cookStep === 1) actionBtnText = `Picked ${this.pickedIds.size} / ${reqTotal}`;
     else if (cfg?.flames && !this.stoveOn) actionBtnText = `${uiIcon('power', 14)} Click Turn ON to Ignite`;
-    else if (cfg?.mode === 'pound') actionBtnText = `${uiIcon('touch', 14)} Tap on Green Ring! (Space)`;
-    else if (cfg?.mode === 'stir') actionBtnText = `${uiIcon('refresh', 14)} Swirl Bowl or Tap to Stir`;
-    else if (cfg?.vessel === 'plate' || cfg?.vessel === 'mug') actionBtnText = `${uiIcon('touch', 14)} HOLD to Pour → Release in Gold Zone`;
-    else if (cfg?.vessel === 'mold') actionBtnText = `${uiIcon('touch', 14)} Pour Mold Slot (${moldCount}/6)`;
-    else actionBtnText = `${uiIcon('touch', 14)} Swipe / Tap to Finish!`;
+    else if (cfg?.mode === 'pound') actionBtnText = `${uiIcon('touch', 14)} Pound Target on Green Ring! (Space)`;
+    else if (cfg?.mode === 'stir') actionBtnText = `${uiIcon('refresh', 14)} Swirl Vessel in Circles (or Tap)`;
+    else if (cfg?.vessel === 'plate' || cfg?.vessel === 'mug') {
+      actionBtnText = !this.pourCompletedStage
+        ? `${uiIcon('touch', 14)} HOLD to Pour → Release in Gold Zone`
+        : `${uiIcon('touch', 14)} Place Garnish (${garnishCount}/${garnishTotal})`;
+    } else if (cfg?.vessel === 'mold') {
+      actionBtnText =
+        moldCount < 6
+          ? `${uiIcon('touch', 14)} Pour Mold Slot (${moldCount}/6)`
+          : `${uiIcon('touch', 14)} Polish & Chill Gloss (${this.moldPolishSweeps}/4)`;
+    } else if (cfg?.vessel === 'pack') {
+      actionBtnText = `${uiIcon('touch', 14)} Swipe Left ↔ Right (${this.phaseProgress}%)`;
+    } else actionBtnText = `${uiIcon('touch', 14)} Swipe / Tap to Finish!`;
 
-    const targetHeat = cfg?.targetHeat ?? 55;
+    const targetHeat = activeHeat.targetHeat;
     const targetPreset = targetHeat < 44 ? 'low' : targetHeat < 69 ? 'med' : 'high';
     const stoveDockHtml =
       cfg?.flames && !this.dishFinished
         ? `
       <div class="stove-control-dock ${!this.stoveOn ? 'needs-ignite' : ''}" id="stoveControlDock">
-        <div style="display:flex; justify-content:space-between; align-items:center;">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
           <span style="font-size:10.5px; font-weight:800; color:var(--spice-brown); text-transform:uppercase; letter-spacing:0.4px;">${uiIcon('flame', 12)} Stove Control</span>
-          <span style="font-size:10px; font-weight:800; color:var(--emerald);">${cfg.targetLabel || 'Med Heat'}</span>
+          <span style="font-size:10px; font-weight:800; color:var(--emerald); white-space:nowrap;">${activeHeat.isStage2 ? 'Part 2 • ' : ''}${activeHeat.targetLabel}</span>
         </div>
 
         <div class="stove-checklist">
           <div class="stove-step-row ${this.stoveOn ? 'done' : 'active'}" id="stoveStep1">
             ${this.stoveOn ? '✓ 1. Burner is ON' : '1. Turn Burner ON'}
           </div>
-          <div class="stove-step-row" id="stoveStep2">2. Set Heat to ${cfg.targetLabel || 'Recipe'}</div>
-          <div class="stove-step-row" id="stoveStep3">3. Stir the vessel (${this.phaseProgress}%)</div>
+          <div class="stove-step-row" id="stoveStep2">2. Set Heat to ${activeHeat.targetLabel}</div>
+          <div class="stove-step-row" id="stoveStep3">3. Swirl in circles (${this.phaseProgress}%)</div>
         </div>
 
         <div class="stove-dial-stage">
@@ -2564,7 +3014,7 @@ export class KitchenScene extends Phaser.Scene {
           <div class="stove-heat-section ${!this.stoveOn ? 'is-off' : ''}" id="stoveHeatSection">
             <div class="stove-heat-header">
               <span>${uiIcon('thermometer', 11)} Heat Level</span>
-              <span style="color:var(--emerald);">${cfg.targetLabel || 'Target'}</span>
+              <span style="color:var(--emerald);">${activeHeat.targetLabel}</span>
             </div>
 
             <div class="stove-presets">
@@ -2593,7 +3043,7 @@ export class KitchenScene extends Phaser.Scene {
 
         <div class="stove-zone-badge off" id="stoveZoneBadge">${uiIcon('power', 12)} OFF — Click Turn ON first</div>
 
-        ${cfg.heatGuide ? `<div class="stove-recipe-guide"><strong>${uiIcon('bulb', 12)} Recipe:</strong> ${cfg.heatGuide}</div>` : ''}
+        ${activeHeat.heatGuide ? `<div class="stove-recipe-guide" ${activeHeat.isStage2 ? 'style="background:#E4F5EC; border-color:#2C9B76;"' : ''}><strong>${uiIcon('bulb', 12)} Guide:</strong> ${activeHeat.heatGuide}</div>` : ''}
       </div>
     `
         : '';
@@ -2686,7 +3136,7 @@ export class KitchenScene extends Phaser.Scene {
         actBtn.addEventListener('click', () => {
           window.dispatchEvent(new CustomEvent('sulawesi:navigate', { detail: { stage: 3 } }));
         });
-      } else if (cfg?.mode === 'finish' && (cfg.vessel === 'plate' || cfg.vessel === 'mug')) {
+      } else if (cfg?.mode === 'finish' && (cfg.vessel === 'plate' || cfg.vessel === 'mug') && !this.pourCompletedStage) {
         actBtn.addEventListener('pointerdown', () => {
           if (!this.transitioning) this.isHoldingPour = true;
         });

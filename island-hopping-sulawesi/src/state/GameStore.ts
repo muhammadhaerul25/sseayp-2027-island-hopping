@@ -2,7 +2,7 @@ import { DISHES, DishId, ScoreBreakdown, StageId } from '../data/dishes';
 
 export const SECTION_BUDGETS: Record<StageId, { sec: number; label: string; tip: string }> = {
   1: { sec: 180, label: 'Explore', tip: 'Explore origins & pick a Sulawesi dish.' },
-  2: { sec: 240, label: 'Kitchen', tip: 'Cook together in the interactive Warung kitchen.' },
+  2: { sec: 360, label: 'Kitchen', tip: 'Cook together in the interactive Warung kitchen.' },
   3: { sec: 180, label: 'Reward', tip: 'Claim reward & chat on the exchange prompt.' }
 };
 
