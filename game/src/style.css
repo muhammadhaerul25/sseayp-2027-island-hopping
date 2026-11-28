@@ -909,6 +909,186 @@ body[data-stage="3"] .ambient-world.vibe-3 {
   box-shadow: 0 4px 12px rgba(42, 32, 24, 0.14);
 }
 
+/* Tactile 3D Kompor Control Deck (Stage 2 Flame Steps) */
+.stove-control-dock {
+  position: absolute;
+  right: 40px;
+  top: 50%;
+  transform: translateY(-48%);
+  width: min(226px, 21vw);
+  background: linear-gradient(165deg, rgba(255, 253, 247, 0.97) 0%, rgba(246, 236, 214, 0.97) 100%);
+  border: 2px solid #D5AF86;
+  border-radius: 16px;
+  padding: 11px 12px;
+  box-shadow: 0 14px 30px rgba(42, 32, 24, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.8);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  pointer-events: auto;
+  z-index: 12;
+}
+.stove-control-dock.needs-ignite {
+  border-color: var(--terracotta);
+  box-shadow: 0 0 0 3px rgba(184, 82, 46, 0.16), 0 14px 30px rgba(184, 82, 46, 0.22);
+}
+
+.stove-checklist {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  background: rgba(255, 253, 247, 0.78);
+  border: 1px solid #E5D4B3;
+  border-radius: 10px;
+  padding: 6px 8px;
+  font-size: 10.2px;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+.stove-step-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.stove-step-row.done {
+  color: var(--emerald-dark);
+}
+.stove-step-row.active {
+  color: var(--terracotta);
+  font-weight: 800;
+}
+
+.stove-dial-stage {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.stove-knob-btn {
+  position: relative;
+  width: 68px;
+  height: 68px;
+  border-radius: 50%;
+  border: 3px solid #3A3430;
+  background: radial-gradient(circle at 32% 28%, #59514B 0%, #2B2623 68%, #1A1614 100%);
+  box-shadow:
+    0 6px 14px rgba(26, 22, 20, 0.36),
+    inset 0 2px 4px rgba(255, 255, 255, 0.22),
+    0 0 0 4px #D9CEBA;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: transform 0.26s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.25s ease;
+}
+.stove-knob-btn:hover {
+  box-shadow:
+    0 8px 16px rgba(26, 22, 20, 0.42),
+    inset 0 2px 4px rgba(255, 255, 255, 0.28),
+    0 0 0 4px var(--turmeric);
+}
+.stove-knob-btn.needs-ignite {
+  animation: knobPulse 1.3s ease-in-out infinite;
+}
+@keyframes knobPulse {
+  0%, 100% { box-shadow: 0 6px 14px rgba(184, 82, 46, 0.35), 0 0 0 4px #F7C957; }
+  50%      { box-shadow: 0 6px 20px rgba(184, 82, 46, 0.58), 0 0 0 7px rgba(184, 82, 46, 0.35); }
+}
+.stove-knob-ridge {
+  position: absolute;
+  inset: 7px;
+  border-radius: 50%;
+  background: linear-gradient(145deg, #47413D, #221E1B);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.stove-knob-ridge::before {
+  content: '';
+  position: absolute;
+  top: 4px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 6px;
+  height: 20px;
+  border-radius: 3px;
+  background: linear-gradient(180deg, #F7C957 0%, #D98E04 100%);
+  box-shadow: 0 0 6px rgba(247, 201, 87, 0.65);
+}
+.stove-knob-btn:not(.is-on) .stove-knob-ridge::before {
+  background: #A79E95;
+  box-shadow: none;
+}
+
+.stove-presets {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 4px;
+  flex: 1;
+}
+.stove-preset-btn {
+  border: 1.5px solid #D5AF86;
+  background: #FFFDF7;
+  color: var(--spice-brown);
+  border-radius: 8px;
+  padding: 5px 4px;
+  font-family: var(--font-sans);
+  font-size: 10px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+.stove-preset-btn:hover { border-color: var(--terracotta); }
+.stove-preset-btn.active {
+  background: var(--terracotta);
+  border-color: var(--terracotta);
+  color: #FFFDF7;
+}
+.stove-preset-btn.target-hint:not(.active) {
+  border-color: var(--emerald);
+  background: #E9F6EF;
+  color: var(--emerald-dark);
+}
+.stove-preset-btn.off-btn.active {
+  background: #4E4640;
+  border-color: #3A3430;
+  color: #FFFDF7;
+}
+
+.stove-slider {
+  width: 100%;
+  accent-color: var(--terracotta);
+  cursor: pointer;
+}
+.stove-recipe-guide {
+  background: #FAF1DF;
+  border: 1px solid #DFC89F;
+  border-left: 3.5px solid var(--emerald);
+  border-radius: 8px;
+  padding: 6px 8px;
+  font-size: 10.2px;
+  line-height: 1.32;
+  color: var(--text-main);
+}
+.stove-zone-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  padding: 4px 8px;
+  border-radius: 8px;
+  font-size: 10.5px;
+  font-weight: 800;
+}
+.stove-zone-badge.off { background: #EFE7D8; color: #5F5044; }
+.stove-zone-badge.ok { background: #E4F5EC; color: #0F3D2E; border: 1px solid #2C9B76; }
+.stove-zone-badge.cool { background: #EBF4FA; color: #19567A; border: 1px solid #75B3D6; }
+.stove-zone-badge.hot { background: #FBE9E2; color: #8F2D12; border: 1px solid #D66745; }
+
+@media (max-width: 860px) {
+  .stove-control-dock {
+    position: static;
+    transform: none;
+    width: auto;
+    margin: 6px 14px;
+  }
+}
+
 /* Stage 3 Reward Lounge Overlay */
 .stage3-grid {
   height: 100%;

@@ -22,6 +22,8 @@ interface KitchenResumeState {
   heatFramesTotal: number;
   heatFramesInZone: number;
   currentHeat: number;
+  targetHeatSetting: number;
+  stoveOn: boolean;
   dishFinished: boolean;
 }
 
@@ -40,14 +42,25 @@ export class KitchenScene extends Phaser.Scene {
   private resumeData?: KitchenResumeState;
   private resizeTimer?: number;
   private lastSize = { w: 0, h: 0 };
+  private baseWorkbenchX = 840;
+  private isNarrowLayout = false;
 
   // Interactive containers
   private workbenchCenter = { x: 840, y: 315 };
   private vesselContainer!: Phaser.GameObjects.Container;
+  private stoveSprite!: Phaser.GameObjects.Image;
+  private stoveKnobRing!: Phaser.GameObjects.Arc;
+  private stoveKnobHotspot!: Phaser.GameObjects.Zone;
   private vesselGfx!: Phaser.GameObjects.Graphics;
+  private vesselSprite!: Phaser.GameObjects.Image;
+  private liquidGfx!: Phaser.GameObjects.Graphics;
+  private swirlGfx!: Phaser.GameObjects.Graphics;
   private contentsLayer!: Phaser.GameObjects.Container;
   private toolContainer!: Phaser.GameObjects.Container;
   private flamesLayer!: Phaser.GameObjects.Container;
+  private flameHalo!: Phaser.GameObjects.Image;
+  private flameJets: { outer: Phaser.GameObjects.Triangle; inner: Phaser.GameObjects.Triangle; phase: number }[] = [];
+  private swirlGuideRing!: Phaser.GameObjects.Container;
 
   // Mini-game specific state
   private pantryTiles: PantryTile[] = [];
@@ -63,17 +76,21 @@ export class KitchenScene extends Phaser.Scene {
   private rhythmRing!: Phaser.GameObjects.Arc;
   private rhythmScale = 1.8;
 
-  // Angular Stir + Heat Gauge (stir)
+  // Angular Stir + Stove Heat Control
   private isDraggingArena = false;
   private lastPointerAngle: number | null = null;
   private stirAccum = 0;
   private toolOrbitAngle = 0;
+  private swirlRotation = 0;
   private sizzleCooldown = 0;
-  private currentHeat = 52;
+  private stoveOn = false;
+  private targetHeatSetting = 32;
+  private currentHeat = 18;
   private heatGaugeGroup!: Phaser.GameObjects.Container;
   private heatNeedle!: Phaser.GameObjects.Rectangle;
   private heatZoneRect!: Phaser.GameObjects.Rectangle;
   private heatStatusTxt!: Phaser.GameObjects.Text;
+  private heatNumTxt!: Phaser.GameObjects.Text;
 
   // Hold-to-Pour / Swipe (finish)
   private isHoldingPour = false;
@@ -82,10 +99,13 @@ export class KitchenScene extends Phaser.Scene {
   private pourFillRect!: Phaser.GameObjects.Rectangle;
   private lastSwipeX: number | null = null;
   private swipeAccum = 0;
+  private finishHero?: Phaser.GameObjects.Image;
 
   // Particle emitters
   private spiceEmitter!: Phaser.GameObjects.Particles.ParticleEmitter;
   private steamEmitter!: Phaser.GameObjects.Particles.ParticleEmitter;
+  private bubbleEmitter!: Phaser.GameObjects.Particles.ParticleEmitter;
+  private lastHudKey = '';
 
   // Ceremony overlay inside Phaser
   private ceremonyLayer!: Phaser.GameObjects.Container;
@@ -110,19 +130,26 @@ export class KitchenScene extends Phaser.Scene {
     this.heatFramesInZone = this.resumeData?.heatFramesInZone ?? 0;
     this.transitioning = false;
     this.dishFinished = this.resumeData?.dishFinished ?? false;
-    this.currentHeat = this.resumeData?.currentHeat ?? 52;
+    this.stoveOn = this.resumeData?.stoveOn ?? false;
+    this.targetHeatSetting = this.resumeData?.targetHeatSetting ?? 32;
+    this.currentHeat = this.resumeData?.currentHeat ?? 18;
+    this.lastHudKey = '';
+    this.finishHero = undefined;
     this.pantryTiles = [];
 
     const { width, height } = this.scale;
     this.lastSize = { w: width, h: height };
-    const isNarrow = width < 860;
-    this.workbenchCenter = isNarrow ? { x: width * 0.5, y: height * 0.58 } : { x: width * 0.728, y: height * 0.51 };
+    this.isNarrowLayout = width < 860;
+    this.baseWorkbenchX = this.isNarrowLayout ? width * 0.5 : width * 0.728;
+    this.workbenchCenter = this.isNarrowLayout
+      ? { x: width * 0.5, y: height * 0.58 }
+      : { x: this.baseWorkbenchX, y: height * 0.50 };
 
-    this.drawWorkbenchPanels(width, height, isNarrow);
+    this.drawWorkbenchPanels(width, height, this.isNarrowLayout);
     this.createParticles();
     this.buildWorkbenchCenter();
     this.buildMiniGameWidgets();
-    this.buildPantryShelf(width, height, isNarrow);
+    this.buildPantryShelf(width, height, this.isNarrowLayout);
     this.setupInputs();
 
     this.ceremonyLayer = this.add.container(0, 0).setDepth(50);
@@ -140,7 +167,7 @@ export class KitchenScene extends Phaser.Scene {
     } else {
       this.enterPhase(this.cookStep, true);
     }
-    this.renderDomHud();
+    this.renderDomHud(true);
 
     const onResize = (gameSize: Phaser.Structs.Size) => {
       if (Math.abs(gameSize.width - this.lastSize.w) < 6 && Math.abs(gameSize.height - this.lastSize.h) < 6) return;
@@ -157,6 +184,8 @@ export class KitchenScene extends Phaser.Scene {
           heatFramesTotal: this.heatFramesTotal,
           heatFramesInZone: this.heatFramesInZone,
           currentHeat: this.currentHeat,
+          targetHeatSetting: this.targetHeatSetting,
+          stoveOn: this.stoveOn,
           dishFinished: this.dishFinished
         };
         this.scene.restart(snapshot);
@@ -282,47 +311,112 @@ export class KitchenScene extends Phaser.Scene {
     this.spiceEmitter.setDepth(30);
 
     this.steamEmitter = this.add.particles(this.workbenchCenter.x, this.workbenchCenter.y - 40, 'tex-steam', {
-      x: { min: -55, max: 55 },
+      x: { min: -52, max: 52 },
       y: { min: -10, max: 10 },
-      speedY: { min: -55, max: -25 },
-      speedX: { min: -12, max: 12 },
-      scale: { start: 0.45, end: 1.15 },
-      alpha: { start: 0.45, end: 0 },
-      lifespan: 1300,
-      frequency: 180,
+      speedY: { min: -62, max: -28 },
+      speedX: { min: -14, max: 14 },
+      scale: { start: 0.45, end: 1.2 },
+      alpha: { start: 0.48, end: 0 },
+      lifespan: 1350,
+      frequency: 170,
       emitting: false
     });
     this.steamEmitter.setDepth(25);
+
+    this.bubbleEmitter = this.add.particles(this.workbenchCenter.x, this.workbenchCenter.y - 14, 'tex-bubble', {
+      x: { min: -44, max: 44 },
+      y: { min: -8, max: 8 },
+      speedY: { min: -26, max: -10 },
+      scale: { start: 0.25, end: 0.72 },
+      alpha: { start: 0.85, end: 0 },
+      lifespan: 680,
+      frequency: 190,
+      emitting: false
+    });
+    this.bubbleEmitter.setDepth(24);
   }
 
   private buildWorkbenchCenter(): void {
     this.vesselContainer = this.add.container(this.workbenchCenter.x, this.workbenchCenter.y);
-    this.flamesLayer = this.add.container(0, 74);
+
+    // 3D-shaded Indonesian tabletop single-burner gas stove beneath heated vessels
+    this.stoveSprite = this.add.image(0, 52, 'eq-stove').setVisible(false);
+    this.stoveSprite.setScale(242 / (this.stoveSprite.width || 464));
+
+    // Radial heat glow on stove surface directly beneath wok + dual-layer animated flame tongues peeking around belly
+    this.flameHalo = this.add.image(0, 32, 'tex-flame-halo').setAlpha(0).setVisible(false);
+    this.flameHalo.setScale(0.95);
+
+    this.flamesLayer = this.add.container(0, 36).setVisible(false);
+    this.flameJets = [];
+    const jetAngles = [0.22, 0.52, 0.78, 1.05, 1.32, 1.57, 1.82, 2.09, 2.36, 2.62, 2.92];
+    jetAngles.forEach((ang, i) => {
+      const fx = Math.cos(ang) * 52;
+      const fy = Math.sin(ang) * 14;
+      const outer = this.add.triangle(fx, fy, 0, 22, 9, 0, 18, 22, 0x1d8cff).setOrigin(0.5, 1);
+      const inner = this.add.triangle(fx, fy, 0, 14, 5, 0, 10, 14, 0xffaa2b).setOrigin(0.5, 1);
+      const lean = Math.cos(ang) * 0.36;
+      outer.setRotation(lean);
+      inner.setRotation(lean);
+      this.flamesLayer.add([outer, inner]);
+      this.flameJets.push({ outer, inner, phase: i * 0.65 });
+    });
+
+    // Pulsing glow ring & clickable hotspot on the physical stove knob ("Cetek!" right on the stove too)
+    this.stoveKnobRing = this.add.circle(-54, 88, 17, 0xf7c957, 0.16).setStrokeStyle(2.5, 0xf7c957, 0.95).setVisible(false);
+    this.tweens.add({
+      targets: this.stoveKnobRing,
+      scale: { from: 0.88, to: 1.32 },
+      alpha: { from: 0.95, to: 0.25 },
+      duration: 760,
+      yoyo: true,
+      repeat: -1
+    });
+    this.stoveKnobHotspot = this.add.zone(-54, 88, 44, 44).setInteractive({ useHandCursor: true }).setVisible(false);
+    this.stoveKnobHotspot.on('pointerdown', () => this.toggleStovePower());
+
     this.vesselGfx = this.add.graphics();
-    this.contentsLayer = this.add.container(0, -14);
+    this.vesselSprite = this.add.image(0, 4, 'eq-wok').setVisible(false);
+    this.liquidGfx = this.add.graphics();
+    this.swirlGfx = this.add.graphics();
+    this.contentsLayer = this.add.container(0, -10);
     this.toolContainer = this.add.container(0, -56);
 
-    // Build 5 animated flame triangles inside flamesLayer
-    const burner = this.add.rectangle(0, 4, 130, 10, 0x332e2b).setOrigin(0.5);
-    this.flamesLayer.add(burner);
-    [-44, -22, 0, 22, 44].forEach((fx, idx) => {
-      const outer = this.add.triangle(fx, -4, 0, 18, 8, 0, 16, 18, 0xff6b2b).setOrigin(0.5, 1);
-      const inner = this.add.triangle(fx, -4, 0, 11, 4.5, 0, 9, 11, 0xffe066).setOrigin(0.5, 1);
-      this.tweens.add({
-        targets: [outer, inner],
-        scaleY: { from: 0.85, to: 1.2 },
-        duration: 210 + idx * 30,
-        yoyo: true,
-        repeat: -1
-      });
-      this.flamesLayer.add([outer, inner]);
-    });
-    this.flamesLayer.setVisible(false);
+    // Intuitive circular swirl hint arrow for stir phase
+    this.swirlGuideRing = this.add.container(0, -14).setVisible(false);
+    const guideGfx = this.add.graphics();
+    guideGfx.lineStyle(2.5, 0x175743, 0.45);
+    guideGfx.strokeEllipse(0, 0, 124, 48);
+    const arrowTxt = this.add
+      .text(0, -34, '↻ Swirl in circles', {
+        fontFamily: 'Plus Jakarta Sans, sans-serif',
+        fontSize: '10.5px',
+        fontStyle: 'bold',
+        color: '#0F3D2E',
+        backgroundColor: '#E4F5EC',
+        padding: { x: 7, y: 2 }
+      })
+      .setOrigin(0.5);
+    this.swirlGuideRing.add([guideGfx, arrowTxt]);
 
-    this.vesselContainer.add([this.flamesLayer, this.vesselGfx, this.contentsLayer, this.toolContainer]);
+    this.vesselContainer.add([
+      this.stoveSprite,
+      this.flameHalo,
+      this.stoveKnobRing,
+      this.stoveKnobHotspot,
+      this.vesselGfx,
+      this.vesselSprite,
+      this.liquidGfx,
+      this.swirlGfx,
+      this.flamesLayer,
+      this.contentsLayer,
+      this.swirlGuideRing,
+      this.toolContainer
+    ]);
 
     // Make arena interactive for tap, swirl, and hold-pour
-    const hitArea = this.add.zone(this.workbenchCenter.x, this.workbenchCenter.y, 290, 230).setInteractive({ useHandCursor: true });
+    const hitArea = this.add.zone(this.workbenchCenter.x, this.workbenchCenter.y - 10, 270, 210).setInteractive({ useHandCursor: true });
+    hitArea.setData('arenaHit', true);
     hitArea.on('pointerdown', (ptr: Phaser.Input.Pointer) => this.handleArenaPointerDown(ptr));
     this.input.on('pointermove', (ptr: Phaser.Input.Pointer) => this.handleGlobalPointerMove(ptr));
     this.input.on('pointerup', () => this.handleGlobalPointerUp());
@@ -346,32 +440,38 @@ export class KitchenScene extends Phaser.Scene {
     this.rhythmGroup.add([targetRing, this.rhythmRing, hintLbl]);
     this.rhythmGroup.setVisible(false);
 
-    // 2. Live Stove Heat Gauge (right of vessel on flame steps)
-    const rightPanelW = this.scale.width < 860 ? this.scale.width - 28 : this.scale.width * 0.505;
-    const gaugeOffset = Math.min(182, rightPanelW * 0.34);
-    const gx = this.workbenchCenter.x + gaugeOffset;
+    // 2. Live Vertical Recipe Thermometer (next to wok on stove steps)
+    const gx = this.isNarrowLayout ? this.workbenchCenter.x + 132 : this.scale.width * 0.778;
     const gy = this.workbenchCenter.y;
     this.heatGaugeGroup = this.add.container(gx, gy).setDepth(28);
-    const trackBg = this.add.rectangle(0, 0, 22, 160, 0xede3cf).setStrokeStyle(1.5, 0xbfa982);
-    this.heatZoneRect = this.add.rectangle(0, 0, 20, 48, 0x2c9b76, 0.45);
-    this.heatNeedle = this.add.rectangle(0, 0, 30, 6, 0xb8522e).setStrokeStyle(1.5, 0xfffdf7);
+    const gBg = this.add.rectangle(0, 0, 46, 198, 0xfffdf7, 0.94).setStrokeStyle(1.5, 0xd5af86);
+    const trackBg = this.add.rectangle(0, 4, 20, 148, 0xede3cf).setStrokeStyle(1.5, 0xbfa982);
+    this.heatZoneRect = this.add.rectangle(0, 4, 18, 48, 0x2c9b76, 0.48).setStrokeStyle(1, 0x175743, 0.7);
+    this.heatNeedle = this.add.rectangle(0, 4, 28, 6, 0xb8522e).setStrokeStyle(1.5, 0xfffdf7);
     this.heatStatusTxt = this.add
-      .text(0, -96, 'HEAT', {
+      .text(0, -83, 'OFF', {
         fontFamily: 'Plus Jakarta Sans, sans-serif',
-        fontSize: '10.5px',
+        fontSize: '9.5px',
+        fontStyle: 'bold',
+        color: '#5F5044'
+      })
+      .setOrigin(0.5);
+    this.heatNumTxt = this.add
+      .text(0, 88, '18°', {
+        fontFamily: 'Plus Jakarta Sans, sans-serif',
+        fontSize: '10px',
         fontStyle: 'bold',
         color: '#4B2E1E'
       })
       .setOrigin(0.5);
 
-    const upBtn = this.createMiniButton(0, 102, '🔥 +', 0xb8522e, () => this.nudgeHeat(14));
-    const dnBtn = this.createMiniButton(0, 130, '❄️ -', 0x175743, () => this.nudgeHeat(-14));
-
-    this.heatGaugeGroup.add([trackBg, this.heatZoneRect, this.heatNeedle, this.heatStatusTxt, upBtn, dnBtn]);
+    this.heatGaugeGroup.add([gBg, trackBg, this.heatZoneRect, this.heatNeedle, this.heatStatusTxt, this.heatNumTxt]);
     this.heatGaugeGroup.setVisible(false);
 
     // 3. Hold-to-Pour Precision Gauge (Step 4 plate/mug)
-    this.pourGroup = this.add.container(this.workbenchCenter.x + gaugeOffset, this.workbenchCenter.y).setDepth(28);
+    const rightPanelW = this.isNarrowLayout ? this.scale.width - 28 : this.scale.width * 0.505;
+    const pourX = this.baseWorkbenchX + Math.min(182, rightPanelW * 0.34);
+    this.pourGroup = this.add.container(pourX, this.workbenchCenter.y).setDepth(28);
     const pTrack = this.add.rectangle(0, 0, 24, 160, 0xede3cf).setStrokeStyle(1.5, 0xbfa982);
     const pSweet = this.add.rectangle(0, -56, 22, 30, 0xf7c957, 0.72).setStrokeStyle(1.5, 0xd98e04);
     this.pourFillRect = this.add.rectangle(0, 78, 18, 2, 0x175743).setOrigin(0.5, 1);
@@ -386,33 +486,6 @@ export class KitchenScene extends Phaser.Scene {
       .setOrigin(0.5);
     this.pourGroup.add([pTrack, pSweet, this.pourFillRect, pLbl]);
     this.pourGroup.setVisible(false);
-  }
-
-  private createMiniButton(
-    x: number,
-    y: number,
-    label: string,
-    color: number,
-    onClick: () => void
-  ): Phaser.GameObjects.Container {
-    const c = this.add.container(x, y);
-    const bg = this.add.rectangle(0, 0, 52, 24, color).setStrokeStyle(1.5, 0xfffdf7);
-    const txt = this.add
-      .text(0, 0, label, {
-        fontFamily: 'Plus Jakarta Sans, sans-serif',
-        fontSize: '11px',
-        fontStyle: 'bold',
-        color: '#FFFDF7'
-      })
-      .setOrigin(0.5);
-    c.add([bg, txt]);
-    c.setSize(52, 24);
-    c.setInteractive({ useHandCursor: true });
-    c.on('pointerdown', () => {
-      onClick();
-      this.tweens.add({ targets: c, scale: 0.9, duration: 70, yoyo: true });
-    });
-    return c;
   }
 
   private buildPantryShelf(width: number, height: number, isNarrow: boolean): void {
@@ -626,7 +699,7 @@ export class KitchenScene extends Phaser.Scene {
 
   private enterPhase(step: 1 | 2 | 3 | 4, skipBanner = false): void {
     this.cookStep = step;
-    this.phaseProgress = step === 1 ? 0 : 0;
+    this.phaseProgress = this.resumeData && skipBanner ? this.resumeData.phaseProgress : 0;
     this.isDraggingArena = false;
     this.isHoldingPour = false;
     this.pourLevel = 0;
@@ -647,17 +720,37 @@ export class KitchenScene extends Phaser.Scene {
     });
 
     const cfg = this.getActivePhaseCfg();
+    const useStoveLayout = Boolean(cfg?.flames && !this.isNarrowLayout && !this.dishFinished);
+    this.workbenchCenter.x = useStoveLayout ? this.scale.width * 0.622 : this.baseWorkbenchX;
+    this.vesselContainer.setPosition(this.workbenchCenter.x, this.workbenchCenter.y);
+    this.rhythmGroup.setPosition(this.workbenchCenter.x, this.workbenchCenter.y - 10);
+    this.steamEmitter.setPosition(this.workbenchCenter.x, this.workbenchCenter.y - 44);
+    this.bubbleEmitter.setPosition(this.workbenchCenter.x, this.workbenchCenter.y - 14);
+    this.children.list.forEach((obj) => {
+      if (obj instanceof Phaser.GameObjects.Zone && obj.getData('arenaHit')) {
+        obj.setPosition(this.workbenchCenter.x, this.workbenchCenter.y - 10);
+      }
+    });
+
     this.rhythmGroup.setVisible(false);
     this.heatGaugeGroup.setVisible(false);
     this.pourGroup.setVisible(false);
+    this.swirlGuideRing.setVisible(false);
+    this.swirlGfx.clear();
     this.steamEmitter.stop();
+    this.bubbleEmitter.stop();
 
     if (step === 1) {
+      this.stoveOn = false;
       this.phaseTitleText.setText('Gather Authentic Ingredients');
-      this.phaseSubText.setText('Drag spices from the pantry into the bowl (or tap to toss)!');
+      this.phaseSubText.setText('Step 1: Drag authentic spices from the left shelf into the bowl!');
       this.drawVessel(this.dish.step2.vessel, 0xeadac0, false);
       this.toolContainer.setVisible(false);
       this.flamesLayer.setVisible(false);
+      this.flameHalo.setVisible(false);
+      this.stoveSprite.setVisible(false);
+      this.stoveKnobRing.setVisible(false);
+      this.stoveKnobHotspot.setVisible(false);
       this.toastText.setText(`Drag or tap the ${this.dish.ingredients.filter((i) => i.ok).length} authentic ingredients!`);
     } else if (cfg) {
       // Lock pantry tiles visually after Phase 1
@@ -666,24 +759,44 @@ export class KitchenScene extends Phaser.Scene {
         t.container.setAlpha(t.picked ? 0.92 : 0.25);
       });
 
+      const isResumingStove = Boolean(this.resumeData && skipBanner);
+      if (cfg.flames && !isResumingStove) {
+        this.stoveOn = false;
+        this.targetHeatSetting = 32;
+        this.currentHeat = 18;
+      }
+
       this.phaseTitleText.setText(cfg.title);
-      this.phaseSubText.setText(cfg.instruction);
-      this.drawVessel(cfg.vessel, cfg.fillColor, !!cfg.flames);
+      this.phaseSubText.setText(
+        cfg.flames && !this.stoveOn
+          ? `Step 1: Click the Stove Knob ("Cetek!") → Step 2: Set ${cfg.targetLabel || 'Heat'} → Step 3: Swirl!`
+          : cfg.instruction
+      );
+
+      this.drawVessel(cfg.vessel, cfg.fillColor, Boolean(cfg.flames));
       this.drawTool(cfg.tool);
       this.toolContainer.setVisible(true);
-      this.flamesLayer.setVisible(!!cfg.flames);
+      this.toolContainer.setPosition(0, -56).setRotation(0);
 
       if (cfg.mode === 'pound') {
         this.rhythmGroup.setVisible(true);
         this.rhythmScale = 1.75;
+      } else if (cfg.mode === 'stir') {
+        this.swirlGuideRing.setVisible(!cfg.flames || this.stoveOn);
+        this.swirlGuideRing.setAlpha(1);
       }
+
       if (cfg.flames && cfg.targetHeat != null) {
-        this.currentHeat = 48;
         this.heatGaugeGroup.setVisible(true);
-        const zoneY = 76 - ((cfg.targetHeat / 100) * 152);
-        const zoneH = ((cfg.heatTolerance || 18) * 2 / 100) * 152;
-        this.heatZoneRect.setPosition(0, zoneY).setSize(20, zoneH);
-        this.steamEmitter.start();
+        const zoneY = 78 - ((cfg.targetHeat / 100) * 148);
+        const zoneH = ((cfg.heatTolerance || 18) * 2 / 100) * 148;
+        this.heatZoneRect.setPosition(0, zoneY).setSize(18, zoneH);
+        this.flamesLayer.setVisible(this.stoveOn);
+        this.flameHalo.setVisible(this.stoveOn);
+        if (this.stoveOn) {
+          this.steamEmitter.start();
+          this.bubbleEmitter.start();
+        }
       }
       if (cfg.mode === 'finish' && (cfg.vessel === 'plate' || cfg.vessel === 'mug')) {
         this.pourGroup.setVisible(true);
@@ -692,7 +805,7 @@ export class KitchenScene extends Phaser.Scene {
 
       this.tweens.add({
         targets: this.vesselContainer,
-        scale: { from: 0.78, to: 1 },
+        scale: { from: 0.84, to: 1 },
         duration: 420,
         ease: 'Back.easeOut'
       });
@@ -703,7 +816,7 @@ export class KitchenScene extends Phaser.Scene {
     }
 
     this.updateProgressBar();
-    this.renderDomHud();
+    this.renderDomHud(true);
   }
 
   private showPhaseIntroBanner(step: number, cfg: CookingPhaseDef): void {
@@ -776,74 +889,110 @@ export class KitchenScene extends Phaser.Scene {
     });
   }
 
-  private drawVessel(vessel: CookingPhaseDef['vessel'], fillColor: number, _flames: boolean): void {
+  private drawVessel(vessel: CookingPhaseDef['vessel'], fillColor: number, flames: boolean): void {
     const g = this.vesselGfx;
+    const liq = this.liquidGfx;
     g.clear();
-    // Drop shadow
-    g.fillStyle(0x2a2018, 0.14);
-    g.fillEllipse(0, 62, 180, 32);
+    liq.clear();
 
-    if (vessel === 'mug') {
-      g.lineStyle(9, 0x175743, 1);
-      g.strokeCircle(60, 12, 22);
-      g.fillStyle(0x175743, 1);
-      g.fillRoundedRect(-58, -32, 116, 92, 18);
-      g.fillStyle(0xfffdf7, 1);
-      g.fillEllipse(0, -32, 116, 32);
-      g.fillStyle(fillColor, 0.9);
-      g.fillEllipse(0, -30, 102, 24);
-    } else if (vessel === 'mold') {
-      g.fillStyle(0x8d7f73, 1);
-      g.lineStyle(3, 0x594e45, 1);
-      g.fillRoundedRect(-96, -34, 192, 106, 14);
-      g.strokeRoundedRect(-96, -34, 192, 106, 14);
-      for (let c = 0; c < 3; c++) {
-        for (let r = 0; r < 2; r++) {
-          g.fillStyle(fillColor, 1);
-          g.fillRoundedRect(-80 + c * 56, -20 + r * 42, 46, 32, 5);
-        }
-      }
-    } else if (vessel === 'pack') {
-      g.fillStyle(0xfaf0da, 1);
-      g.lineStyle(4, 0xb8522e, 1);
-      g.fillEllipse(0, 8, 176, 86);
-      g.strokeEllipse(0, 8, 176, 86);
-      g.fillStyle(fillColor, 0.72);
-      g.fillEllipse(0, 8, 138, 60);
-    } else if (vessel === 'plate') {
-      g.fillStyle(0xfffdf7, 1);
-      g.lineStyle(3, 0xdfcfaf, 1);
-      g.fillEllipse(0, 16, 200, 94);
-      g.strokeEllipse(0, 16, 200, 94);
-      g.fillStyle(0xc9b38d, 1);
-      g.fillEllipse(0, 16, 152, 66);
-      g.fillStyle(0xfffdf7, 1);
-      g.lineStyle(3, 0xb8522e, 1);
-      g.fillEllipse(0, 4, 148, 60);
-      g.strokeEllipse(0, 4, 148, 60);
-      g.fillStyle(fillColor, 0.85);
-      g.fillEllipse(0, 4, 128, 46);
+    // Stove visibility under heated cookware
+    this.stoveSprite.setVisible(flames);
+    this.stoveKnobHotspot.setVisible(flames);
+    this.stoveKnobRing.setVisible(flames && !this.stoveOn);
+    this.flamesLayer.setVisible(flames && this.stoveOn);
+    this.flameHalo.setVisible(flames && this.stoveOn);
+
+    // Subtle table shadow under vessel when not sitting on stove
+    if (!flames) {
+      g.fillStyle(0x2a2018, 0.16);
+      g.fillEllipse(0, 62, 198, 36);
+    }
+
+    if (vessel === 'cobek' || vessel === 'mortar') {
+      this.vesselSprite.setTexture('eq-cobek').setVisible(true).setPosition(0, 6);
+      this.vesselSprite.setScale(226 / (this.vesselSprite.width || 414));
+      liq.fillStyle(fillColor, 0.72);
+      liq.fillEllipse(0, 0, 134, 52);
+      liq.fillStyle(0xfffdf7, 0.14);
+      liq.fillEllipse(-22, -8, 48, 12);
+    } else if (vessel === 'wok') {
+      this.vesselSprite.setTexture('eq-wok').setVisible(true).setPosition(0, flames ? -4 : 6);
+      this.vesselSprite.setScale(222 / (this.vesselSprite.width || 433));
+      const ly = flames ? -12 : -2;
+      liq.fillStyle(fillColor, 0.88);
+      liq.fillEllipse(0, ly, 136, 48);
+      liq.fillStyle(0xfffdf7, 0.22);
+      liq.fillEllipse(-24, ly - 10, 52, 12);
+    } else if (vessel === 'pot' || vessel === 'bowl') {
+      this.vesselSprite.setTexture('eq-bowl').setVisible(true).setPosition(0, flames ? -6 : 6);
+      this.vesselSprite.setScale(204 / (this.vesselSprite.width || 411));
+      const ly = flames ? -14 : -2;
+      liq.fillStyle(fillColor, 0.9);
+      liq.fillEllipse(0, ly, 124, 44);
+      liq.fillStyle(0xfffdf7, 0.24);
+      liq.fillEllipse(-20, ly - 9, 44, 10);
     } else {
-      const isStone = vessel === 'cobek' || vessel === 'mortar';
-      const isBowl = vessel === 'bowl';
-      const body = isStone ? 0x594e45 : isBowl ? 0xe7d8bd : 0x312924;
-      const rim = isStone ? 0x8d7f73 : isBowl ? 0xfffdf5 : 0x5a4e46;
-
-      if (!isStone && !isBowl) {
-        g.lineStyle(8, 0x5a4e46, 1);
-        g.strokeCircle(-92, 6, 14);
-        g.strokeCircle(92, 6, 14);
+      this.vesselSprite.setVisible(false);
+      if (vessel === 'mug') {
+        g.lineStyle(10, 0x0f3d2e, 1);
+        g.strokeCircle(60, 12, 22);
+        g.fillStyle(0x175743, 1);
+        g.fillRoundedRect(-58, -32, 116, 92, 20);
+        // 3D vertical sheen on ceramic mug
+        g.fillStyle(0x277a5e, 0.55);
+        g.fillRoundedRect(-44, -22, 24, 72, 10);
+        g.fillStyle(0xfffdf7, 1);
+        g.fillEllipse(0, -32, 116, 32);
+        liq.fillStyle(fillColor, 0.94);
+        liq.fillEllipse(0, -30, 102, 24);
+        liq.fillStyle(0xfffdf7, 0.25);
+        liq.fillEllipse(-16, -34, 38, 8);
+      } else if (vessel === 'mold') {
+        g.fillStyle(0x76695e, 1);
+        g.lineStyle(3, 0x4b4037, 1);
+        g.fillRoundedRect(-100, -30, 200, 110, 16);
+        g.strokeRoundedRect(-100, -30, 200, 110, 16);
+        g.fillStyle(0x9a8b7d, 1);
+        g.fillRoundedRect(-100, -38, 200, 104, 16);
+        g.strokeRoundedRect(-100, -38, 200, 104, 16);
+        for (let c = 0; c < 3; c++) {
+          for (let r = 0; r < 2; r++) {
+            liq.fillStyle(fillColor, 1);
+            liq.fillRoundedRect(-80 + c * 56, -24 + r * 42, 46, 32, 6);
+            liq.fillStyle(0xfffdf7, 0.22);
+            liq.fillRoundedRect(-76 + c * 56, -21 + r * 42, 30, 6, 3);
+          }
+        }
+      } else if (vessel === 'pack') {
+        g.fillStyle(0xc99c58, 1);
+        g.lineStyle(4, 0x8c5b1a, 1);
+        g.fillEllipse(0, 10, 184, 92);
+        g.strokeEllipse(0, 10, 184, 92);
+        g.fillStyle(0xf5e5c4, 1);
+        g.fillEllipse(0, 6, 158, 72);
+        liq.fillStyle(fillColor, 0.88);
+        liq.fillEllipse(0, 6, 140, 58);
+        liq.fillStyle(0xfffdf7, 0.24);
+        liq.fillEllipse(-24, -4, 46, 12);
+      } else if (vessel === 'plate') {
+        // Woven ceramic platter + glossy clay bowl
+        g.fillStyle(0xf5ecda, 1);
+        g.lineStyle(3, 0xd4be96, 1);
+        g.fillEllipse(0, 18, 214, 100);
+        g.strokeEllipse(0, 18, 214, 100);
+        g.fillStyle(0xdfd0b2, 1);
+        g.fillEllipse(0, 18, 164, 70);
+        g.fillStyle(0x8c4b27, 1);
+        g.fillEllipse(0, 10, 148, 60);
+        g.fillStyle(0xfffdf7, 1);
+        g.lineStyle(3, 0xb8522e, 1);
+        g.fillEllipse(0, 2, 148, 56);
+        g.strokeEllipse(0, 2, 148, 56);
+        liq.fillStyle(fillColor, 0.92);
+        liq.fillEllipse(0, 2, 128, 44);
+        liq.fillStyle(0xfffdf7, 0.25);
+        liq.fillEllipse(-22, -5, 42, 10);
       }
-      g.fillStyle(body, 1);
-      g.fillEllipse(0, 26, 172, 74);
-      g.fillStyle(rim, 1);
-      g.lineStyle(3, isStone ? 0x3b332c : 0xb8522e, 1);
-      g.fillEllipse(0, -4, 188, 64);
-      g.strokeEllipse(0, -4, 188, 64);
-      g.fillStyle(isBowl ? 0xfaf3e3 : 0x26201c, 0.92);
-      g.fillEllipse(0, -3, 164, 48);
-      g.fillStyle(fillColor, 0.6);
-      g.fillEllipse(0, -2, 148, 38);
     }
   }
 
@@ -851,36 +1000,54 @@ export class KitchenScene extends Phaser.Scene {
     this.toolContainer.removeAll(true);
     const g = this.add.graphics();
     if (tool === 'pestle') {
+      // Shaded volcanic stone ulekan with curved grip & specular edge
+      g.fillStyle(0x494038, 1);
+      g.fillRoundedRect(-9, -34, 18, 58, 9);
       g.fillStyle(0x7d7065, 1);
-      g.lineStyle(2, 0x494038, 1);
-      g.fillRoundedRect(-8, -36, 16, 56, 8);
-      g.strokeRoundedRect(-8, -36, 16, 56, 8);
+      g.fillRoundedRect(-7, -36, 14, 54, 7);
+      g.fillStyle(0xa89b8e, 0.55);
+      g.fillRoundedRect(-4, -30, 4, 40, 2);
       g.fillStyle(0x594e45, 1);
-      g.fillEllipse(0, 22, 24, 18);
+      g.lineStyle(2, 0x3b332c, 1);
+      g.fillEllipse(0, 22, 26, 18);
+      g.strokeEllipse(0, 22, 26, 18);
     } else if (tool === 'spatula') {
+      g.fillStyle(0x7d461d, 1);
+      g.fillRoundedRect(-5, -42, 10, 46, 5);
       g.fillStyle(0xb87333, 1);
-      g.fillRoundedRect(-4, -40, 8, 44, 4);
-      g.fillStyle(0xd49b4b, 1);
-      g.fillRoundedRect(-14, 2, 28, 24, 5);
+      g.fillRoundedRect(-3, -40, 6, 40, 3);
+      g.fillStyle(0xd99e4b, 1);
+      g.lineStyle(2, 0x8c5b1a, 1);
+      g.fillRoundedRect(-15, 2, 30, 24, 6);
+      g.strokeRoundedRect(-15, 2, 30, 24, 6);
     } else if (tool === 'whisk') {
-      g.fillStyle(0x175743, 1);
-      g.fillRoundedRect(-5, -42, 10, 32, 5);
-      g.lineStyle(2, 0x777777, 1);
-      g.strokeEllipse(0, 10, 24, 34);
-      g.strokeEllipse(0, 10, 12, 34);
+      g.fillStyle(0x0f3d2e, 1);
+      g.fillRoundedRect(-6, -42, 12, 32, 6);
+      g.fillStyle(0x1f6e55, 1);
+      g.fillRoundedRect(-4, -39, 6, 26, 3);
+      g.lineStyle(2.5, 0x9aa0a6, 1);
+      g.strokeEllipse(0, 10, 26, 34);
+      g.strokeEllipse(0, 10, 14, 34);
     } else if (tool === 'strainer') {
-      g.fillStyle(0xb8522e, 1);
-      g.fillRoundedRect(-4, -42, 8, 32, 4);
-      g.lineStyle(3, 0x7a6b60, 1);
-      g.fillStyle(0xfffdf7, 0.5);
-      g.fillCircle(0, 8, 20);
-      g.strokeCircle(0, 8, 20);
+      g.fillStyle(0x9a3d1e, 1);
+      g.fillRoundedRect(-5, -42, 10, 34, 5);
+      g.lineStyle(3.5, 0x6b5c50, 1);
+      g.fillStyle(0xfffdf7, 0.58);
+      g.fillCircle(0, 8, 22);
+      g.strokeCircle(0, 8, 22);
+      g.lineStyle(1, 0xb0a090, 0.7);
+      g.lineBetween(-14, 8, 14, 8);
+      g.lineBetween(0, -6, 0, 22);
     } else {
-      g.fillStyle(0x8c5b1a, 1);
-      g.fillRoundedRect(-4, -42, 8, 44, 4);
+      g.fillStyle(0x6b4310, 1);
+      g.fillRoundedRect(-5, -42, 10, 44, 5);
+      g.fillStyle(0x9c641e, 1);
+      g.fillRoundedRect(-3, -40, 5, 38, 2);
       g.fillStyle(0xc97b2e, 1);
-      g.fillCircle(0, 10, 16);
-      g.fillStyle(0xffe07d, 0.9);
+      g.lineStyle(2, 0x7d461d, 1);
+      g.fillCircle(0, 10, 17);
+      g.strokeCircle(0, 10, 17);
+      g.fillStyle(0xffe07d, 0.92);
       g.fillEllipse(0, 6, 22, 8);
     }
     this.toolContainer.add(g);
@@ -952,15 +1119,86 @@ export class KitchenScene extends Phaser.Scene {
     }
   }
 
+  public toggleStovePower(): void {
+    const cfg = this.getActivePhaseCfg();
+    if (!cfg?.flames || this.transitioning || this.dishFinished) return;
+    if (!this.stoveOn) this.igniteStove();
+    else this.turnOffStove();
+  }
+
+  public igniteStove(): void {
+    const cfg = this.getActivePhaseCfg();
+    if (!cfg?.flames || this.stoveOn) return;
+    this.stoveOn = true;
+    this.targetHeatSetting = 34;
+    this.currentHeat = Math.max(this.currentHeat, 30);
+    sfx.stoveIgnite();
+
+    this.flamesLayer.setVisible(true);
+    this.flameHalo.setVisible(true);
+    this.stoveKnobRing.setVisible(false);
+    this.steamEmitter.start();
+    this.bubbleEmitter.start();
+    if (cfg.mode === 'stir') {
+      this.swirlGuideRing.setVisible(this.phaseProgress < 20);
+    }
+
+    // Spark burst over burner ring
+    this.spiceEmitter.setParticleTint([0x54baff, 0xfffdf7, 0xf7c957]);
+    this.spiceEmitter.explode(14, this.workbenchCenter.x, this.workbenchCenter.y + 18);
+
+    this.phaseSubText.setText(cfg.instruction);
+    this.spawnCallout('⚡ CETEK! Kompor Nyala!', this.workbenchCenter.x, this.workbenchCenter.y - 78, '#175743');
+    this.toastText.setText(`🔥 Burner ignited! Now dial to ${cfg.targetLabel || 'Target Heat'} and swirl the vessel.`);
+    this.toastText.setColor('#0F3D2E');
+    this.renderDomHud(true);
+  }
+
+  public turnOffStove(): void {
+    const cfg = this.getActivePhaseCfg();
+    this.stoveOn = false;
+    this.targetHeatSetting = 16;
+    sfx.knobClick(8);
+    this.flamesLayer.setVisible(false);
+    this.flameHalo.setVisible(false);
+    this.stoveKnobRing.setVisible(Boolean(cfg?.flames));
+    this.steamEmitter.stop();
+    this.bubbleEmitter.stop();
+    if (cfg?.flames) {
+      this.phaseSubText.setText(`Step 1: Click the Stove Knob ("Cetek!") → Step 2: Set ${cfg.targetLabel || 'Heat'} → Step 3: Swirl!`);
+    }
+    this.renderDomHud(true);
+  }
+
+  public setStoveHeat(val: number, playClick = true): void {
+    const cfg = this.getActivePhaseCfg();
+    if (!cfg?.flames) return;
+    const clamped = Phaser.Math.Clamp(Math.round(val), 18, 96);
+    if (!this.stoveOn) {
+      this.igniteStove();
+    }
+    this.targetHeatSetting = clamped;
+    if (playClick) sfx.knobClick(clamped);
+    this.syncStoveDomState();
+  }
+
   public nudgeHeat(delta: number): void {
-    this.currentHeat = Phaser.Math.Clamp(this.currentHeat + delta, 5, 98);
-    sfx.tone(360 + this.currentHeat * 3, 0.05, 'sine', 0.04);
+    if (!this.stoveOn && delta > 0) {
+      this.igniteStove();
+      return;
+    }
+    if (!this.stoveOn) return;
+    this.setStoveHeat(this.targetHeatSetting + delta, true);
   }
 
   public nudgeActionFallback(): void {
     if (this.cookStep === 1 || this.transitioning || this.dishFinished) return;
     const cfg = this.getActivePhaseCfg();
     if (!cfg) return;
+    if (cfg.flames && !this.stoveOn) {
+      this.igniteStove();
+      return;
+    }
     if (cfg.mode === 'pound') this.executePoundHit();
     else if (cfg.mode === 'stir') this.advanceStir(16);
     else this.advanceFinishAction(24);
@@ -1030,15 +1268,40 @@ export class KitchenScene extends Phaser.Scene {
     const cfg = this.getActivePhaseCfg();
     if (!cfg) return;
 
+    if (cfg.flames && !this.stoveOn) {
+      sfx.pickWrong();
+      this.tweens.add({ targets: this.vesselContainer, x: this.workbenchCenter.x + 5, duration: 55, yoyo: true, repeat: 1 });
+      this.spawnCallout('⚡ Cetek kompor dulu!', this.workbenchCenter.x, this.workbenchCenter.y - 78, '#B8522E');
+      this.toastText.setText('Burner is OFF! Click the Stove Knob ("Cetek!") first to ignite the flame.');
+      this.toastText.setColor('#8F2D12');
+      return;
+    }
+
     this.toolOrbitAngle += 0.9;
     this.toolContainer.setPosition(Math.cos(this.toolOrbitAngle) * 38, -46 + Math.sin(this.toolOrbitAngle) * 12);
+    this.swirlRotation += 0.55;
+
+    // Animated glossy concentric swirl ripples inside the cooking liquid
+    this.swirlGfx.clear();
+    const sy = cfg.flames ? -12 : -2;
+    this.swirlGfx.lineStyle(2.5, 0xfffdf7, 0.42);
+    this.swirlGfx.beginPath();
+    this.swirlGfx.arc(0, sy, 36, this.swirlRotation, this.swirlRotation + Math.PI * 1.15);
+    this.swirlGfx.strokePath();
+    this.swirlGfx.lineStyle(2, 0xf7c957, 0.36);
+    this.swirlGfx.beginPath();
+    this.swirlGfx.arc(0, sy, 22, -this.swirlRotation * 1.2, -this.swirlRotation * 1.2 + Math.PI * 0.95);
+    this.swirlGfx.strokePath();
+
+    // Gently orbit ingredient chips while stirring
+    this.contentsLayer.setRotation(Math.sin(this.swirlRotation) * 0.08);
 
     let mult = 1.0;
     let inSweetSpot = true;
     if (cfg.flames && cfg.targetHeat != null) {
       const tol = cfg.heatTolerance || 18;
       inSweetSpot = Math.abs(this.currentHeat - cfg.targetHeat) <= tol;
-      mult = inSweetSpot ? 1.55 : 0.65;
+      mult = inSweetSpot ? 1.6 : 0.72;
     }
 
     if (this.sizzleCooldown <= 0) {
@@ -1050,10 +1313,11 @@ export class KitchenScene extends Phaser.Scene {
     const prevBucket = Math.floor(this.phaseProgress / 25);
     this.phaseProgress = Math.min(100, this.phaseProgress + inc);
     const newBucket = Math.floor(this.phaseProgress / 25);
+    if (this.phaseProgress >= 18) this.swirlGuideRing.setVisible(false);
 
     this.tweens.add({ targets: this.vesselContainer, angle: { from: -2, to: 2 }, duration: 90, yoyo: true });
     this.spiceEmitter.setParticleTint(cfg.particleColors);
-    this.spiceEmitter.explode(inSweetSpot ? 6 : 3, this.workbenchCenter.x, this.workbenchCenter.y - 12);
+    this.spiceEmitter.explode(inSweetSpot ? 7 : 3, this.workbenchCenter.x, this.workbenchCenter.y - 12);
 
     if (newBucket > prevBucket || this.phaseProgress === 100) {
       const word = inSweetSpot
@@ -1065,6 +1329,7 @@ export class KitchenScene extends Phaser.Scene {
     }
 
     this.updateProgressBar();
+    this.syncStoveDomState();
     if (this.phaseProgress >= 100) {
       this.completeCurrentPhase();
     }
@@ -1227,21 +1492,58 @@ export class KitchenScene extends Phaser.Scene {
     this.pourGroup.setVisible(false);
     this.toolContainer.setVisible(false);
     this.flamesLayer.setVisible(false);
+    this.flameHalo.setVisible(false);
+    this.stoveSprite.setVisible(false);
+    this.stoveKnobRing.setVisible(false);
+    this.stoveKnobHotspot.setVisible(false);
+    this.vesselSprite.setVisible(false);
+    this.swirlGuideRing.setVisible(false);
+    this.liquidGfx.clear();
+    this.swirlGfx.clear();
+    this.bubbleEmitter.stop();
+
+    this.workbenchCenter.x = this.baseWorkbenchX;
+    this.vesselContainer.setPosition(this.workbenchCenter.x, this.workbenchCenter.y);
 
     const score = store.state.scoresByDish[this.dish.id];
     this.contentsLayer.removeAll(true);
+    this.contentsLayer.setRotation(0);
     this.vesselGfx.clear();
-    const glow = this.add.image(0, -10, 'tex-glow').setScale(1.45);
+
+    const glow = this.add.image(0, -10, 'tex-glow').setScale(1.65);
     this.tweens.add({ targets: glow, rotation: Math.PI * 2, duration: 7000, repeat: -1 });
     const hero = this.add.image(0, -10, this.dish.iconKey);
-    hero.setScale(136 / (Math.max(hero.width, hero.height) || 120));
+    const heroScale = 164 / (Math.max(hero.width, hero.height) || 120);
+    hero.setScale(heroScale);
+    this.finishHero = hero;
+
+    // Animated 3D-feel floating + slight parallax tilt on finished dish
+    this.tweens.add({
+      targets: hero,
+      y: { from: -16, to: -6 },
+      scaleX: { from: heroScale, to: heroScale * 1.04 },
+      scaleY: { from: heroScale, to: heroScale * 0.98 },
+      angle: { from: -1.4, to: 1.4 },
+      duration: 1850,
+      yoyo: true,
+      repeat: -1,
+      ease: 'Sine.easeInOut'
+    });
+
+    if (this.dish.motionType === 'steam') {
+      this.steamEmitter.setPosition(this.workbenchCenter.x, this.workbenchCenter.y - 46);
+      this.steamEmitter.start();
+    } else {
+      this.steamEmitter.stop();
+    }
+
     this.contentsLayer.add([glow, hero]);
 
     this.phaseTitleText.setText(`Freshly Made ${this.dish.name}!`);
     this.phaseSubText.setText(score ? `Rank ${score.rank} • Quality Score ${score.totalScore}/100` : 'Cooking Complete!');
     this.phaseProgress = 100;
     this.updateProgressBar();
-    this.renderDomHud();
+    this.renderDomHud(true);
   }
 
   public hintNextPantry(): void {
@@ -1254,8 +1556,15 @@ export class KitchenScene extends Phaser.Scene {
     this.toastText.setColor('#8A5800');
   }
 
-  public update(_time: number, delta: number): void {
+  public update(time: number, delta: number): void {
     if (this.sizzleCooldown > 0) this.sizzleCooldown -= delta;
+
+    // Gentle celebratory sparkles when dish is complete
+    if (this.dishFinished && this.finishHero && Math.random() < 0.04) {
+      this.spiceEmitter.setParticleTint([0xf7c957, 0xfffdf7, 0xd98e04]);
+      this.spiceEmitter.explode(2, this.workbenchCenter.x + (Math.random() - 0.5) * 90, this.workbenchCenter.y - 20 + (Math.random() - 0.5) * 50);
+    }
+
     if (this.transitioning || this.dishFinished || this.ceremonyLayer.list.length > 0) return;
 
     const cfg = this.getActivePhaseCfg();
@@ -1270,21 +1579,40 @@ export class KitchenScene extends Phaser.Scene {
       this.rhythmRing.setStrokeStyle(4, inGreen ? 0x2c9b76 : 0xf7c957, 1);
     }
 
-    // Live Stove Heat Drift & Gauge Update
+    // Live Stove Flame Animation, Thermal Glide & Gauge Update
     if (cfg.flames && cfg.targetHeat != null) {
-      // Gentle natural drift so player actively balances burner
-      this.currentHeat = Phaser.Math.Clamp(this.currentHeat - delta * 0.0038, 12, 96);
-      const needleY = 76 - (this.currentHeat / 100) * 152;
+      const targetTemp = this.stoveOn ? this.targetHeatSetting : 18;
+      this.currentHeat += (targetTemp - this.currentHeat) * Math.min(1, delta * 0.0065);
+      if (this.stoveOn) {
+        // Tiny simmer flicker so thermometer feels live
+        this.currentHeat = Phaser.Math.Clamp(this.currentHeat + Math.sin(time * 0.008) * 0.04, 18, 98);
+      }
+
+      const needleY = 78 - (this.currentHeat / 100) * 148;
       this.heatNeedle.setY(needleY);
 
       const diff = this.currentHeat - cfg.targetHeat;
-      const inZone = Math.abs(diff) <= (cfg.heatTolerance || 18);
+      const inZone = this.stoveOn && Math.abs(diff) <= (cfg.heatTolerance || 18);
       this.heatFramesTotal++;
       if (inZone) this.heatFramesInZone++;
 
-      this.heatStatusTxt.setText(inZone ? '✓ ZONE' : diff < 0 ? 'COOL ❄️' : 'HOT 🔥');
-      this.heatStatusTxt.setColor(inZone ? '#0F3D2E' : '#B8522E');
-      this.flamesLayer.setScale(0.75 + (this.currentHeat / 100) * 0.55);
+      this.heatStatusTxt.setText(!this.stoveOn ? 'OFF' : inZone ? '✓ PAS!' : diff < 0 ? 'COOL ❄️' : 'HOT 🔥');
+      this.heatStatusTxt.setColor(!this.stoveOn ? '#5F5044' : inZone ? '#0F3D2E' : '#B8522E');
+      this.heatNumTxt.setText(`${Math.round(this.currentHeat)}°`);
+
+      if (this.stoveOn) {
+        const power = 0.52 + (this.currentHeat / 100) * 0.9;
+        this.flameHalo.setAlpha(0.35 + (this.currentHeat / 100) * 0.6);
+        this.flameHalo.setScale(0.75 + (this.currentHeat / 100) * 0.55 + Math.sin(time * 0.014) * 0.04);
+        this.flameJets.forEach((jet) => {
+          const flick = Math.sin(time * 0.02 + jet.phase) * 0.16;
+          jet.outer.setScale(0.82 + (this.currentHeat / 100) * 0.45, power + flick);
+          jet.inner.setScale(0.75 + (this.currentHeat / 100) * 0.4, (power + flick) * 0.92);
+        });
+        this.bubbleEmitter.frequency = Math.max(70, Math.round(340 - this.currentHeat * 2.5));
+      }
+
+      this.syncStoveDomState();
     }
 
     // Hold-to-Pour Fill Loop
@@ -1300,19 +1628,154 @@ export class KitchenScene extends Phaser.Scene {
     }
   }
 
-  private renderDomHud(): void {
+  private getStoveKnobAngle(): number {
+    if (!this.stoveOn) return -115;
+    return -60 + ((this.targetHeatSetting - 18) / (96 - 18)) * 125;
+  }
+
+  private syncStoveDomState(): void {
+    const cfg = this.getActivePhaseCfg();
+    if (!cfg?.flames || this.dishFinished) return;
+
+    const ridge = document.getElementById('stoveKnobRidge');
+    const knobBtn = document.getElementById('stoveKnobBtn');
+    const dock = document.getElementById('stoveControlDock');
+    const slider = document.getElementById('stoveHeatSlider') as HTMLInputElement | null;
+    const badge = document.getElementById('stoveZoneBadge');
+    const step1 = document.getElementById('stoveStep1');
+    const step2 = document.getElementById('stoveStep2');
+    const step3 = document.getElementById('stoveStep3');
+
+    if (ridge) ridge.style.transform = `rotate(${this.getStoveKnobAngle().toFixed(1)}deg)`;
+    if (knobBtn) {
+      knobBtn.classList.toggle('is-on', this.stoveOn);
+      knobBtn.classList.toggle('needs-ignite', !this.stoveOn);
+    }
+    if (dock) dock.classList.toggle('needs-ignite', !this.stoveOn);
+    if (slider && document.activeElement !== slider) {
+      slider.value = String(this.stoveOn ? this.targetHeatSetting : 18);
+    }
+
+    const target = cfg.targetHeat ?? 55;
+    const tol = cfg.heatTolerance ?? 18;
+    const diff = this.currentHeat - target;
+    const inZone = this.stoveOn && Math.abs(diff) <= tol;
+
+    if (badge) {
+      if (!this.stoveOn) {
+        badge.className = 'stove-zone-badge off';
+        badge.textContent = '⚡ OFF — Klik knob "Cetek!" dulu';
+      } else if (inZone) {
+        badge.className = 'stove-zone-badge ok';
+        badge.textContent = `✓ SUHU PAS! (${Math.round(this.currentHeat)}°)`;
+      } else if (diff < 0) {
+        badge.className = 'stove-zone-badge cool';
+        badge.textContent = `❄️ Terlalu Kecil (${Math.round(this.currentHeat)}°) → Naikkan`;
+      } else {
+        badge.className = 'stove-zone-badge hot';
+        badge.textContent = `🔥 Terlalu Besar (${Math.round(this.currentHeat)}°) → Turunkan`;
+      }
+    }
+
+    if (step1) {
+      step1.className = `stove-step-row ${this.stoveOn ? 'done' : 'active'}`;
+      step1.textContent = this.stoveOn ? '✓ 1. Kompor menyala' : '👉 1. Klik Knob (Cetek!)';
+    }
+    if (step2) {
+      step2.className = `stove-step-row ${!this.stoveOn ? '' : inZone ? 'done' : 'active'}`;
+      step2.textContent = inZone ? `✓ 2. Api ${cfg.targetLabel || 'Resep'} pas` : `2. Atur ke ${cfg.targetLabel || 'Resep'}`;
+    }
+    if (step3) {
+      step3.className = `stove-step-row ${this.phaseProgress >= 100 ? 'done' : inZone ? 'active' : ''}`;
+      step3.textContent = `3. Aduk wajan (${this.phaseProgress}%)`;
+    }
+
+    // Highlight closest preset pill
+    document.querySelectorAll<HTMLButtonElement>('[data-heat-preset]').forEach((b) => {
+      const p = b.dataset.heatPreset;
+      const isOff = p === 'off' && !this.stoveOn;
+      const isLow = p === 'low' && this.stoveOn && this.targetHeatSetting < 44;
+      const isMed = p === 'med' && this.stoveOn && this.targetHeatSetting >= 44 && this.targetHeatSetting < 69;
+      const isHigh = p === 'high' && this.stoveOn && this.targetHeatSetting >= 69;
+      b.classList.toggle('active', isOff || isLow || isMed || isHigh);
+    });
+  }
+
+  private renderDomHud(force = false): void {
     const overlay = document.getElementById('domOverlay');
     if (!overlay) return;
     const cfg = this.getActivePhaseCfg();
     const reqTotal = this.dish.ingredients.filter((i) => i.ok).length;
 
+    const hudKey = `${this.cookStep}|${this.dishFinished}|${this.pickedIds.size}|${this.mistakes}|${this.combo}|${this.stoveOn}`;
+    if (!force && hudKey === this.lastHudKey) {
+      this.syncStoveDomState();
+      return;
+    }
+    this.lastHudKey = hudKey;
+
     let actionBtnText = `Cook ${this.dish.name}`;
     if (this.dishFinished) actionBtnText = `🎁 Claim Your ${this.dish.name} Reward →`;
     else if (this.cookStep === 1) actionBtnText = `Picked ${this.pickedIds.size} / ${reqTotal}`;
+    else if (cfg?.flames && !this.stoveOn) actionBtnText = '⚡ Cetek! Nyalakan Kompor';
     else if (cfg?.mode === 'pound') actionBtnText = '🔨 Tap on Green Ring! (Space)';
     else if (cfg?.mode === 'stir') actionBtnText = '🌀 Swirl Bowl or Tap to Stir';
     else if (cfg?.vessel === 'plate' || cfg?.vessel === 'mug') actionBtnText = '🥣 HOLD & Release in Gold Zone';
     else actionBtnText = '↔️ Swipe / Tap to Finish!';
+
+    const targetHeat = cfg?.targetHeat ?? 55;
+    const targetPreset = targetHeat < 44 ? 'low' : targetHeat < 69 ? 'med' : 'high';
+    const stoveDockHtml =
+      cfg?.flames && !this.dishFinished
+        ? `
+      <div class="stove-control-dock ${!this.stoveOn ? 'needs-ignite' : ''}" id="stoveControlDock">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <span style="font-size:10.5px; font-weight:800; color:var(--spice-brown); text-transform:uppercase; letter-spacing:0.4px;">🔥 Kompor Control</span>
+          <span style="font-size:10px; font-weight:800; color:var(--emerald);">${cfg.targetLabel || 'Med Heat'}</span>
+        </div>
+
+        <div class="stove-checklist">
+          <div class="stove-step-row ${this.stoveOn ? 'done' : 'active'}" id="stoveStep1">
+            ${this.stoveOn ? '✓ 1. Kompor menyala' : '👉 1. Klik Knob (Cetek!)'}
+          </div>
+          <div class="stove-step-row" id="stoveStep2">2. Atur ke ${cfg.targetLabel || 'Resep'}</div>
+          <div class="stove-step-row" id="stoveStep3">3. Aduk wajan (${this.phaseProgress}%)</div>
+        </div>
+
+        <div class="stove-dial-stage">
+          <button
+            type="button"
+            class="stove-knob-btn ${this.stoveOn ? 'is-on' : 'needs-ignite'}"
+            id="stoveKnobBtn"
+            title="${this.stoveOn ? 'Klik untuk matikan kompor' : 'Klik (Cetek!) untuk nyalakan kompor'}"
+          >
+            <div class="stove-knob-ridge" id="stoveKnobRidge" style="transform:rotate(${this.getStoveKnobAngle().toFixed(1)}deg);"></div>
+          </button>
+
+          <div class="stove-presets">
+            <button type="button" class="stove-preset-btn off-btn ${!this.stoveOn ? 'active' : ''}" data-heat-preset="off">OFF</button>
+            <button type="button" class="stove-preset-btn ${targetPreset === 'low' ? 'target-hint' : ''}" data-heat-preset="low">LOW</button>
+            <button type="button" class="stove-preset-btn ${targetPreset === 'med' ? 'target-hint' : ''}" data-heat-preset="med">MED</button>
+            <button type="button" class="stove-preset-btn ${targetPreset === 'high' ? 'target-hint' : ''}" data-heat-preset="high">HIGH</button>
+          </div>
+        </div>
+
+        <input
+          type="range"
+          min="18"
+          max="96"
+          value="${this.stoveOn ? this.targetHeatSetting : 18}"
+          class="stove-slider"
+          id="stoveHeatSlider"
+          aria-label="Atur besar api kompor"
+        />
+
+        <div class="stove-zone-badge off" id="stoveZoneBadge">⚡ OFF — Klik knob "Cetek!" dulu</div>
+
+        ${cfg.heatGuide ? `<div class="stove-recipe-guide"><strong>📖 Recipe:</strong> ${cfg.heatGuide}</div>` : ''}
+      </div>
+    `
+        : '';
 
     overlay.innerHTML = `
       <div class="kitchen-hud-top">
@@ -1324,6 +1787,8 @@ export class KitchenScene extends Phaser.Scene {
           </div>
         </div>
       </div>
+
+      ${stoveDockHtml}
 
       <div class="kitchen-hud-bottom">
         <div style="display:flex; gap:8px; align-items:center;">
@@ -1354,6 +1819,28 @@ export class KitchenScene extends Phaser.Scene {
       });
       window.dispatchEvent(new CustomEvent('sulawesi:navigate', { detail: { stage: 3 } }));
     });
+
+    // Stove DOM event bindings
+    document.getElementById('stoveKnobBtn')?.addEventListener('click', () => this.toggleStovePower());
+    overlay.querySelectorAll<HTMLButtonElement>('[data-heat-preset]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const p = btn.dataset.heatPreset;
+        if (p === 'off') this.turnOffStove();
+        else if (p === 'low') this.setStoveHeat(32);
+        else if (p === 'med') this.setStoveHeat(55);
+        else if (p === 'high') this.setStoveHeat(82);
+      });
+    });
+    const sliderEl = document.getElementById('stoveHeatSlider') as HTMLInputElement | null;
+    if (sliderEl) {
+      sliderEl.addEventListener('input', () => {
+        this.setStoveHeat(Number(sliderEl.value), false);
+      });
+      sliderEl.addEventListener('change', () => {
+        sfx.knobClick(Number(sliderEl.value));
+      });
+    }
+    if (cfg?.flames) this.syncStoveDomState();
 
     const actBtn = document.getElementById('kActionBtn');
     if (actBtn) {

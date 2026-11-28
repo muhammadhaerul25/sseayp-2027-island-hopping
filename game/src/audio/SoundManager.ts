@@ -83,6 +83,51 @@ class SoundManager {
     this.tone(360 + pct * 3.8, 0.06, 'sine', 0.05);
   }
 
+  public knobClick(heat0to100 = 50): void {
+    // Crisp mechanical gas knob detent "tek!"
+    const ctx = this.ensureCtx();
+    if (!ctx) return;
+    this.tone(1100 + heat0to100 * 5, 0.025, 'square', 0.045);
+    this.tone(320 + heat0to100 * 2, 0.035, 'triangle', 0.05, 0.01);
+  }
+
+  public stoveIgnite(): void {
+    // Classic Indonesian piezo stove "CETEK! + fssshhh" ignition
+    const ctx = this.ensureCtx();
+    if (!ctx) return;
+    try {
+      // Double spark snap ("ce-tek!")
+      this.tone(1850, 0.024, 'square', 0.09, 0);
+      this.tone(240, 0.03, 'triangle', 0.1, 0.01);
+      this.tone(2200, 0.028, 'square', 0.11, 0.075);
+      this.tone(180, 0.045, 'triangle', 0.12, 0.085);
+
+      // Soft gas flame whoosh right after spark
+      const len = Math.floor(ctx.sampleRate * 0.24);
+      const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+      const data = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) {
+        const env = Math.sin((i / len) * Math.PI);
+        data[i] = (Math.random() * 2 - 1) * env;
+      }
+      const src = ctx.createBufferSource();
+      src.buffer = buf;
+      const filter = ctx.createBiquadFilter();
+      filter.type = 'lowpass';
+      filter.frequency.value = 950;
+      const gain = ctx.createGain();
+      const start = ctx.currentTime + 0.1;
+      gain.gain.setValueAtTime(0.11, start);
+      gain.gain.exponentialRampToValueAtTime(0.002, start + 0.24);
+      src.connect(filter);
+      filter.connect(gain);
+      gain.connect(ctx.destination);
+      src.start(start);
+    } catch {
+      // ignore
+    }
+  }
+
   public phaseDone(): void {
     this.tone(620, 0.1, 'triangle', 0.08);
     this.tone(830, 0.16, 'triangle', 0.08, 0.09);

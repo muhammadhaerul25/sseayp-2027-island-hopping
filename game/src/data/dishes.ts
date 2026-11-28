@@ -20,6 +20,7 @@ export interface CookingPhaseDef {
   targetHeat?: number; // 0..100 scale
   heatTolerance?: number;
   targetLabel?: string;
+  heatGuide?: string;
   fillColor: number;
   particleColors: number[];
   callouts: string[];
@@ -160,6 +161,7 @@ export const DISHES: Record<DishId, DishConfig> = {
       targetHeat: 55,
       heatTolerance: 18,
       targetLabel: 'Med Heat',
+      heatGuide: 'Turn knob to MED (40–72°) so roasted peanuts thicken & toast without scorching.',
       fillColor: 0x9c5c2b,
       particleColors: [0xffe07d, 0xd98e04, 0xfffdf7],
       callouts: ['SIZZLE!', 'TOASTING!', 'SWEET SPOT!', 'RICH BROTH!'],
@@ -268,6 +270,7 @@ export const DISHES: Record<DishId, DishConfig> = {
       targetHeat: 52,
       heatTolerance: 18,
       targetLabel: 'Med Heat',
+      heatGuide: 'Set burner to MED (35–70°) so Gula Aren melts smoothly with warm ginger.',
       fillColor: 0x8c4b22,
       particleColors: [0xd98e04, 0xf7c957, 0x6e3b1a],
       callouts: ['MELTING!', 'SPICE INFUSE!', 'WARMING!', 'BREWED!'],
@@ -376,6 +379,7 @@ export const DISHES: Record<DishId, DishConfig> = {
       targetHeat: 82,
       heatTolerance: 16,
       targetLabel: 'High Heat 🔥',
+      heatGuide: 'Boost knob to HIGH 🔥 (66–98°) so spiced crust puffs crisp & stays oil-free!',
       fillColor: 0xd98e04,
       particleColors: [0xffe07d, 0xd98e04, 0xfffdf7],
       callouts: ['SIZZLE!', 'CRISPING!', 'GOLDEN!', 'MAX CRUNCH!'],
@@ -472,6 +476,7 @@ export const DISHES: Record<DishId, DishConfig> = {
       targetHeat: 55,
       heatTolerance: 18,
       targetLabel: 'Med Heat',
+      heatGuide: 'Use steady MED heat (37–73°) to unlock fruity Mandar cacao notes cleanly.',
       fillColor: 0x5c341e,
       particleColors: [0x7a3e1d, 0xd49b4b, 0x4b2e1e],
       callouts: ['ROASTING!', 'CACAO AROMA!', 'CRACKLE!', 'RICH ROAST!'],
@@ -488,6 +493,7 @@ export const DISHES: Record<DishId, DishConfig> = {
       targetHeat: 32,
       heatTolerance: 18,
       targetLabel: 'Low Heat',
+      heatGuide: 'Drop flame to LOW (14–50°) so cocoa butter crystals align with mirror gloss!',
       fillColor: 0x4b2e1e,
       particleColors: [0xffe07d, 0x6d452f, 0xd98e04],
       callouts: ['MELTING!', 'SILKY WHISK!', 'GLOSSY!', 'VELVET TEMPER!'],

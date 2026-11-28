@@ -38,7 +38,7 @@ export class BootScene extends Phaser.Scene {
       this.load.image(d.iconKey, d.iconPath);
     });
 
-    // Spice PNGs
+    // All 15 Spice & Ingredient PNGs (matching editorial botanical style)
     const spiceImages: Record<string, string> = {
       'ing-shallot': 'assets/spices/shallot.png',
       'ing-garlic': 'assets/spices/garlic.png',
@@ -46,11 +46,25 @@ export class BootScene extends Phaser.Scene {
       'ing-lemongrass': 'assets/spices/lemongrass.png',
       'ing-warmspices': 'assets/spices/warmspices.png',
       'ing-peanuts': 'assets/spices/peanuts.png',
-      'ing-turmeric': 'assets/spices/turmeric.png'
+      'ing-turmeric': 'assets/spices/turmeric.png',
+      'ing-ginger': 'assets/spices/ginger.png',
+      'ing-palmsugar': 'assets/spices/palmsugar.png',
+      'ing-coconutmilk': 'assets/spices/coconutmilk.png',
+      'ing-chili': 'assets/spices/chili.png',
+      'ing-flour': 'assets/spices/flour.png',
+      'ing-cacaobean': 'assets/spices/cacaobean.png',
+      'ing-sugar': 'assets/spices/sugar.png',
+      'ing-butter': 'assets/spices/butter.png'
     };
     Object.entries(spiceImages).forEach(([key, path]) => {
       this.load.image(key, path);
     });
+
+    // 3D-shaded Indonesian kitchen cookware & stovetop assets
+    this.load.image('eq-cobek', 'assets/kitchen/cobek.png');
+    this.load.image('eq-wok', 'assets/kitchen/wok.png');
+    this.load.image('eq-stove', 'assets/kitchen/stove.png');
+    this.load.image('eq-bowl', 'assets/kitchen/bowl.png');
   }
 
   public create(): void {
@@ -135,173 +149,32 @@ export class BootScene extends Phaser.Scene {
       ctx.fillRect(0, 0, 160, 160);
     });
 
+    // Simmer bubble texture
+    this.createCanvasTex('tex-bubble', 32, 32, (ctx) => {
+      const grad = ctx.createRadialGradient(13, 12, 2, 16, 16, 14);
+      grad.addColorStop(0, 'rgba(255, 253, 247, 0.92)');
+      grad.addColorStop(0.55, 'rgba(255, 232, 179, 0.42)');
+      grad.addColorStop(1, 'rgba(255, 232, 179, 0)');
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.arc(16, 16, 14, 0, Math.PI * 2);
+      ctx.fill();
+    });
+
+    // Gas stove blue-amber radial flame glow
+    this.createCanvasTex('tex-flame-halo', 180, 110, (ctx) => {
+      const grad = ctx.createRadialGradient(90, 55, 6, 90, 55, 84);
+      grad.addColorStop(0, 'rgba(66, 179, 255, 0.72)');
+      grad.addColorStop(0.45, 'rgba(255, 136, 36, 0.45)');
+      grad.addColorStop(1, 'rgba(255, 120, 20, 0)');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, 180, 110);
+    });
+
     // Confetti rectangle
     this.createCanvasTex('tex-confetti', 16, 22, (ctx) => {
       ctx.fillStyle = '#FFFFFF';
       ctx.fillRect(2, 2, 12, 18);
-    });
-
-    // Custom drawn ingredient icons (for non-PNG ingredients)
-    this.createCanvasTex('ing-ginger', 96, 96, (ctx) => {
-      ctx.fillStyle = '#D49B4B';
-      ctx.strokeStyle = '#8C5B1A';
-      ctx.lineWidth = 4;
-      ctx.beginPath();
-      ctx.ellipse(42, 52, 22, 15, -0.3, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-      ctx.beginPath();
-      ctx.ellipse(60, 42, 16, 12, 0.4, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-      ctx.fillStyle = '#F7D57A';
-      ctx.beginPath();
-      ctx.ellipse(66, 56, 8, 6, 0, 0, Math.PI * 2);
-      ctx.fill();
-    });
-
-    this.createCanvasTex('ing-palmsugar', 96, 96, (ctx) => {
-      ctx.fillStyle = '#7D431D';
-      ctx.strokeStyle = '#4B2E1E';
-      ctx.lineWidth = 3;
-      ctx.beginPath();
-      ctx.ellipse(40, 58, 22, 13, 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-      ctx.fillStyle = '#A65D2E';
-      ctx.beginPath();
-      ctx.ellipse(40, 46, 22, 11, 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-      ctx.fillStyle = '#8C4B22';
-      ctx.beginPath();
-      ctx.ellipse(62, 62, 16, 10, 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-    });
-
-    this.createCanvasTex('ing-coconutmilk', 96, 96, (ctx) => {
-      ctx.fillStyle = '#175743';
-      ctx.strokeStyle = '#0F3D2E';
-      ctx.lineWidth = 3;
-      ctx.beginPath();
-      ctx.roundRect(26, 26, 44, 52, 9);
-      ctx.fill();
-      ctx.stroke();
-      ctx.fillStyle = '#FFFDF7';
-      ctx.beginPath();
-      ctx.ellipse(48, 26, 22, 8, 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-      ctx.beginPath();
-      ctx.arc(48, 54, 12, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = '#6B3F24';
-      ctx.beginPath();
-      ctx.arc(48, 54, 6, 0, Math.PI * 2);
-      ctx.fill();
-    });
-
-    this.createCanvasTex('ing-chili', 96, 96, (ctx) => {
-      ctx.strokeStyle = '#175743';
-      ctx.lineWidth = 5;
-      ctx.lineCap = 'round';
-      ctx.beginPath();
-      ctx.moveTo(64, 26);
-      ctx.quadraticCurveTo(72, 16, 78, 18);
-      ctx.stroke();
-      ctx.fillStyle = '#D9381E';
-      ctx.beginPath();
-      ctx.moveTo(66, 26);
-      ctx.quadraticCurveTo(60, 62, 22, 74);
-      ctx.quadraticCurveTo(44, 52, 58, 24);
-      ctx.closePath();
-      ctx.fill();
-    });
-
-    this.createCanvasTex('ing-flour', 96, 96, (ctx) => {
-      ctx.fillStyle = '#B8522E';
-      ctx.beginPath();
-      ctx.arc(48, 58, 26, 0, Math.PI);
-      ctx.closePath();
-      ctx.fill();
-      ctx.fillStyle = '#FFFDF7';
-      ctx.strokeStyle = '#D9C9AD';
-      ctx.lineWidth = 2.5;
-      ctx.beginPath();
-      ctx.moveTo(22, 58);
-      ctx.quadraticCurveTo(48, 28, 74, 58);
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
-    });
-
-    this.createCanvasTex('ing-cacaobean', 96, 96, (ctx) => {
-      ctx.save();
-      ctx.translate(48, 48);
-      ctx.rotate(-0.35);
-      ctx.fillStyle = '#7A3E1D';
-      ctx.strokeStyle = '#4B2E1E';
-      ctx.lineWidth = 3.5;
-      ctx.beginPath();
-      ctx.ellipse(0, 0, 22, 32, 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-      ctx.beginPath();
-      ctx.moveTo(-6, -26);
-      ctx.quadraticCurveTo(2, 0, -4, 26);
-      ctx.moveTo(6, -26);
-      ctx.quadraticCurveTo(10, 0, 5, 26);
-      ctx.stroke();
-      ctx.restore();
-    });
-
-    this.createCanvasTex('ing-sugar', 96, 96, (ctx) => {
-      ctx.fillStyle = '#FFFDF7';
-      ctx.strokeStyle = '#D8C9AD';
-      ctx.lineWidth = 2.5;
-      [
-        [28, 46],
-        [48, 52],
-        [38, 28]
-      ].forEach(([x, y]) => {
-        ctx.beginPath();
-        ctx.roundRect(x, y, 22, 22, 4);
-        ctx.fill();
-        ctx.stroke();
-      });
-    });
-
-    this.createCanvasTex('ing-butter', 96, 96, (ctx) => {
-      ctx.fillStyle = '#FFE07D';
-      ctx.strokeStyle = '#C98E04';
-      ctx.lineWidth = 2.5;
-      ctx.beginPath();
-      ctx.moveTo(22, 50);
-      ctx.lineTo(58, 32);
-      ctx.lineTo(76, 44);
-      ctx.lineTo(40, 62);
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
-      ctx.fillStyle = '#E8B432';
-      ctx.beginPath();
-      ctx.moveTo(22, 50);
-      ctx.lineTo(40, 62);
-      ctx.lineTo(40, 76);
-      ctx.lineTo(22, 64);
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
-      ctx.fillStyle = '#D99B16';
-      ctx.beginPath();
-      ctx.moveTo(40, 62);
-      ctx.lineTo(76, 44);
-      ctx.lineTo(76, 58);
-      ctx.lineTo(40, 76);
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
     });
   }
 }
