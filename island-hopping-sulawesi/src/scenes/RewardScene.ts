@@ -166,7 +166,7 @@ export class RewardScene extends Phaser.Scene {
       });
 
       document.getElementById('nextParticipantBtn')?.addEventListener('click', () => {
-        store.resetSession(false);
+        store.resetSession(true);
         window.dispatchEvent(new CustomEvent('sulawesi:navigate', { detail: { stage: 1 } }));
       });
       document.getElementById('backClaimBtn')?.addEventListener('click', () => {

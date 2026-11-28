@@ -79,6 +79,7 @@ export class HudController {
     });
 
     document.getElementById('restartAllBtn')?.addEventListener('click', () => {
+      this.transitioning = false;
       this.stopTimer();
       store.resetSession(true);
       this.navigateToStage(1);
@@ -250,9 +251,9 @@ export class HudController {
             ? `${uiIcon('clock', 13)} <strong>Explore Time (3:00) is up!</strong> Let's head to the kitchen to cook ${store.getDish().name}! <button class="nudge-go-btn" id="nudgeGoNextBtn">Go to Kitchen →</button>`
             : `${uiIcon('clock', 13)} <strong>Explore Time (3:00) is up!</strong> Pick any Sulawesi dish on the map or cards to enter the Kitchen!`;
         } else if (st.currentStage === 2) {
-          msgEl.innerHTML = `${uiIcon('clock', 13)} <strong>Kitchen Time (4:00) is up!</strong> Please finish up your dish and proceed to <strong>Reward</strong>!`;
+          msgEl.innerHTML = `${uiIcon('clock', 13)} <strong>Kitchen Time (6:00) is up!</strong> Please finish up your dish and proceed to <strong>Reward</strong>!`;
         } else {
-          msgEl.innerHTML = `${uiIcon('award', 13)} <strong>3-Minute Gift Lounge session complete!</strong> Click <strong>New Group</strong> when the next group is ready.`;
+          msgEl.innerHTML = `${uiIcon('award', 13)} <strong>3-Minute Gift Lounge session complete!</strong> Click <strong>Restart</strong> to start again from the beginning.`;
         }
         document.getElementById('nudgeGoNextBtn')?.addEventListener('click', () => {
           this.navigateToStage(2);
