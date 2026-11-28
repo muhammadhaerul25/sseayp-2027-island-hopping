@@ -262,7 +262,7 @@ export class KitchenScene extends Phaser.Scene {
         .setDepth(5);
 
       this.chefDialogTxt = this.add
-        .text(bubbleX + 14, 86, 'Selamat datang di Dapur Sulawesi!', {
+        .text(bubbleX + 14, 86, 'Welcome to the Sulawesi Kitchen!', {
           fontFamily: 'Plus Jakarta Sans, sans-serif',
           fontSize: '11.8px',
           fontStyle: 'bold',
@@ -295,10 +295,10 @@ export class KitchenScene extends Phaser.Scene {
         const curIdx = moods.indexOf(this.lastChefMood as Mood);
         const nextMood: Mood = moods[(curIdx + 1) % moods.length];
         const tips: Record<Mood, string> = {
-          'chef-happy': `Semangat! Kamu pasti bisa bikin ${this.dish.name} bintang 3!`,
-          'chef-cook': 'Aduk & masak pakai perasaan biar aromanya makin keluar!',
-          'chef-guide': `Ikuti panduan langkah di kanan atas untuk ${this.dish.name}.`,
-          'chef-oops': 'Haha hati-hati jangan sampai gosong atau tumpah ya!'
+          'chef-happy': `Keep it up! You’re on track for a 3-star ${this.dish.name}!`,
+          'chef-cook': 'Cook with heart to bring out those authentic Sulawesi spices!',
+          'chef-guide': `Follow the step bar on the top right to finish ${this.dish.name}.`,
+          'chef-oops': 'Careful not to overcook or spill—timing is everything!'
         };
         this.setChefReaction(nextMood, tips[nextMood]);
       });
@@ -668,23 +668,23 @@ export class KitchenScene extends Phaser.Scene {
     const pSweet = this.add.rectangle(-10, -49, 20, 34, 0xf7c957, 0.82).setStrokeStyle(1.5, 0xd98e04);
     this.pourFillRect = this.add.rectangle(-10, 77, 18, 2, 0x175743).setOrigin(0.5, 1);
     const pLbl = this.add
-      .text(0, -86, 'TARGET ISI', {
+      .text(0, -86, 'TARGET FILL', {
         fontFamily: 'Plus Jakarta Sans, sans-serif',
-        fontSize: '9.5px',
+        fontSize: '9px',
         fontStyle: 'bold',
         color: '#4B2E1E'
       })
       .setOrigin(0.5);
     const pArrow = this.add
-      .text(17, -49, '◀ PAS!', {
+      .text(18, -49, '◀ GOLD', {
         fontFamily: 'Plus Jakarta Sans, sans-serif',
-        fontSize: '9px',
+        fontSize: '8.5px',
         fontStyle: 'bold',
         color: '#B8522E'
       })
       .setOrigin(0.5);
     this.pourStatusTxt = this.add
-      .text(0, 91, 'TAHAN', {
+      .text(0, 91, 'HOLD', {
         fontFamily: 'Plus Jakarta Sans, sans-serif',
         fontSize: '9.5px',
         fontStyle: 'bold',
@@ -859,14 +859,14 @@ export class KitchenScene extends Phaser.Scene {
       );
 
       if (this.pickedIds.size >= reqTotal) {
-        this.setChefReaction('chef-happy', `Mantap! Semua ${reqTotal} bahan ${this.dish.name} lengkap!`);
+        this.setChefReaction('chef-happy', `Awesome! All ${reqTotal} ingredients for ${this.dish.name} are ready!`);
         this.toastText.setText(`🎉 All ${reqTotal} authentic ingredients ready!`);
         this.toastText.setColor('#0F3D2E');
         this.completeCurrentPhase();
       } else {
         this.setChefReaction(
           this.combo >= 3 ? 'chef-happy' : 'chef-guide',
-          `Sip, ${ing.name} masuk! Tinggal ${reqTotal - this.pickedIds.size} bumbu lagi.`
+          `Nice, ${ing.name} added! Only ${reqTotal - this.pickedIds.size} more to go.`
         );
         this.toastText.setText(`✓ Added ${ing.name} (${ing.role}) — ${reqTotal - this.pickedIds.size} left!`);
         this.toastText.setColor('#0F3D2E');
@@ -889,7 +889,7 @@ export class KitchenScene extends Phaser.Scene {
         ease: 'Back.easeOut',
         onComplete: () => this.paintPantryBg(tile.bg, false, false, tw, th)
       });
-      this.setChefReaction('chef-oops', `Waduh! ${ing.name} bukan untuk ${this.dish.name}. Cek bumbu khasnya!`);
+      this.setChefReaction('chef-oops', `Oops! ${ing.name} does not belong in ${this.dish.name}. Check the spices!`);
       this.spawnCallout('✗ Wrong Spice!', this.workbenchCenter.x, this.workbenchCenter.y - 75, '#B8522E');
       this.toastText.setText(`Oops! ${ing.name} isn't in ${this.dish.name}. Check your Recipe Card!`);
       this.toastText.setColor('#8F2D12');
@@ -1075,7 +1075,7 @@ export class KitchenScene extends Phaser.Scene {
       this.stoveSprite.setVisible(false);
       this.stoveKnobRing.setVisible(false);
       this.stoveKnobHotspot.setVisible(false);
-      this.setChefReaction('chef-guide', `Ayo siapkan bumbu asli ${this.dish.name}! Pilih dari kotak kayu.`);
+      this.setChefReaction('chef-guide', `Let’s gather the authentic ingredients for ${this.dish.name}! Pick from the wooden box.`);
       this.toastText.setText(`Drag or tap the ${this.dish.ingredients.filter((i) => i.ok).length} authentic ingredients!`);
     } else if (cfg) {
       // Lock pantry tiles visually after Phase 1
@@ -1094,7 +1094,7 @@ export class KitchenScene extends Phaser.Scene {
       this.phaseTitleText.setText(cfg.title);
       this.phaseSubText.setText(
         cfg.flames && !this.stoveOn
-          ? `Step 1: Click the Stove Knob ("Cetek!") → Step 2: Set ${cfg.targetLabel || 'Heat'} → Step 3: Swirl!`
+          ? `Step 1: Click the Stove Knob ("Click!") → Step 2: Set ${cfg.targetLabel || 'Heat'} → Step 3: Swirl!`
           : cfg.instruction
       );
 
@@ -1113,22 +1113,22 @@ export class KitchenScene extends Phaser.Scene {
       if (cfg.mode === 'pound') {
         this.rhythmGroup.setVisible(true);
         this.rhythmScale = 1.75;
-        this.setChefReaction('chef-cook', 'Tumbuk & haluskan bumbu! Tekan saat cincin menyentuh zona hijau!');
+        this.setChefReaction('chef-cook', 'Pound the spices smoothly! Tap right when the ring hits the green sweet spot!');
       } else if (cfg.mode === 'stir') {
         this.swirlGuideRing.setVisible(!cfg.flames || this.stoveOn);
         this.swirlGuideRing.setAlpha(1);
         this.setChefReaction(
           cfg.flames && !this.stoveOn ? 'chef-guide' : 'chef-cook',
           cfg.flames && !this.stoveOn
-            ? `Klik Knob Kompor ("Cetek!") lalu atur ke ${cfg.targetLabel || 'api sedang'} & aduk!`
-            : `Aduk merata dan jaga api di ${cfg.targetLabel || 'zona hijau'}!`
+            ? `Click the Stove Knob to ignite, then dial to ${cfg.targetLabel || 'target heat'} & stir!`
+            : `Keep stirring steadily and hold the heat inside ${cfg.targetLabel || 'the green zone'}!`
         );
       } else if (cfg.mode === 'finish') {
         this.setChefReaction(
           'chef-guide',
           cfg.vessel === 'plate' || cfg.vessel === 'mug'
-            ? 'Tekan & TAHAN untuk menuang, lalu lepas tepat di Zona Emas!'
-            : 'Sentuhan akhir! Sajikan hangat untuk pelanggan Warung Sulawesi!'
+            ? 'Press & HOLD to pour, then release right inside the Golden Zone!'
+            : 'Finishing touches! Get this warm Sulawesi dish ready to serve!'
         );
       }
 
@@ -1163,11 +1163,11 @@ export class KitchenScene extends Phaser.Scene {
 
           this.pourCueTxt.setPosition(this.workbenchCenter.x, this.workbenchCenter.y + 84);
           this.pourCueTxt
-            .setText('👇 TEKAN & TAHAN tombol bawah (atau mangkuk) → Lepas pas di ZONA EMAS!')
+            .setText('👇 PRESS & HOLD the button below (or bowl) → Release in the GOLD ZONE!')
             .setColor('#0F3D2E')
             .setBackgroundColor('#E4F5EC')
             .setVisible(true);
-          this.toastText.setText(`🥣 Tekan & TAHAN tombol Tuang (kanan bawah), lalu lepas saat masuk Zona Emas!`);
+          this.toastText.setText(`🥣 Press & HOLD the Pour button (bottom right) and release in the Gold Zone!`);
           this.toastText.setColor('#0F3D2E');
         } else {
           this.toastText.setText(`✨ ${cfg.instruction}`);
@@ -1525,8 +1525,8 @@ export class KitchenScene extends Phaser.Scene {
     this.spiceEmitter.explode(14, this.workbenchCenter.x, this.workbenchCenter.y + 18);
 
     this.phaseSubText.setText(cfg.instruction);
-    this.setChefReaction('chef-cook', `Api menyala! Atur panas ke ${cfg.targetLabel || 'Target Heat'} lalu aduk.`);
-    this.spawnCallout('⚡ CETEK! Kompor Nyala!', this.workbenchCenter.x, this.workbenchCenter.y - 78, '#175743');
+    this.setChefReaction('chef-cook', `Burner is lit! Set heat to ${cfg.targetLabel || 'Target Heat'} and stir.`);
+    this.spawnCallout('⚡ CLICK! Burner Lit!', this.workbenchCenter.x, this.workbenchCenter.y - 78, '#175743');
     this.toastText.setText(`🔥 Burner ignited! Now dial to ${cfg.targetLabel || 'Target Heat'} and swirl the vessel.`);
     this.toastText.setColor('#0F3D2E');
     this.renderDomHud(true);
@@ -1543,8 +1543,8 @@ export class KitchenScene extends Phaser.Scene {
     this.steamEmitter.stop();
     this.bubbleEmitter.stop();
     if (cfg?.flames) {
-      this.setChefReaction('chef-guide', 'Kompor dimatikan. Klik knob kompor lagi jika ingin melanjutkan!');
-      this.phaseSubText.setText(`Step 1: Click the Stove Knob ("Cetek!") → Step 2: Set ${cfg.targetLabel || 'Heat'} → Step 3: Swirl!`);
+      this.setChefReaction('chef-guide', 'Burner turned off. Click the stove knob again whenever you’re ready!');
+      this.phaseSubText.setText(`Step 1: Click the Stove Knob ("Click!") → Step 2: Set ${cfg.targetLabel || 'Heat'} → Step 3: Swirl!`);
     }
     this.renderDomHud(true);
   }
@@ -1648,7 +1648,7 @@ export class KitchenScene extends Phaser.Scene {
     this.addArcadeScore(isPerfect ? 160 : 80, isPerfect ? 'PERFECT!' : '');
     this.setChefReaction(
       isPerfect ? 'chef-happy' : 'chef-cook',
-      isPerfect ? 'Ulekan pas banget! Aroma rempahnya langsung keluar!' : 'Bagus! Tumbuk lagi tepat di cincin hijau!'
+      isPerfect ? 'Spot-on crush! That rich spice aroma is coming right out!' : 'Good! Keep pounding right on the green ring!'
     );
 
     this.spawnCallout(
@@ -1670,9 +1670,9 @@ export class KitchenScene extends Phaser.Scene {
     if (cfg.flames && !this.stoveOn) {
       sfx.pickWrong();
       this.tweens.add({ targets: this.vesselContainer, x: this.workbenchCenter.x + 5, duration: 55, yoyo: true, repeat: 1 });
-      this.setChefReaction('chef-oops', 'Kompor masih mati! Klik Knob ("Cetek!") untuk menyalakan api dulu!');
-      this.spawnCallout('⚡ Cetek kompor dulu!', this.workbenchCenter.x, this.workbenchCenter.y - 78, '#B8522E');
-      this.toastText.setText('Burner is OFF! Click the Stove Knob ("Cetek!") first to ignite the flame.');
+      this.setChefReaction('chef-oops', 'Burner is still OFF! Click the Stove Knob to light the flame first!');
+      this.spawnCallout('⚡ Turn on burner first!', this.workbenchCenter.x, this.workbenchCenter.y - 78, '#B8522E');
+      this.toastText.setText('Burner is OFF! Click the Stove Knob ("Click!") first to ignite the flame.');
       this.toastText.setColor('#8F2D12');
       return;
     }
@@ -1716,13 +1716,13 @@ export class KitchenScene extends Phaser.Scene {
     if (this.phaseProgress >= 18) this.swirlGuideRing.setVisible(false);
     this.addArcadeScore(inSweetSpot ? 90 : 40);
     if (inSweetSpot) {
-      this.setChefReaction('chef-cook', 'Harum banget! Terus aduk merata sampai matang!');
+      this.setChefReaction('chef-cook', 'Smells amazing! Keep stirring evenly until cooked through!');
     } else if (cfg.flames && cfg.targetHeat != null) {
       this.setChefReaction(
         'chef-oops',
         this.currentHeat < cfg.targetHeat
-          ? `Apinya kekecilan! Naikkan ke ${cfg.targetLabel || 'Target'}!`
-          : `Wah apinya kebesaran! Turunkan ke ${cfg.targetLabel || 'Target'}!`
+          ? `Flame is too low! Turn it up to ${cfg.targetLabel || 'Target'}!`
+          : `Whoa, flame is too high! Turn it down to ${cfg.targetLabel || 'Target'}!`
       );
     }
 
@@ -1756,11 +1756,11 @@ export class KitchenScene extends Phaser.Scene {
       this.phaseProgress = 100;
       this.updateProgressBar();
       this.pourCueTxt.setVisible(false);
-      this.pourStatusTxt.setText('PAS! ★').setColor('#0F3D2E');
+      this.pourStatusTxt.setText('PERFECT! ★').setColor('#0F3D2E');
       sfx.pourSplash();
-      this.addArcadeScore(250, 'PAS!');
-      this.setChefReaction('chef-happy', 'Sempurna! Takaran kuahnya pas dan menggugah selera!');
-      this.spawnCallout('🌟 TUANGAN PAS!', this.workbenchCenter.x, this.workbenchCenter.y - 78, '#175743');
+      this.addArcadeScore(250, 'PERFECT!');
+      this.setChefReaction('chef-happy', 'Perfection! That broth pour looks balanced and mouthwatering!');
+      this.spawnCallout('🌟 PERFECT POUR!', this.workbenchCenter.x, this.workbenchCenter.y - 78, '#175743');
       this.spiceEmitter.setParticleTint(this.dish.step4.particleColors);
       this.spiceEmitter.explode(16, this.workbenchCenter.x, this.workbenchCenter.y - 10);
       this.completeCurrentPhase();
@@ -1769,21 +1769,21 @@ export class KitchenScene extends Phaser.Scene {
       this.pourFillRect.setDisplaySize(18, Math.max(2, (32 / 100) * 148));
       this.pourFillRect.setFillStyle(0x175743);
       if (this.pourPlatingImg) this.pourPlatingImg.setAlpha(0.5);
-      this.pourStatusTxt.setText('TUMPAH!').setColor('#B8522E');
-      this.pourCueTxt.setText('💦 Terlalu penuh! TAHAN lagi dan lepas tepat di Zona Emas').setColor('#8F2D12').setBackgroundColor('#FBE9E2');
+      this.pourStatusTxt.setText('SPILLED!').setColor('#B8522E');
+      this.pourCueTxt.setText('💦 Overflowed! HOLD again and release inside the Gold Zone').setColor('#8F2D12').setBackgroundColor('#FBE9E2');
       sfx.pickWrong();
-      this.setChefReaction('chef-oops', 'Waduh, tumpah! Tahan sebentar dan lepas pas di Zona Emas ya!');
-      this.spawnCallout('💦 TUMPAH! Ulangi', this.workbenchCenter.x, this.workbenchCenter.y - 78, '#B8522E');
+      this.setChefReaction('chef-oops', 'Oops, it spilled! Hold gently and release right inside the Gold Zone!');
+      this.spawnCallout('💦 SPILLED! Try again', this.workbenchCenter.x, this.workbenchCenter.y - 78, '#B8522E');
     } else {
       this.phaseProgress = Math.max(this.phaseProgress, Math.round(this.pourLevel));
       this.updateProgressBar();
       this.pourStatusTxt.setText(`${Math.round(this.pourLevel)}%`).setColor('#175743');
-      this.setChefReaction('chef-guide', 'Hampir pas! Tahan sedikit lagi sampai masuk Zona Emas!');
+      this.setChefReaction('chef-guide', 'Almost there! Hold a little longer to reach the Gold Zone!');
       this.pourCueTxt
-        .setText(`👍 Teruskan TAHAN lagi (+${Math.max(1, Math.round(76 - this.pourLevel))}%) sampai masuk ZONA EMAS!`)
+        .setText(`👍 Keep HOLDING (+${Math.max(1, Math.round(76 - this.pourLevel))}%) to reach the GOLD ZONE!`)
         .setColor('#8A5800')
         .setBackgroundColor('#FDF6E4');
-      this.spawnCallout('Tahan sampai Zona Emas!', this.workbenchCenter.x, this.workbenchCenter.y - 78, '#D98E04');
+      this.spawnCallout('Hold to Gold Zone!', this.workbenchCenter.x, this.workbenchCenter.y - 78, '#D98E04');
     }
   }
 
@@ -1794,7 +1794,7 @@ export class KitchenScene extends Phaser.Scene {
     this.spiceEmitter.setParticleTint(cfg.particleColors);
     this.spiceEmitter.explode(7, this.workbenchCenter.x, this.workbenchCenter.y - 12);
     this.addArcadeScore(110);
-    this.setChefReaction('chef-cook', 'Cantik! Terus tata & kemas sampai rapi sempurna!');
+    this.setChefReaction('chef-cook', 'Looking great! Keep plating & packing neatly!');
 
     this.phaseProgress = Math.min(100, this.phaseProgress + inc);
     this.updateProgressBar();
@@ -1988,13 +1988,13 @@ export class KitchenScene extends Phaser.Scene {
     this.contentsLayer.add([glow, hero]);
 
     const starsTxt = score ? '★'.repeat(score.stars) : '★★★';
-    this.setChefReaction('chef-happy', `Luar biasa! ${this.dish.name} siap disajikan! Yuk Claim Reward!`);
+    this.setChefReaction('chef-happy', `Bravo! ${this.dish.name} is ready to serve! Claim your reward!`);
     this.phaseTitleText.setText(`✓ Cooking Complete! ${this.dish.name} is Ready!`);
     this.phaseSubText.setText(
       score ? `${starsTxt} Rank ${score.rank} • Quality Score ${score.totalScore}/100` : 'All 4 Kitchen Steps Complete!'
     );
     this.phaseSubText.setColor('#175743');
-    this.toastText.setText(`🎉 Selamat! Proses memasak ${this.dish.name} sudah selesai — silakan Claim Reward!`);
+    this.toastText.setText(`🎉 Congratulations! ${this.dish.name} is freshly cooked — tap Claim Reward!`);
     this.toastText.setColor('#0F3D2E');
     this.phaseProgress = 100;
     this.updateProgressBar();
@@ -2110,11 +2110,11 @@ export class KitchenScene extends Phaser.Scene {
       }
 
       if (inGold) {
-        this.pourStatusTxt.setText('LEPAS! ★').setColor('#D98E04');
-        this.pourCueTxt.setText('🟢 PAS DI ZONA EMAS! LEPAS SEKARANG! ★').setColor('#0F3D2E').setBackgroundColor('#D6F5E3');
+        this.pourStatusTxt.setText('RELEASE! ★').setColor('#D98E04');
+        this.pourCueTxt.setText('🟢 IN GOLD ZONE! RELEASE NOW! ★').setColor('#0F3D2E').setBackgroundColor('#D6F5E3');
       } else {
         this.pourStatusTxt.setText(`${Math.round(this.pourLevel)}%`).setColor('#175743');
-        this.pourCueTxt.setText('⏳ Menuang... terus TAHAN sampai Zona Emas!').setColor('#4B2E1E').setBackgroundColor('#FDF6E4');
+        this.pourCueTxt.setText('⏳ Pouring... keep HOLDING until the Gold Zone!').setColor('#4B2E1E').setBackgroundColor('#FDF6E4');
       }
 
       if (Math.random() < 0.12) sfx.pourTick(this.pourLevel);
@@ -2160,30 +2160,30 @@ export class KitchenScene extends Phaser.Scene {
     if (badge) {
       if (!this.stoveOn) {
         badge.className = 'stove-zone-badge off';
-        badge.textContent = '⚡ OFF — Klik knob "Cetek!" dulu';
+        badge.textContent = '⚡ OFF — Click knob to ignite first';
       } else if (inZone) {
         badge.className = 'stove-zone-badge ok';
-        badge.textContent = `✓ SUHU PAS! (${Math.round(this.currentHeat)}°)`;
+        badge.textContent = `✓ SWEET SPOT! (${Math.round(this.currentHeat)}°)`;
       } else if (diff < 0) {
         badge.className = 'stove-zone-badge cool';
-        badge.textContent = `❄️ Terlalu Kecil (${Math.round(this.currentHeat)}°) → Naikkan`;
+        badge.textContent = `❄️ Too Low (${Math.round(this.currentHeat)}°) → Turn Up`;
       } else {
         badge.className = 'stove-zone-badge hot';
-        badge.textContent = `🔥 Terlalu Besar (${Math.round(this.currentHeat)}°) → Turunkan`;
+        badge.textContent = `🔥 Too High (${Math.round(this.currentHeat)}°) → Turn Down`;
       }
     }
 
     if (step1) {
       step1.className = `stove-step-row ${this.stoveOn ? 'done' : 'active'}`;
-      step1.textContent = this.stoveOn ? '✓ 1. Kompor menyala' : '👉 1. Klik Knob (Cetek!)';
+      step1.textContent = this.stoveOn ? '✓ 1. Burner lit' : '👉 1. Click Knob to ignite';
     }
     if (step2) {
       step2.className = `stove-step-row ${!this.stoveOn ? '' : inZone ? 'done' : 'active'}`;
-      step2.textContent = inZone ? `✓ 2. Api ${cfg.targetLabel || 'Resep'} pas` : `2. Atur ke ${cfg.targetLabel || 'Resep'}`;
+      step2.textContent = inZone ? `✓ 2. ${cfg.targetLabel || 'Target'} matched` : `2. Set to ${cfg.targetLabel || 'Recipe'}`;
     }
     if (step3) {
       step3.className = `stove-step-row ${this.phaseProgress >= 100 ? 'done' : inZone ? 'active' : ''}`;
-      step3.textContent = `3. Aduk wajan (${this.phaseProgress}%)`;
+      step3.textContent = `3. Stir the vessel (${this.phaseProgress}%)`;
     }
 
     // Highlight closest preset pill
@@ -2213,10 +2213,10 @@ export class KitchenScene extends Phaser.Scene {
     let actionBtnText = `Cook ${this.dish.name}`;
     if (this.dishFinished) actionBtnText = `🎁 Claim Your ${this.dish.name} Reward →`;
     else if (this.cookStep === 1) actionBtnText = `Picked ${this.pickedIds.size} / ${reqTotal}`;
-    else if (cfg?.flames && !this.stoveOn) actionBtnText = '⚡ Cetek! Nyalakan Kompor';
+    else if (cfg?.flames && !this.stoveOn) actionBtnText = '⚡ Click Knob to Ignite Burner';
     else if (cfg?.mode === 'pound') actionBtnText = '🔨 Tap on Green Ring! (Space)';
     else if (cfg?.mode === 'stir') actionBtnText = '🌀 Swirl Bowl or Tap to Stir';
-    else if (cfg?.vessel === 'plate' || cfg?.vessel === 'mug') actionBtnText = '🥣 TAHAN untuk Tuang → Lepas di Zona Emas';
+    else if (cfg?.vessel === 'plate' || cfg?.vessel === 'mug') actionBtnText = '🥣 HOLD to Pour → Release in Gold Zone';
     else actionBtnText = '↔️ Swipe / Tap to Finish!';
 
     const targetHeat = cfg?.targetHeat ?? 55;
@@ -2226,16 +2226,16 @@ export class KitchenScene extends Phaser.Scene {
         ? `
       <div class="stove-control-dock ${!this.stoveOn ? 'needs-ignite' : ''}" id="stoveControlDock">
         <div style="display:flex; justify-content:space-between; align-items:center;">
-          <span style="font-size:10.5px; font-weight:800; color:var(--spice-brown); text-transform:uppercase; letter-spacing:0.4px;">🔥 Kompor Control</span>
+          <span style="font-size:10.5px; font-weight:800; color:var(--spice-brown); text-transform:uppercase; letter-spacing:0.4px;">🔥 Stove Control</span>
           <span style="font-size:10px; font-weight:800; color:var(--emerald);">${cfg.targetLabel || 'Med Heat'}</span>
         </div>
 
         <div class="stove-checklist">
           <div class="stove-step-row ${this.stoveOn ? 'done' : 'active'}" id="stoveStep1">
-            ${this.stoveOn ? '✓ 1. Kompor menyala' : '👉 1. Klik Knob (Cetek!)'}
+            ${this.stoveOn ? '✓ 1. Burner lit' : '👉 1. Click Knob to ignite'}
           </div>
-          <div class="stove-step-row" id="stoveStep2">2. Atur ke ${cfg.targetLabel || 'Resep'}</div>
-          <div class="stove-step-row" id="stoveStep3">3. Aduk wajan (${this.phaseProgress}%)</div>
+          <div class="stove-step-row" id="stoveStep2">2. Set to ${cfg.targetLabel || 'Recipe'}</div>
+          <div class="stove-step-row" id="stoveStep3">3. Stir the vessel (${this.phaseProgress}%)</div>
         </div>
 
         <div class="stove-dial-stage">
@@ -2244,7 +2244,7 @@ export class KitchenScene extends Phaser.Scene {
             class="stove-knob-btn ${this.stoveOn ? 'is-on' : 'needs-ignite'}"
             id="stoveKnobBtn"
             data-sfx="custom"
-            title="${this.stoveOn ? 'Klik untuk matikan kompor' : 'Klik (Cetek!) untuk nyalakan kompor'}"
+            title="${this.stoveOn ? 'Click to turn burner OFF' : 'Click to ignite the gas burner'}"
           >
             <div class="stove-knob-ridge" id="stoveKnobRidge" style="transform:rotate(${this.getStoveKnobAngle().toFixed(1)}deg);"></div>
           </button>
@@ -2264,10 +2264,10 @@ export class KitchenScene extends Phaser.Scene {
           value="${this.stoveOn ? this.targetHeatSetting : 18}"
           class="stove-slider"
           id="stoveHeatSlider"
-          aria-label="Atur besar api kompor"
+          aria-label="Adjust stove flame level"
         />
 
-        <div class="stove-zone-badge off" id="stoveZoneBadge">⚡ OFF — Klik knob "Cetek!" dulu</div>
+        <div class="stove-zone-badge off" id="stoveZoneBadge">⚡ OFF — Click knob to ignite first</div>
 
         ${cfg.heatGuide ? `<div class="stove-recipe-guide"><strong>📖 Recipe:</strong> ${cfg.heatGuide}</div>` : ''}
       </div>
@@ -2277,7 +2277,7 @@ export class KitchenScene extends Phaser.Scene {
     const completeDockHtml = this.dishFinished
       ? `
       <div class="kitchen-complete-dock">
-        <div class="complete-done-stamp">✅ ALL 4/4 STEPS COMPLETE • SELESAI DIMASAK!</div>
+        <div class="complete-done-stamp">✅ ALL 4/4 STEPS COMPLETE • READY TO SERVE!</div>
         <button class="primary-btn emerald complete-claim-cta" id="kCenterClaimBtn">
           🎁 Claim Your ${this.dish.name} Reward →
         </button>

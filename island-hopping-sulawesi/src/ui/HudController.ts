@@ -226,12 +226,12 @@ export class HudController {
         if (st.currentStage === 1) {
           const canGo = Boolean(st.selectedDishId);
           msgEl.innerHTML = canGo
-            ? `⏰ <strong>Waktu segmen Explore (3:00) selesai!</strong> Yuk lanjut memasak ${store.getDish().name} di Kitchen! <button class="nudge-go-btn" id="nudgeGoNextBtn">Lanjut ke Kitchen →</button>`
-            : `⏰ <strong>Waktu segmen Explore (3:00) selesai!</strong> Silakan pilih salah satu makanan di peta atau kartu, lalu lanjut ke Kitchen!`;
+            ? `⏰ <strong>Explore Time (3:00) is up!</strong> Let's head to the kitchen to cook ${store.getDish().name}! <button class="nudge-go-btn" id="nudgeGoNextBtn">Go to Kitchen →</button>`
+            : `⏰ <strong>Explore Time (3:00) is up!</strong> Pick any Sulawesi dish on the map or cards to enter the Kitchen!`;
         } else if (st.currentStage === 2) {
-          msgEl.innerHTML = `⏰ <strong>Waktu segmen Kitchen (4:00) selesai!</strong> Segera selesaikan masakan & lanjut ke tahap <strong>Reward</strong>!`;
+          msgEl.innerHTML = `⏰ <strong>Kitchen Time (4:00) is up!</strong> Please finish up your dish and proceed to <strong>Reward</strong>!`;
         } else {
-          msgEl.innerHTML = `🎉 <strong>Waktu Gift Lounge (3:00) selesai!</strong> Silakan klik <strong>↺ New Group</strong> jika kelompok berikutnya sudah siap.`;
+          msgEl.innerHTML = `🎉 <strong>3-Minute Gift Lounge session complete!</strong> Click <strong>↺ New Group</strong> when the next group is ready.`;
         }
         document.getElementById('nudgeGoNextBtn')?.addEventListener('click', () => {
           this.navigateToStage(2);
@@ -239,8 +239,8 @@ export class HudController {
       } else if (st.timerState === 'running' && st.sectionRemainingSec <= 20 && st.sectionRemainingSec > 0) {
         msgEl.innerHTML =
           st.currentStage < 3
-            ? `⏳ <strong>${st.sectionRemainingSec}s tersisa</strong> di segmen ${secCfg.label} — bersiap menuju tahap berikutnya!`
-            : `⏳ <strong>${st.sectionRemainingSec}s tersisa</strong> untuk sesi Gift Lounge!`;
+            ? `⏳ <strong>${st.sectionRemainingSec}s left</strong> in ${secCfg.label} — get ready to move to the next stage!`
+            : `⏳ <strong>${st.sectionRemainingSec}s left</strong> in the Gift Lounge session!`;
       } else {
         msgEl.innerHTML = '';
       }

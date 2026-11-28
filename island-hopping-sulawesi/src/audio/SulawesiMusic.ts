@@ -12,29 +12,29 @@ export const SULAWESI_PLAYLIST: SulawesiTrack[] = [
   {
     id: 'anging-mammiri',
     title: 'Angin Mamiri',
-    origin: 'Makassar • Sulawesi Selatan',
+    origin: 'Makassar • South Sulawesi',
     instruments: 'Instrumental',
     src: './audio/anging-mammiri.m4a'
   },
   {
     id: 'litana-mandar',
     title: "Lita'na Mandar",
-    origin: 'Mandar • Sulawesi Barat',
-    instruments: 'Lagu Daerah Mandar',
+    origin: 'Mandar • West Sulawesi',
+    instruments: 'Mandar Folk Song',
     src: './audio/litana-mandar.m4a'
   },
   {
     id: 'indo-logo',
     title: "Indo' Logo",
-    origin: 'Bugis • Sulawesi Selatan',
-    instruments: 'Instrumental Bugis',
+    origin: 'Bugis • South Sulawesi',
+    instruments: 'Bugis Instrumental',
     src: './audio/indo-logo.m4a'
   },
   {
     id: 'tenggang-lopi',
     title: 'Tenggang-Tenggang Lopi',
-    origin: 'Mandar • Sulawesi Barat',
-    instruments: 'Instrumental Mandar',
+    origin: 'Mandar • West Sulawesi',
+    instruments: 'Mandar Instrumental',
     src: './audio/tenggang-lopi.m4a'
   }
 ];

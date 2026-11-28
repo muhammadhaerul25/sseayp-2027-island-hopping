@@ -391,7 +391,7 @@ export class ExploreScene extends Phaser.Scene {
               title="Tap me to wave & react!"
             />
             <div class="host-welcome-bubble" id="welcomeHostBubble">
-              🙏 Selamat datang di Dis(h)cover Indonesia — Sulawesi! Mari menjelajah kuliner khas kami.
+              🙏 Welcome to Dis(h)cover Indonesia — Sulawesi! Let's explore our heritage dishes.
             </div>
             <div style="display:flex; flex-direction:column; align-items:center; gap:2px;">
               <h2 style="font-family:var(--font-display); font-size:26px; color:var(--spice-brown); line-height:1.1;">
@@ -402,13 +402,13 @@ export class ExploreScene extends Phaser.Scene {
               </span>
             </div>
             <p style="font-size:12.5px; line-height:1.45; color:var(--text-muted); max-width:430px;">
-              Jelajahi asal daerah, filosofi, dan bahan autentik di Peta Sulawesi, lalu masak langsung di Dapur Warung Sulawesi!
+              Discover the origins, stories, and authentic spices across Sulawesi, then step into our interactive kitchen to cook them!
             </p>
             <button class="primary-btn emerald tap-start-cta" id="tapStartExploreBtn">
               👆 Tap to Start Exploring
             </button>
             <span style="font-size:11px; font-weight:700; color:var(--emerald);">
-              ⏱ Timer 3 menit Explore akan berjalan otomatis setelah dimulai
+              ⏱ The 3-minute Explore timer starts automatically once you begin
             </span>
           </div>
         </div>
@@ -421,10 +421,10 @@ export class ExploreScene extends Phaser.Scene {
           sfx.pickCorrect(1);
           const seq: Array<'welcome' | 'wave' | 'thumbs' | 'point'> = ['welcome', 'wave', 'thumbs', 'point'];
           const msgs = [
-            '🙏 Selamat datang di Dis(h)cover Indonesia — Sulawesi! Mari menjelajah kuliner khas kami.',
-            '👋 Halo delegasi SSEAYP! Klik Tap to Start untuk mulai petualangan!',
-            '👍 Siap memasak Coto Makassar, Sarabba, Kacang Disko & Coklat Macoa?',
-            '👉 Tekan tombol hijau di bawah untuk membuka Peta Kuliner Sulawesi!'
+            '🙏 Welcome to Dis(h)cover Indonesia — Sulawesi! Let’s explore our heritage dishes.',
+            '👋 Hello SSEAYP delegates! Press Tap to Start to begin your culinary journey!',
+            '👍 Ready to cook Coto Makassar, Sarabba, Kacang Disko & Coklat Macoa?',
+            '👉 Hit the green button below to unlock the Sulawesi Culinary Map!'
           ];
           this.hostQuoteIdx = (this.hostQuoteIdx + 1) % seq.length;
           this.hostPose = seq[this.hostQuoteIdx];
@@ -459,7 +459,7 @@ export class ExploreScene extends Phaser.Scene {
             <span class="map-card-sub">Culinary Heritage Map</span>
           </div>
         </div>
-        <div class="map-origin-pill">👆 Klik foto makanan di peta untuk melihat detailnya</div>
+        <div class="map-origin-pill">👆 Click any dish photo on the map to view its story</div>
 
         <div class="explore-drawer">
           <div class="dish-cards-2x2" role="tablist" aria-label="Select Sulawesi Dish">
@@ -488,10 +488,10 @@ export class ExploreScene extends Phaser.Scene {
               title="Tap me for a tip!"
             />
             <h3 style="font-family:var(--font-display); font-size:21px; color:var(--spice-brown);">
-              Pilih Hidangan Sulawesi Pertama
+              Choose Your First Sulawesi Dish
             </h3>
             <p id="promptHostText" style="font-size:12.5px; line-height:1.45; color:var(--text-muted); max-width:420px;">
-              Belum ada makanan yang dipilih! Klik langsung <strong>foto makanan di Peta Sulawesi (kiri)</strong> atau pilih salah satu <strong>kartu di atas</strong> untuk menjelajah ceritanya sebelum masuk dapur.
+              No dish selected yet! Click any <strong>dish photo on the Sulawesi Map (left)</strong> or pick one of the <strong>cards above</strong> to explore its story before cooking.
             </p>
           </div>
         </div>
@@ -509,7 +509,7 @@ export class ExploreScene extends Phaser.Scene {
           pHost.classList.add('pop');
           if (pTxt) {
             pTxt.innerHTML =
-              '✨ Tips: Coba klik foto <strong>Coto Makassar</strong> atau <strong>Coklat Macoa</strong> langsung di peta Sulawesi untuk zoom in!';
+              '✨ Tip: Try clicking <strong>Coto Makassar</strong> or <strong>Coklat Macoa</strong> right on the Sulawesi map to zoom in!';
           }
         });
       }
@@ -665,15 +665,15 @@ export class ExploreScene extends Phaser.Scene {
         </div>
 
         <div class="explore-host-dock" id="exploreHostDock">
-          <button type="button" class="host-avatar-btn" id="exploreHostAvatarBtn" title="Klik saya untuk animasi & fakta kuliner!">
+          <button type="button" class="host-avatar-btn" id="exploreHostAvatarBtn" title="Tap me for animations & culinary facts!">
             <img src="assets/kitchen/host-${this.hostPose}.png" alt="Sulawesi Host" class="host-avatar-anim" id="exploreHostAvatarImg" />
           </button>
           <div style="min-width:0; flex:1;">
             <div style="font-size:9.5px; font-weight:800; color:var(--emerald); text-transform:uppercase; letter-spacing:0.4px;">
-              🎙️ Host Kuliner Sulawesi • Tap Avatar!
+              🎙️ Sulawesi Culinary Host • Tap Avatar!
             </div>
             <div id="exploreHostSpeech" style="font-size:11.6px; font-weight:700; color:var(--spice-brown); line-height:1.3;">
-              Pilihan pas! ${d.name} dari ${d.origin}. Klik label komponen hidangan atau siap masuk dapur!
+              Great pick! ${d.name} hails from ${d.origin}. Tap ingredient labels to zoom in or enter the kitchen!
             </div>
           </div>
         </div>
@@ -694,10 +694,10 @@ export class ExploreScene extends Phaser.Scene {
         void eHostBtn.offsetWidth;
         eHostBtn.classList.add('pop');
         const notes = [
-          `👍 ${d.name} punya rasa "${d.taste}" — yuk langsung coba masak!`,
+          `👍 ${d.name} brings a "${d.taste}" flavor profile — let’s cook it together!`,
           `👋 ${d.themeLink}`,
-          `🙏 Semua bahan ${d.name} memaksimalkan kekayaan rempah alami Sulawesi!`,
-          `👉 Klik tombol "Enter Kitchen" di atas kapan saja jika sudah siap memasak!`
+          `🙏 Every ingredient in ${d.name} celebrates authentic local spices from Sulawesi!`,
+          `👉 Click the “Enter Kitchen” button above whenever you’re ready to cook!`
         ];
         this.hostQuoteIdx = (this.hostQuoteIdx + 1) % notes.length;
         if (eHostSpeech) eHostSpeech.textContent = notes[this.hostQuoteIdx];
