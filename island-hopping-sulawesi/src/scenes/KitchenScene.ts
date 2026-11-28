@@ -399,6 +399,7 @@ export class KitchenScene extends Phaser.Scene {
       .setOrigin(0.5);
     this.swirlGuideRing.add([guideGfx, arrowTxt]);
 
+    this.vesselContainer.setDepth(18);
     this.vesselContainer.add([
       this.stoveSprite,
       this.flameHalo,
@@ -414,8 +415,8 @@ export class KitchenScene extends Phaser.Scene {
       this.toolContainer
     ]);
 
-    // Make arena interactive for tap, swirl, and hold-pour
-    const hitArea = this.add.zone(this.workbenchCenter.x, this.workbenchCenter.y - 10, 270, 210).setInteractive({ useHandCursor: true });
+    // Make arena interactive for tap, swirl, and hold-pour (below spice containers in depth during Phase 1)
+    const hitArea = this.add.zone(this.workbenchCenter.x, this.workbenchCenter.y - 10, 270, 210).setDepth(10).setInteractive({ useHandCursor: true });
     hitArea.setData('arenaHit', true);
     hitArea.on('pointerdown', (ptr: Phaser.Input.Pointer) => this.handleArenaPointerDown(ptr));
     this.input.on('pointermove', (ptr: Phaser.Input.Pointer) => this.handleGlobalPointerMove(ptr));
@@ -666,10 +667,92 @@ export class KitchenScene extends Phaser.Scene {
   }
 
   private addIngredientChipToVessel(ing: IngredientDef): void {
-    const chip = this.add.image((Math.random() - 0.5) * 76, (Math.random() - 0.5) * 18, ing.texKey);
+    const idx = this.contentsLayer.length;
+    // Arrange spices across an inviting, well-spaced arc inside the 3D basin (center first, ring around)
+    const slotPositions: Array<[number, number, number]> = [
+      [0, -2, 0.04],
+      [-52, 4, -0.14],
+      [52, 2, 0.14],
+      [-28, -14, -0.08],
+      [30, -15, 0.1],
+      [0, 14, 0.02],
+      [-64, -8, -0.18],
+      [64, -9, 0.18]
+    ];
+    const [sx, sy, rot] = slotPositions[idx % slotPositions.length];
+    const bx = sx + (Math.random() - 0.5) * 6;
+    const by = sy + (Math.random() - 0.5) * 4;
+
+    const itemContainer = this.add.container(bx, by);
+    itemContainer.setData('homeY', by);
+    const shadow = this.add.ellipse(0, 16, 46, 15, 0x1e1610, 0.34);
+    const glow = this.add.circle(0, 0, 28, 0xf7c957, 0).setStrokeStyle(2.5, 0xf7c957, 0);
+    const chip = this.add.image(0, -2, ing.texKey);
     const maxDim = Math.max(chip.width, chip.height) || 64;
-    chip.setScale(26 / maxDim);
-    this.contentsLayer.add(chip);
+    const baseScale = 54 / maxDim;
+    chip.setScale(baseScale);
+    chip.setRotation(rot);
+
+    itemContainer.add([shadow, glow, chip]);
+    itemContainer.setSize(58, 52);
+    itemContainer.setInteractive({ useHandCursor: true });
+
+    // Bouncy landing impact inside the stone/ceramic basin
+    itemContainer.setScale(0.35);
+    this.tweens.add({
+      targets: itemContainer,
+      scale: 1,
+      duration: 380,
+      ease: 'Back.easeOut'
+    });
+
+    // Subtle continuous living idle float so spices feel fresh & tactile
+    this.tweens.add({
+      targets: chip,
+      y: { from: -2, to: -5.5 },
+      rotation: { from: rot - 0.05, to: rot + 0.05 },
+      duration: 1450 + (idx % 4) * 210,
+      yoyo: true,
+      repeat: -1,
+      ease: 'Sine.easeInOut'
+    });
+
+    itemContainer.on('pointerover', () => {
+      if (this.transitioning || this.dishFinished) return;
+      this.contentsLayer.bringToTop(itemContainer);
+      glow.setStrokeStyle(2.5, 0xf7c957, 0.92).setFillStyle(0xf7c957, 0.16);
+      this.tweens.add({ targets: itemContainer, scale: 1.24, duration: 140, ease: 'Back.easeOut' });
+      this.spawnCallout(`🌿 ${ing.name} (${ing.role})`, this.workbenchCenter.x + bx, this.workbenchCenter.y - 52 + by, '#175743');
+    });
+
+    itemContainer.on('pointerout', () => {
+      glow.setStrokeStyle(2.5, 0xf7c957, 0).setFillStyle(0xf7c957, 0);
+      this.tweens.add({ targets: itemContainer, scale: 1, duration: 140, ease: 'Cubic.easeOut' });
+    });
+
+    itemContainer.on('pointerdown', (ptr: Phaser.Input.Pointer) => {
+      if (this.cookStep !== 1) {
+        // In active cooking steps, also pass tap straight to cook action!
+        this.handleArenaPointerDown(ptr);
+        return;
+      }
+      sfx.dragPickup();
+      this.tweens.add({
+        targets: itemContainer,
+        scale: { from: 1.35, to: 1.15 },
+        angle: { from: -10, to: 10 },
+        duration: 130,
+        yoyo: true,
+        ease: 'Cubic.easeOut',
+        onComplete: () => itemContainer.setAngle(0)
+      });
+      this.spiceEmitter.setParticleTint([0xf7c957, 0x175743, 0xfffdf7]);
+      this.spiceEmitter.explode(9, this.workbenchCenter.x + bx, this.workbenchCenter.y - 12 + by);
+      this.toastText.setText(`🌿 ${ing.name}: ${ing.role} — fresh inside your ${this.dish.step2.vessel}!`);
+      this.toastText.setColor('#0F3D2E');
+    });
+
+    this.contentsLayer.add(itemContainer);
   }
 
   private setupInputs(): void {
@@ -904,35 +987,40 @@ export class KitchenScene extends Phaser.Scene {
     this.flamesLayer.setVisible(flames && this.stoveOn);
     this.flameHalo.setVisible(flames && this.stoveOn);
 
-    // Subtle table shadow under vessel when not sitting on stove
-    if (!flames) {
+    // Keep cookware silhouettes crisp & natural (png cookware already includes grounded shadow)
+    if (!flames && vessel !== 'cobek' && vessel !== 'mortar' && vessel !== 'bowl' && vessel !== 'wok' && vessel !== 'pot') {
       g.fillStyle(0x2a2018, 0.16);
       g.fillEllipse(0, 62, 198, 36);
     }
 
     if (vessel === 'cobek' || vessel === 'mortar') {
       this.vesselSprite.setTexture('eq-cobek').setVisible(true).setPosition(0, 6);
-      this.vesselSprite.setScale(226 / (this.vesselSprite.width || 414));
-      liq.fillStyle(fillColor, 0.72);
-      liq.fillEllipse(0, 0, 134, 52);
-      liq.fillStyle(0xfffdf7, 0.14);
-      liq.fillEllipse(-22, -8, 48, 12);
+      this.vesselSprite.setScale(268 / (this.vesselSprite.width || 414));
+      // Only show crushed bumbu paste tint once pounding starts (Phase 2+), keep dry stone crisp in Phase 1!
+      if (this.cookStep >= 2) {
+        liq.fillStyle(fillColor, 0.42);
+        liq.fillEllipse(0, -1, 146, 56);
+        liq.fillStyle(0xfffdf7, 0.1);
+        liq.fillEllipse(-22, -9, 48, 12);
+      }
     } else if (vessel === 'wok') {
       this.vesselSprite.setTexture('eq-wok').setVisible(true).setPosition(0, flames ? -4 : 6);
-      this.vesselSprite.setScale(222 / (this.vesselSprite.width || 433));
+      this.vesselSprite.setScale(244 / (this.vesselSprite.width || 433));
       const ly = flames ? -12 : -2;
-      liq.fillStyle(fillColor, 0.88);
-      liq.fillEllipse(0, ly, 136, 48);
+      liq.fillStyle(fillColor, this.cookStep === 1 ? 0.25 : 0.88);
+      liq.fillEllipse(0, ly, 146, 52);
       liq.fillStyle(0xfffdf7, 0.22);
       liq.fillEllipse(-24, ly - 10, 52, 12);
     } else if (vessel === 'pot' || vessel === 'bowl') {
       this.vesselSprite.setTexture('eq-bowl').setVisible(true).setPosition(0, flames ? -6 : 6);
-      this.vesselSprite.setScale(204 / (this.vesselSprite.width || 411));
+      this.vesselSprite.setScale(228 / (this.vesselSprite.width || 411));
       const ly = flames ? -14 : -2;
-      liq.fillStyle(fillColor, 0.9);
-      liq.fillEllipse(0, ly, 124, 44);
-      liq.fillStyle(0xfffdf7, 0.24);
-      liq.fillEllipse(-20, ly - 9, 44, 10);
+      if (this.cookStep >= 2 || flames) {
+        liq.fillStyle(fillColor, 0.86);
+        liq.fillEllipse(0, ly, 134, 48);
+        liq.fillStyle(0xfffdf7, 0.22);
+        liq.fillEllipse(-20, ly - 9, 44, 10);
+      }
     } else {
       this.vesselSprite.setVisible(false);
       if (vessel === 'mug') {
@@ -1235,6 +1323,21 @@ export class KitchenScene extends Phaser.Scene {
       scaleY: 0.91,
       duration: 100,
       yoyo: true
+    });
+
+    // Bounce all spices inside the cobek realistically on each pestle impact!
+    this.contentsLayer.list.forEach((child, i) => {
+      const container = child as Phaser.GameObjects.Container;
+      const baseY = (container.getData('homeY') as number) ?? container.y;
+      container.y = baseY;
+      this.tweens.add({
+        targets: container,
+        y: baseY - 10 - (i % 2) * 3,
+        scale: 1.12,
+        duration: 85,
+        yoyo: true,
+        ease: 'Cubic.easeOut'
+      });
     });
 
     // Expanding shockwave
