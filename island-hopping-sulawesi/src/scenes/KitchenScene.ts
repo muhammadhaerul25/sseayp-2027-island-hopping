@@ -275,6 +275,34 @@ export class KitchenScene extends Phaser.Scene {
       this.chefSprite.setScale(112 / (this.chefSprite.height || 240));
       this.lastChefMood = 'chef-guide';
 
+      // Continuous subtle idle breathing / sway so the Chef feels alive
+      this.tweens.add({
+        targets: this.chefSprite,
+        y: { from: 111, to: 108 },
+        angle: { from: -1.4, to: 1.4 },
+        duration: 1450,
+        yoyo: true,
+        repeat: -1,
+        ease: 'Sine.easeInOut'
+      });
+
+      // Make Chef clickable for playful poses & live cooking encouragement!
+      this.chefSprite.setInteractive({ useHandCursor: true });
+      this.chefSprite.on('pointerdown', () => {
+        sfx.pickCorrect(1);
+        const moods = ['chef-happy', 'chef-cook', 'chef-guide', 'chef-oops'] as const;
+        type Mood = (typeof moods)[number];
+        const curIdx = moods.indexOf(this.lastChefMood as Mood);
+        const nextMood: Mood = moods[(curIdx + 1) % moods.length];
+        const tips: Record<Mood, string> = {
+          'chef-happy': `Semangat! Kamu pasti bisa bikin ${this.dish.name} bintang 3!`,
+          'chef-cook': 'Aduk & masak pakai perasaan biar aromanya makin keluar!',
+          'chef-guide': `Ikuti panduan langkah di kanan atas untuk ${this.dish.name}.`,
+          'chef-oops': 'Haha hati-hati jangan sampai gosong atau tumpah ya!'
+        };
+        this.setChefReaction(nextMood, tips[nextMood]);
+      });
+
       // Left Countertop: 3D Teakwood Compartmented Spice Tray ("Kotak Bumbu Kayu")
       g.fillStyle(0x2a180d, 0.22);
       g.fillRoundedRect(leftX + 4, crateTop + 6, leftW, crateH, 18);

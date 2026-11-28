@@ -20,6 +20,8 @@ export class ExploreScene extends Phaser.Scene {
   private lastRenderedDishId: DishId | null = null;
   private lineAnimRaf: number | null = null;
   private anatomyObserver?: ResizeObserver;
+  private hostPose: 'welcome' | 'point' | 'thumbs' | 'wave' = 'welcome';
+  private hostQuoteIdx = 0;
 
   constructor() {
     super({ key: 'ExploreScene' });
@@ -378,23 +380,22 @@ export class ExploreScene extends Phaser.Scene {
         <div class="explore-drawer">
           <div class="explore-welcome-card">
             <span class="badge b-gold">SSEAYP 2027 • SULAWESI CULINARY</span>
-            <h2 style="font-family:var(--font-display); font-size:28px; color:var(--spice-brown); line-height:1.15;">
+            <img
+              src="assets/kitchen/host-${this.hostPose}.png"
+              alt="Sulawesi Culinary Host"
+              class="host-welcome-figure"
+              id="welcomeHostImg"
+              title="Tap me to wave & react!"
+            />
+            <div class="host-welcome-bubble" id="welcomeHostBubble">
+              🙏 Selamat datang di Dis(h)cover Sulawesi! Mari menjelajah kuliner khas kami.
+            </div>
+            <h2 style="font-family:var(--font-display); font-size:25px; color:var(--spice-brown); line-height:1.12;">
               Dis(h)cover Sulawesi
             </h2>
-            <p style="font-size:13.5px; line-height:1.55; color:var(--text-muted); max-width:440px;">
-              Jelajahi asal daerah, filosofi, dan bahan autentik hidangan khas Sulawesi di peta, lalu masak langsung di Dapur Warung Sulawesi!
+            <p style="font-size:12.5px; line-height:1.45; color:var(--text-muted); max-width:430px;">
+              Jelajahi asal daerah, filosofi, dan bahan autentik di Peta Sulawesi, lalu masak langsung di Dapur Warung Sulawesi!
             </p>
-            <div style="display:flex; gap:10px; flex-wrap:wrap; justify-content:center; margin-top:4px;">
-              ${Object.values(DISHES)
-                .map(
-                  (item) => `
-                <div style="width:58px; height:58px; border-radius:50%; background:var(--bg-cream); border:2px solid var(--border-warm); display:flex; align-items:center; justify-content:center; padding:6px;">
-                  <img src="${item.iconPath}" alt="${item.name}" style="width:100%; height:100%; object-fit:contain;" />
-                </div>
-              `
-                )
-                .join('')}
-            </div>
             <button class="primary-btn emerald tap-start-cta" id="tapStartExploreBtn">
               👆 Tap to Start Exploring
             </button>
@@ -405,9 +406,32 @@ export class ExploreScene extends Phaser.Scene {
         </div>
       `;
 
+      const wHost = document.getElementById('welcomeHostImg') as HTMLImageElement | null;
+      const wBubble = document.getElementById('welcomeHostBubble');
+      if (wHost) {
+        wHost.addEventListener('click', () => {
+          sfx.pickCorrect(1);
+          const seq: Array<'welcome' | 'wave' | 'thumbs' | 'point'> = ['welcome', 'wave', 'thumbs', 'point'];
+          const msgs = [
+            '🙏 Selamat datang di Dis(h)cover Sulawesi! Mari menjelajah kuliner khas kami.',
+            '👋 Halo delegasi SSEAYP! Klik Tap to Start untuk mulai petualangan!',
+            '👍 Siap memasak Coto Makassar, Sarabba, Kacang Disko & Coklat Macoa?',
+            '👉 Tekan tombol hijau di bawah untuk membuka Peta Kuliner Sulawesi!'
+          ];
+          this.hostQuoteIdx = (this.hostQuoteIdx + 1) % seq.length;
+          this.hostPose = seq[this.hostQuoteIdx];
+          wHost.src = `assets/kitchen/host-${this.hostPose}.png`;
+          wHost.classList.remove('pop');
+          void wHost.offsetWidth;
+          wHost.classList.add('pop');
+          if (wBubble) wBubble.textContent = msgs[this.hostQuoteIdx];
+        });
+      }
+
       document.getElementById('tapStartExploreBtn')?.addEventListener('click', () => {
         sfx.tabSwitch();
         bgm.unlockAndStart();
+        this.hostPose = 'point';
         store.startExploring();
         window.dispatchEvent(new CustomEvent('sulawesi:segment-start', { detail: { stage: 1 } }));
       });
@@ -418,6 +442,7 @@ export class ExploreScene extends Phaser.Scene {
       this.lastRenderedDishId = null;
       this.activeCalloutId = null;
       this.zoomedCalloutId = null;
+      if (this.hostPose === 'welcome') this.hostPose = 'point';
 
       overlay.innerHTML = `
         <div class="map-overlay-controls">
@@ -442,23 +467,48 @@ export class ExploreScene extends Phaser.Scene {
               .join('')}
           </div>
 
-          <div class="explore-welcome-card" style="padding:26px 22px;">
-            <div style="font-size:36px;">🗺️ 🍽️</div>
-            <h3 style="font-family:var(--font-display); font-size:22px; color:var(--spice-brown);">
+          <div class="explore-welcome-card" style="padding:22px 22px;">
+            <img
+              src="assets/kitchen/host-${this.hostPose}.png"
+              alt="Sulawesi Culinary Guide"
+              class="host-welcome-figure"
+              style="height:142px;"
+              id="promptHostImg"
+              title="Tap me for a tip!"
+            />
+            <h3 style="font-family:var(--font-display); font-size:21px; color:var(--spice-brown);">
               Pilih Hidangan Sulawesi Pertama
             </h3>
-            <p style="font-size:13px; line-height:1.5; color:var(--text-muted); max-width:420px;">
+            <p id="promptHostText" style="font-size:12.5px; line-height:1.45; color:var(--text-muted); max-width:420px;">
               Belum ada makanan yang dipilih! Klik langsung <strong>foto makanan di Peta Sulawesi (kiri)</strong> atau pilih salah satu <strong>kartu di atas</strong> untuk menjelajah ceritanya sebelum masuk dapur.
             </p>
           </div>
         </div>
       `;
 
+      const pHost = document.getElementById('promptHostImg') as HTMLImageElement | null;
+      const pTxt = document.getElementById('promptHostText');
+      if (pHost) {
+        pHost.addEventListener('click', () => {
+          sfx.uiTap();
+          this.hostPose = this.hostPose === 'point' ? 'wave' : 'point';
+          pHost.src = `assets/kitchen/host-${this.hostPose}.png`;
+          pHost.classList.remove('pop');
+          void pHost.offsetWidth;
+          pHost.classList.add('pop');
+          if (pTxt) {
+            pTxt.innerHTML =
+              '✨ Tips: Coba klik foto <strong>Coto Makassar</strong> atau <strong>Coklat Macoa</strong> langsung di peta Sulawesi untuk zoom in!';
+          }
+        });
+      }
+
       overlay.querySelectorAll<HTMLButtonElement>('[data-select-dish]').forEach((btn) => {
         btn.onclick = () => {
           const id = btn.dataset.selectDish as DishId;
           this.activeCalloutId = null;
           this.zoomedCalloutId = null;
+          this.hostPose = 'thumbs';
           store.selectDish(id, true);
           sfx.zoomIn();
         };
@@ -597,8 +647,46 @@ export class ExploreScene extends Phaser.Scene {
             👨‍🍳 Enter Kitchen &amp; Cook ${d.name} →
           </button>
         </div>
+
+        <div class="explore-host-dock" id="exploreHostDock">
+          <button type="button" class="host-avatar-btn" id="exploreHostAvatarBtn" title="Klik saya untuk animasi & fakta kuliner!">
+            <img src="assets/kitchen/host-${this.hostPose}.png" alt="Sulawesi Host" class="host-avatar-anim" id="exploreHostAvatarImg" />
+          </button>
+          <div style="min-width:0; flex:1;">
+            <div style="font-size:9.5px; font-weight:800; color:var(--emerald); text-transform:uppercase; letter-spacing:0.4px;">
+              🎙️ Host Kuliner Sulawesi • Tap Avatar!
+            </div>
+            <div id="exploreHostSpeech" style="font-size:11.6px; font-weight:700; color:var(--spice-brown); line-height:1.3;">
+              Pilihan pas! ${d.name} dari ${d.origin}. Klik label komponen hidangan atau siap masuk dapur!
+            </div>
+          </div>
+        </div>
       </div>
     `;
+
+    const eHostBtn = document.getElementById('exploreHostAvatarBtn');
+    const eHostImg = document.getElementById('exploreHostAvatarImg') as HTMLImageElement | null;
+    const eHostSpeech = document.getElementById('exploreHostSpeech');
+    if (eHostBtn && eHostImg) {
+      eHostBtn.addEventListener('click', () => {
+        sfx.pickCorrect(1);
+        const poses: Array<'thumbs' | 'wave' | 'welcome' | 'point'> = ['thumbs', 'wave', 'welcome', 'point'];
+        const nextPose = poses[(poses.indexOf(this.hostPose) + 1) % poses.length];
+        this.hostPose = nextPose;
+        eHostImg.src = `assets/kitchen/host-${nextPose}.png`;
+        eHostBtn.classList.remove('pop');
+        void eHostBtn.offsetWidth;
+        eHostBtn.classList.add('pop');
+        const notes = [
+          `👍 ${d.name} punya rasa "${d.taste}" — yuk langsung coba masak!`,
+          `👋 ${d.themeLink}`,
+          `🙏 Semua bahan ${d.name} memaksimalkan kekayaan rempah alami Sulawesi!`,
+          `👉 Klik tombol "Enter Kitchen" di atas kapan saja jika sudah siap memasak!`
+        ];
+        this.hostQuoteIdx = (this.hostQuoteIdx + 1) % notes.length;
+        if (eHostSpeech) eHostSpeech.textContent = notes[this.hostQuoteIdx];
+      });
+    }
 
     const applyZoomState = (zoomCid: string | null) => {
       this.zoomedCalloutId = zoomCid;

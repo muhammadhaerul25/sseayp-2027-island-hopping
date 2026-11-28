@@ -564,18 +564,90 @@ body[data-stage="3"] .ambient-world.vibe-3 {
   background: rgba(255, 253, 247, 0.97);
   border: 2px solid var(--border-warm);
   border-radius: 18px;
-  padding: 28px 26px;
+  padding: 20px 24px;
   display: flex;
   flex-direction: column;
   align-items: center;
   text-align: center;
-  gap: 14px;
+  gap: 10px;
   box-shadow: 0 16px 36px rgba(15, 61, 46, 0.12);
 }
+.host-welcome-figure {
+  height: 152px;
+  width: auto;
+  object-fit: contain;
+  cursor: pointer;
+  transform-origin: bottom center;
+  filter: drop-shadow(0 8px 14px rgba(15, 61, 46, 0.16));
+  animation: hostBreathe 2.8s ease-in-out infinite;
+  transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.host-welcome-figure:hover { transform: scale(1.06) translateY(-2px); }
+.host-welcome-bubble {
+  background: #EDF4F0;
+  border: 1.5px solid #2C9B76;
+  color: var(--emerald-dark);
+  padding: 7px 14px;
+  border-radius: 14px;
+  font-size: 12px;
+  font-weight: 700;
+  max-width: 440px;
+}
+
+.explore-host-dock {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: rgba(255, 253, 247, 0.96);
+  border: 1.5px solid #2C9B76;
+  border-radius: 14px;
+  padding: 6px 12px 6px 8px;
+  box-shadow: 0 6px 16px rgba(15, 61, 46, 0.08);
+  flex-shrink: 0;
+}
+.host-avatar-btn {
+  position: relative;
+  width: 58px;
+  height: 62px;
+  border: none;
+  background: radial-gradient(circle at 50% 60%, #E4F5EC 0%, #FFFDF7 80%);
+  border: 1.5px solid var(--border-warm);
+  border-radius: 12px;
+  padding: 2px;
+  cursor: pointer;
+  flex-shrink: 0;
+  overflow: visible;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+.host-avatar-anim {
+  height: 68px;
+  width: auto;
+  object-fit: contain;
+  transform-origin: bottom center;
+  animation: hostBreathe 2.6s ease-in-out infinite;
+  filter: drop-shadow(0 3px 6px rgba(15, 61, 46, 0.16));
+}
+.host-avatar-btn.pop .host-avatar-anim,
+.host-welcome-figure.pop {
+  animation: hostPop 0.36s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+@keyframes hostBreathe {
+  0%, 100% { transform: translateY(0) scaleY(1) rotate(-0.8deg); }
+  50% { transform: translateY(-3px) scaleY(1.02) rotate(0.8deg); }
+}
+@keyframes hostPop {
+  0% { transform: scale(1) rotate(0deg); }
+  40% { transform: scale(1.14, 0.92) rotate(-4deg); }
+  75% { transform: scale(0.97, 1.06) rotate(3deg); }
+  100% { transform: scale(1) rotate(0deg); }
+}
+
 .tap-start-cta {
   width: 100%;
   max-width: 340px;
-  padding: 14px 22px;
+  padding: 13px 22px;
   font-size: 15px;
   border-radius: 14px;
   animation: gentlePulseBtn 2.1s ease-in-out infinite;
@@ -589,7 +661,7 @@ body[data-stage="3"] .ambient-world.vibe-3 {
 .dish-anatomy-stage {
   position: relative;
   width: 100%;
-  height: 210px;
+  height: 192px;
   flex-shrink: 0;
   border-radius: 14px;
   border: 1.5px solid var(--border-warm);

@@ -66,8 +66,12 @@ export class BootScene extends Phaser.Scene {
     this.load.image('eq-stove', 'assets/kitchen/stove.png');
     this.load.image('eq-bowl', 'assets/kitchen/bowl.png');
 
-    // Warung Sulawesi cooking game backdrop & expressive chef mascot
+    // Warung Sulawesi cooking game backdrop & animated persona sprites
     this.load.image('kitchen-bg', 'assets/kitchen/kitchen-bg.jpg');
+    this.load.image('host-welcome', 'assets/kitchen/host-welcome.png');
+    this.load.image('host-point', 'assets/kitchen/host-point.png');
+    this.load.image('host-thumbs', 'assets/kitchen/host-thumbs.png');
+    this.load.image('host-wave', 'assets/kitchen/host-wave.png');
     this.load.image('chef-guide', 'assets/kitchen/chef-guide.png');
     this.load.image('chef-happy', 'assets/kitchen/chef-happy.png');
     this.load.image('chef-cook', 'assets/kitchen/chef-cook.png');
