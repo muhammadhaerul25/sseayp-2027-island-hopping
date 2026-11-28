@@ -16,6 +16,7 @@ interface KitchenResumeState {
   cookStep: 1 | 2 | 3 | 4;
   phaseProgress: number;
   pickedIds: string[];
+  shuffledIds?: string[];
   mistakes: number;
   combo: number;
   perfectHits: number;
@@ -29,6 +30,7 @@ interface KitchenResumeState {
 
 export class KitchenScene extends Phaser.Scene {
   private dish!: DishConfig;
+  private shuffledIngredients: IngredientDef[] = [];
   private cookStep: 1 | 2 | 3 | 4 = 1;
   private phaseProgress = 0;
   private pickedIds = new Set<string>();
@@ -141,6 +143,21 @@ export class KitchenScene extends Phaser.Scene {
     this.finishHero = undefined;
     this.pantryTiles = [];
 
+    // Randomize pantry shelf tile order per session (preserving order on resize)
+    if (this.resumeData?.shuffledIds?.length === this.dish.ingredients.length) {
+      const byId = new Map(this.dish.ingredients.map((i) => [i.id, i]));
+      this.shuffledIngredients = this.resumeData.shuffledIds
+        .map((id) => byId.get(id))
+        .filter((i): i is IngredientDef => Boolean(i));
+    } else {
+      const arr = [...this.dish.ingredients];
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      this.shuffledIngredients = arr;
+    }
+
     const { width, height } = this.scale;
     this.lastSize = { w: width, h: height };
     this.isNarrowLayout = width < 860;
@@ -182,6 +199,7 @@ export class KitchenScene extends Phaser.Scene {
           cookStep: this.cookStep,
           phaseProgress: this.phaseProgress,
           pickedIds: [...this.pickedIds],
+          shuffledIds: this.shuffledIngredients.map((i) => i.id),
           mistakes: this.mistakes,
           combo: this.combo,
           perfectHits: this.perfectHits,
@@ -537,7 +555,7 @@ export class KitchenScene extends Phaser.Scene {
     const startX = panelX + panelW / 2 - colGap;
     const startY = panelY + Math.max(66, (panelH - rowGap * 2 - 42) / 2);
 
-    this.dish.ingredients.forEach((ing, idx) => {
+    this.shuffledIngredients.forEach((ing, idx) => {
       const col = idx % 3;
       const row = Math.floor(idx / 3);
       const hx = startX + col * colGap;
