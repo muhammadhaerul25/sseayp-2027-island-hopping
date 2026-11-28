@@ -12,5 +12,6 @@ desktop.ini
 
 # Node / Vite / TypeScript
 node_modules/
-game/dist/
+**/node_modules/
+**/dist/
 *.tsbuildinfo

@@ -4,7 +4,7 @@ export default defineConfig({
   base: './',
   publicDir: 'public',
   build: {
-    outDir: '../play',
+    outDir: 'play',
     emptyOutDir: true,
     assetsInlineLimit: 4096,
     rollupOptions: {
