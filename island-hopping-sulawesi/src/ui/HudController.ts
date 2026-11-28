@@ -98,16 +98,36 @@ export class HudController {
     const d = store.getDish();
     const meta =
       target === 1
-        ? { badge: 'Chapter 1 of 3', icon: '🗺️', title: 'Explore Sulawesi', sub: 'Discover Sulawesi culinary delights' }
+        ? {
+            badge: 'Chapter 1 of 3',
+            img: 'assets/kitchen/host-welcome.png',
+            alt: 'Sulawesi Cultural Host',
+            title: 'Explore Sulawesi',
+            sub: 'Discover Sulawesi culinary delights'
+          }
         : target === 2
-        ? { badge: 'Chapter 2 of 3', icon: '👨‍🍳', title: 'Enter the Kitchen', sub: `Gather ingredients & cook ${d.name}` }
-        : { badge: 'Chapter 3 of 3', icon: '🎁', title: 'Tasting & Reward Lounge', sub: `Celebrate & claim your ${d.name} gift` };
+        ? {
+            badge: 'Chapter 2 of 3',
+            img: 'assets/kitchen/chef-cook.png',
+            alt: 'Sulawesi Warung Chef',
+            title: 'Enter the Kitchen',
+            sub: `Gather ingredients & cook ${d.name}`
+          }
+        : {
+            badge: 'Chapter 3 of 3',
+            img: 'assets/kitchen/host-thumbs.png',
+            alt: 'Sulawesi Host Celebrating',
+            title: 'Tasting & Reward Lounge',
+            sub: `Celebrate & claim your ${d.name} gift`
+          };
 
     if (curtain) {
       curtain.dataset.to = String(target);
       curtain.innerHTML = `
         <div class="curtain-badge">${meta.badge}</div>
-        <div class="curtain-icon">${meta.icon}</div>
+        <div class="curtain-persona-wrap">
+          <img src="${meta.img}" alt="${meta.alt}" class="curtain-persona-img" />
+        </div>
         <div class="curtain-title">${meta.title}</div>
         <div class="curtain-sub">${meta.sub}</div>
         <div class="curtain-bar-track"><div class="curtain-bar-fill"></div></div>
