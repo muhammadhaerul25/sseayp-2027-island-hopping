@@ -211,6 +211,43 @@ body[data-stage="3"] .ambient-world.vibe-3 {
 }
 .util-btn:hover { background: rgba(255, 255, 255, 0.26); }
 
+.bgm-pill {
+  display: inline-flex;
+  align-items: center;
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  border-radius: 999px;
+  overflow: hidden;
+}
+.bgm-play-btn,
+.bgm-next-btn {
+  background: transparent;
+  border: none;
+  color: #FFFDF7;
+  font-family: var(--font-sans);
+  font-size: 10.8px;
+  font-weight: 700;
+  padding: 5px 8px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.2s ease, opacity 0.2s ease;
+}
+.bgm-play-btn {
+  padding-left: 10px;
+  padding-right: 6px;
+}
+.bgm-next-btn {
+  border-left: 1px solid rgba(255, 255, 255, 0.22);
+  padding: 5px 8px;
+}
+.bgm-play-btn:hover,
+.bgm-next-btn:hover {
+  background: rgba(255, 255, 255, 0.18);
+}
+.bgm-pill.paused .bgm-play-btn {
+  opacity: 0.68;
+}
+
 .timer-hud {
   display: inline-flex;
   align-items: center;

@@ -544,6 +544,7 @@ export class KitchenScene extends Phaser.Scene {
       c.on('dragstart', () => {
         if (this.cookStep !== 1 || this.transitioning) return;
         draggedDist = 0;
+        sfx.dragPickup();
         c.setDepth(45);
         this.tweens.add({ targets: c, scale: 1.08, duration: 90 });
       });
@@ -561,6 +562,7 @@ export class KitchenScene extends Phaser.Scene {
         if (distToBowl < 185 || draggedDist < 12) {
           this.attemptPickIngredient(ing, tile);
         } else {
+          sfx.uiTap();
           this.tweens.add({ targets: c, x: hx, y: hy, scale: 1, duration: 220, ease: 'Back.easeOut' });
         }
       });
@@ -1342,7 +1344,7 @@ export class KitchenScene extends Phaser.Scene {
       this.perfectHits++;
       this.phaseProgress = 100;
       this.updateProgressBar();
-      sfx.phaseDone();
+      sfx.pourSplash();
       this.spawnCallout('🌟 SPOT-ON POUR!', this.workbenchCenter.x, this.workbenchCenter.y - 78, '#175743');
       this.spiceEmitter.setParticleTint(this.dish.step4.particleColors);
       this.spiceEmitter.explode(16, this.workbenchCenter.x, this.workbenchCenter.y - 10);
@@ -1747,16 +1749,17 @@ export class KitchenScene extends Phaser.Scene {
             type="button"
             class="stove-knob-btn ${this.stoveOn ? 'is-on' : 'needs-ignite'}"
             id="stoveKnobBtn"
+            data-sfx="custom"
             title="${this.stoveOn ? 'Klik untuk matikan kompor' : 'Klik (Cetek!) untuk nyalakan kompor'}"
           >
             <div class="stove-knob-ridge" id="stoveKnobRidge" style="transform:rotate(${this.getStoveKnobAngle().toFixed(1)}deg);"></div>
           </button>
 
           <div class="stove-presets">
-            <button type="button" class="stove-preset-btn off-btn ${!this.stoveOn ? 'active' : ''}" data-heat-preset="off">OFF</button>
-            <button type="button" class="stove-preset-btn ${targetPreset === 'low' ? 'target-hint' : ''}" data-heat-preset="low">LOW</button>
-            <button type="button" class="stove-preset-btn ${targetPreset === 'med' ? 'target-hint' : ''}" data-heat-preset="med">MED</button>
-            <button type="button" class="stove-preset-btn ${targetPreset === 'high' ? 'target-hint' : ''}" data-heat-preset="high">HIGH</button>
+            <button type="button" class="stove-preset-btn off-btn ${!this.stoveOn ? 'active' : ''}" data-heat-preset="off" data-sfx="custom">OFF</button>
+            <button type="button" class="stove-preset-btn ${targetPreset === 'low' ? 'target-hint' : ''}" data-heat-preset="low" data-sfx="custom">LOW</button>
+            <button type="button" class="stove-preset-btn ${targetPreset === 'med' ? 'target-hint' : ''}" data-heat-preset="med" data-sfx="custom">MED</button>
+            <button type="button" class="stove-preset-btn ${targetPreset === 'high' ? 'target-hint' : ''}" data-heat-preset="high" data-sfx="custom">HIGH</button>
           </div>
         </div>
 
@@ -1797,7 +1800,7 @@ export class KitchenScene extends Phaser.Scene {
           <button class="ghost-btn" id="kSkipBtn">⚡ Quick Demo →</button>
         </div>
 
-        <button class="primary-btn ${this.dishFinished ? 'emerald' : ''}" id="kActionBtn" ${this.cookStep === 1 && !this.dishFinished ? 'disabled' : ''}>
+        <button class="primary-btn ${this.dishFinished ? 'emerald' : ''}" id="kActionBtn" data-sfx="custom" ${this.cookStep === 1 && !this.dishFinished ? 'disabled' : ''}>
           ${actionBtnText}
         </button>
       </div>

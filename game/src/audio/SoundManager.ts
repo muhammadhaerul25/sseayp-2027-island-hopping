@@ -1,6 +1,11 @@
 class SoundManager {
   private ctx: AudioContext | null = null;
   public enabled = true;
+  private globalBound = false;
+
+  public getContext(): AudioContext | null {
+    return this.ensureCtx();
+  }
 
   private ensureCtx(): AudioContext | null {
     if (!this.enabled) return null;
@@ -12,6 +17,117 @@ class SoundManager {
       this.ctx.resume().catch(() => {});
     }
     return this.ctx;
+  }
+
+  public uiTap(): void {
+    const ctx = this.ensureCtx();
+    if (!ctx) return;
+    try {
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(760, now);
+      osc.frequency.exponentialRampToValueAtTime(480, now + 0.032);
+      gain.gain.setValueAtTime(0.045, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.036);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.045);
+    } catch {
+      // ignore
+    }
+  }
+
+  public tabSwitch(): void {
+    this.tone(580, 0.055, 'triangle', 0.055, 0);
+    this.tone(790, 0.075, 'sine', 0.045, 0.035);
+  }
+
+  public zoomIn(): void {
+    const ctx = this.ensureCtx();
+    if (!ctx) return;
+    try {
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(420, now);
+      osc.frequency.exponentialRampToValueAtTime(840, now + 0.14);
+      gain.gain.setValueAtTime(0.045, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.16);
+    } catch {
+      // ignore
+    }
+  }
+
+  public zoomOut(): void {
+    const ctx = this.ensureCtx();
+    if (!ctx) return;
+    try {
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(720, now);
+      osc.frequency.exponentialRampToValueAtTime(380, now + 0.14);
+      gain.gain.setValueAtTime(0.04, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.16);
+    } catch {
+      // ignore
+    }
+  }
+
+  public dragPickup(): void {
+    this.tone(490, 0.045, 'triangle', 0.05);
+    this.tone(660, 0.045, 'sine', 0.035, 0.025);
+  }
+
+  public pourSplash(): void {
+    this.tone(523.25, 0.11, 'sine', 0.06, 0);
+    this.tone(659.25, 0.13, 'triangle', 0.055, 0.04);
+    this.tone(783.99, 0.15, 'sine', 0.05, 0.08);
+  }
+
+  public cardFlip(): void {
+    this.tone(620, 0.05, 'triangle', 0.05);
+    this.tone(860, 0.06, 'sine', 0.04, 0.03);
+  }
+
+  public attachGlobalUiInteractions(onFirstGesture?: () => void): void {
+    if (this.globalBound) return;
+    this.globalBound = true;
+
+    const unlock = () => {
+      this.ensureCtx();
+      onFirstGesture?.();
+    };
+    window.addEventListener('pointerdown', unlock, { once: true, capture: true });
+    window.addEventListener('keydown', unlock, { once: true, capture: true });
+
+    document.addEventListener(
+      'pointerdown',
+      (e) => {
+        const target = e.target as HTMLElement | null;
+        if (!target) return;
+        const interactive = target.closest(
+          'button, [role="tab"], .pick-card, .dish-badge, .j-step, .util-btn, .ghost-btn, .primary-btn, .anatomy-pill, .anatomy-dot, .exchange-card'
+        ) as HTMLElement | null;
+        if (!interactive) return;
+        if (interactive.dataset.sfx === 'custom' || interactive.hasAttribute('disabled')) return;
+        this.uiTap();
+      },
+      { passive: true }
+    );
   }
 
   public tone(freq = 520, dur = 0.09, type: OscillatorType = 'sine', vol = 0.07, delay = 0): void {

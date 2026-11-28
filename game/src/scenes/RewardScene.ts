@@ -223,6 +223,11 @@ export class RewardScene extends Phaser.Scene {
       store.notify();
     });
 
+    document.querySelectorAll<HTMLElement>('.exchange-card, .reward-icon-big').forEach((card) => {
+      card.style.cursor = 'pointer';
+      card.addEventListener('click', () => sfx.cardFlip());
+    });
+
     document.getElementById('cookAnotherBtn')?.addEventListener('click', () => {
       store.selectDish(nextDish, false);
       window.dispatchEvent(new CustomEvent('sulawesi:navigate', { detail: { stage: 1 } }));

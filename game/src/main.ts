@@ -5,6 +5,12 @@ import { ExploreScene } from './scenes/ExploreScene';
 import { KitchenScene } from './scenes/KitchenScene';
 import { RewardScene } from './scenes/RewardScene';
 import { HudController } from './ui/HudController';
+import { sfx } from './audio/SoundManager';
+import { bgm } from './audio/SulawesiMusic';
+
+sfx.attachGlobalUiInteractions(() => {
+  bgm.unlockAndStart();
+});
 
 const host = document.getElementById('phaserHost');
 const initW = host?.clientWidth || 1280;

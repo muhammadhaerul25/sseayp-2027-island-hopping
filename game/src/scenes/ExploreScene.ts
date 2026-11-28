@@ -164,7 +164,8 @@ export class ExploreScene extends Phaser.Scene {
 
   private onPinClicked(id: DishId): void {
     store.selectDish(id, true);
-    sfx.tone(store.state.isMapZoomed ? 620 : 450, 0.08, 'triangle', 0.07);
+    if (store.state.isMapZoomed) sfx.zoomIn();
+    else sfx.zoomOut();
   }
 
   private syncMapVisuals(immediate: boolean): void {
@@ -277,7 +278,7 @@ export class ExploreScene extends Phaser.Scene {
     overlay.innerHTML = `
       <div class="map-overlay-controls">
         <span class="badge b-green">Sulawesi Origins</span>
-        <button class="ghost-btn" id="mapZoomBtn">
+        <button class="ghost-btn" id="mapZoomBtn" data-sfx="custom">
           ${store.state.isMapZoomed ? '🔍 Zoom Out (100%)' : '🔎 Zoom to Origin'}
         </button>
       </div>
@@ -288,7 +289,7 @@ export class ExploreScene extends Phaser.Scene {
           ${Object.values(DISHES)
             .map(
               (item) => `
-            <button class="pick-card ${item.id === d.id ? 'active' : ''}" role="tab" aria-selected="${item.id === d.id}" data-select-dish="${item.id}">
+            <button class="pick-card ${item.id === d.id ? 'active' : ''}" role="tab" aria-selected="${item.id === d.id}" data-select-dish="${item.id}" data-sfx="custom">
               <div class="pick-icon"><img src="${item.iconPath}" alt="${item.name}"/></div>
               <div style="min-width:0;">
                 <div style="font-size:7.5px; letter-spacing:-0.015em; font-weight:800; color:var(--emerald); text-transform:uppercase; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${item.category}</div>
@@ -327,6 +328,7 @@ export class ExploreScene extends Phaser.Scene {
                   <button
                     class="anatomy-dot ${c.id === activeCallout?.id ? 'active' : ''}"
                     data-callout-dot="${c.id}"
+                    data-sfx="custom"
                     style="left:${c.dot.x}%; top:${c.dot.y}%;"
                     aria-label="${c.label}"
                   ></button>
@@ -342,6 +344,7 @@ export class ExploreScene extends Phaser.Scene {
               <button
                 class="anatomy-pill ${c.id === activeCallout?.id ? 'active' : ''}"
                 data-callout-pill="${c.id}"
+                data-sfx="custom"
                 data-align="${c.pill.align}"
                 style="left:${c.pill.x}%; top:${c.pill.y}%; margin-left:${c.pill.align === 'right' ? '-1px' : '0'}; transform: translate(${c.pill.align === 'right' ? '-100%' : '0%'}, -50%);"
               >
@@ -351,7 +354,7 @@ export class ExploreScene extends Phaser.Scene {
               )
               .join('')}
 
-            <button class="anatomy-zoom-reset ${this.zoomedCalloutId ? 'visible' : ''}" id="anatomyZoomResetBtn" type="button">
+            <button class="anatomy-zoom-reset ${this.zoomedCalloutId ? 'visible' : ''}" id="anatomyZoomResetBtn" data-sfx="custom" type="button">
               🔍 Zoom Out (1x)
             </button>
           </div>
@@ -410,7 +413,9 @@ export class ExploreScene extends Phaser.Scene {
       if (!found) return;
 
       if (playAudio) {
-        sfx.tone(toggleZoom && nextZoom === null ? 440 : 690, 0.06, 'triangle', 0.06);
+        if (toggleZoom && nextZoom === null) sfx.zoomOut();
+        else if (toggleZoom) sfx.zoomIn();
+        else sfx.uiTap();
       }
 
       overlay.querySelectorAll<HTMLElement>('[data-callout-dot]').forEach((el) => {
@@ -456,7 +461,7 @@ export class ExploreScene extends Phaser.Scene {
     if (zoomResetBtn) {
       zoomResetBtn.addEventListener('click', (e) => {
         e.stopPropagation();
-        sfx.tone(440, 0.06, 'sine', 0.05);
+        sfx.zoomOut();
         applyZoomState(null);
       });
     }
@@ -465,7 +470,7 @@ export class ExploreScene extends Phaser.Scene {
     if (anatomyStageEl) {
       anatomyStageEl.addEventListener('click', (e) => {
         if (this.zoomedCalloutId && e.target === anatomyStageEl) {
-          sfx.tone(440, 0.06, 'sine', 0.05);
+          sfx.zoomOut();
           applyZoomState(null);
         }
       });
@@ -476,7 +481,7 @@ export class ExploreScene extends Phaser.Scene {
     if (heroWrap) {
       heroWrap.addEventListener('click', (e) => {
         e.stopPropagation();
-        sfx.tone(620, 0.07, 'triangle', 0.06);
+        sfx.zoomIn();
         heroWrap.classList.add('pop-tap');
         setTimeout(() => heroWrap.classList.remove('pop-tap'), 180);
         // Cycle to next part callout and smoothly zoom onto it
@@ -521,7 +526,7 @@ export class ExploreScene extends Phaser.Scene {
         this.activeCalloutId = null;
         this.zoomedCalloutId = null;
         store.selectDish(id, false);
-        sfx.tone(520, 0.07);
+        sfx.tabSwitch();
       };
     });
 
@@ -529,7 +534,8 @@ export class ExploreScene extends Phaser.Scene {
     if (zoomBtn) {
       zoomBtn.onclick = () => {
         store.state.isMapZoomed = !store.state.isMapZoomed;
-        sfx.tone(store.state.isMapZoomed ? 620 : 450, 0.08);
+        if (store.state.isMapZoomed) sfx.zoomIn();
+        else sfx.zoomOut();
         store.notify();
       };
     }

@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import { DishId, StageId } from '../data/dishes';
 import { SECTION_BUDGETS, TOTAL_SESSION_SEC, store } from '../state/GameStore';
 import { sfx } from '../audio/SoundManager';
+import { bgm } from '../audio/SulawesiMusic';
 
 export class HudController {
   private game: Phaser.Game;
@@ -13,6 +14,7 @@ export class HudController {
     this.game = game;
     this.bindHeaderControls();
     store.subscribe(() => this.syncUI());
+    bgm.subscribe(() => this.syncMusicUI());
 
     window.addEventListener('sulawesi:navigate', (e: Event) => {
       const stage = (e as CustomEvent<{ stage: StageId }>).detail.stage;
@@ -20,6 +22,25 @@ export class HudController {
     });
 
     this.syncUI();
+    this.syncMusicUI();
+  }
+
+  private syncMusicUI(): void {
+    const soundBtn = document.getElementById('soundBtn');
+    const bgmPill = document.getElementById('bgmPill');
+    const playBtn = document.getElementById('bgmPlayBtn');
+    const track = bgm.getCurrentTrack();
+
+    if (soundBtn) {
+      soundBtn.textContent = sfx.enabled ? '🔊 Sound' : '🔇 Muted';
+    }
+    if (bgmPill) {
+      bgmPill.classList.toggle('paused', !bgm.isPlaying());
+      bgmPill.title = `${track.title} (${track.origin}) — ${track.instruments}`;
+    }
+    if (playBtn) {
+      playBtn.textContent = bgm.isPlaying() ? `🎵 ${track.title}` : `⏸ ${track.title}`;
+    }
   }
 
   private bindHeaderControls(): void {
@@ -37,10 +58,24 @@ export class HudController {
 
     document.getElementById('timerResetBtn')?.addEventListener('click', () => this.resetTimer());
 
-    document.getElementById('soundBtn')?.addEventListener('click', (e) => {
+    document.getElementById('soundBtn')?.addEventListener('click', () => {
       sfx.enabled = !sfx.enabled;
-      (e.currentTarget as HTMLButtonElement).textContent = sfx.enabled ? '🔊 Sound' : '🔇 Muted';
-      if (sfx.enabled) sfx.tone(580, 0.08);
+      bgm.onGlobalSoundToggle(sfx.enabled);
+      if (sfx.enabled) sfx.tabSwitch();
+      this.syncMusicUI();
+    });
+
+    document.getElementById('bgmPlayBtn')?.addEventListener('click', () => {
+      bgm.togglePlayPause();
+      sfx.uiTap();
+      this.syncMusicUI();
+    });
+
+    document.getElementById('bgmNextBtn')?.addEventListener('click', () => {
+      sfx.enabled = true;
+      bgm.nextTrack();
+      sfx.tabSwitch();
+      this.syncMusicUI();
     });
 
     document.getElementById('fsBtn')?.addEventListener('click', () => {
