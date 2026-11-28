@@ -1900,7 +1900,6 @@ export class KitchenScene extends Phaser.Scene {
         <div style="display:flex; gap:8px; align-items:center;">
           <button class="ghost-btn" id="kBackBtn">← Map</button>
           ${this.cookStep === 1 && !this.dishFinished ? `<button class="ghost-btn" id="kHintBtn">💡 Hint</button>` : ''}
-          <button class="ghost-btn" id="kSkipBtn">⚡ Quick Demo →</button>
         </div>
 
         <button class="primary-btn ${this.dishFinished ? 'emerald' : ''}" id="kActionBtn" data-sfx="custom" ${this.cookStep === 1 && !this.dishFinished ? 'disabled' : ''}>
@@ -1913,18 +1912,6 @@ export class KitchenScene extends Phaser.Scene {
       window.dispatchEvent(new CustomEvent('sulawesi:navigate', { detail: { stage: 1 } }));
     });
     document.getElementById('kHintBtn')?.addEventListener('click', () => this.hintNextPantry());
-    document.getElementById('kSkipBtn')?.addEventListener('click', () => {
-      store.recordDishCompletion({
-        dishId: this.dish.id,
-        totalScore: 95,
-        stars: 3,
-        rank: 'S',
-        mistakes: 0,
-        perfectHits: 4,
-        heatAccuracyPct: 95
-      });
-      window.dispatchEvent(new CustomEvent('sulawesi:navigate', { detail: { stage: 3 } }));
-    });
 
     // Stove DOM event bindings
     document.getElementById('stoveKnobBtn')?.addEventListener('click', () => this.toggleStovePower());
