@@ -1,13 +1,13 @@
 import Phaser from 'phaser';
-import { DishId, StageId } from '../data/dishes';
-import { SECTION_BUDGETS, TOTAL_SESSION_SEC, store } from '../state/GameStore';
+import { StageId } from '../data/dishes';
+import { SECTION_BUDGETS, store } from '../state/GameStore';
 import { sfx } from '../audio/SoundManager';
 import { bgm } from '../audio/SulawesiMusic';
 
 export class HudController {
   private game: Phaser.Game;
   private timerInterval: number | null = null;
-  private notifiedMilestones = new Set<number>();
+  private warnedTwenty = false;
   private transitioning = false;
 
   constructor(game: Phaser.Game) {
@@ -19,6 +19,11 @@ export class HudController {
     window.addEventListener('sulawesi:navigate', (e: Event) => {
       const stage = (e as CustomEvent<{ stage: StageId }>).detail.stage;
       this.navigateToStage(stage);
+    });
+
+    window.addEventListener('sulawesi:segment-start', (e: Event) => {
+      const stage = (e as CustomEvent<{ stage: StageId }>).detail.stage;
+      this.startSegmentTimer(stage);
     });
 
     this.syncUI();
@@ -36,7 +41,7 @@ export class HudController {
     }
     if (bgmPill) {
       bgmPill.classList.toggle('paused', !bgm.isPlaying());
-      bgmPill.title = `${track.title} (${track.origin}) — ${track.instruments}`;
+      bgmPill.title = `${track.title} (${track.origin}) — 1 min auto-rotation`;
     }
     if (playBtn) {
       playBtn.textContent = bgm.isPlaying() ? `🎵 ${track.title}` : `⏸ ${track.title}`;
@@ -44,20 +49,6 @@ export class HudController {
   }
 
   private bindHeaderControls(): void {
-    document.querySelectorAll<HTMLButtonElement>('.j-step[data-go]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const target = Number(btn.dataset.go) as StageId;
-        this.navigateToStage(target);
-      });
-    });
-
-    document.getElementById('timerToggleBtn')?.addEventListener('click', () => {
-      if (store.state.timerState === 'running') this.endTimer(false);
-      else this.startTimer();
-    });
-
-    document.getElementById('timerResetBtn')?.addEventListener('click', () => this.resetTimer());
-
     document.getElementById('soundBtn')?.addEventListener('click', () => {
       sfx.enabled = !sfx.enabled;
       bgm.onGlobalSoundToggle(sfx.enabled);
@@ -87,17 +78,9 @@ export class HudController {
     });
 
     document.getElementById('restartAllBtn')?.addEventListener('click', () => {
-      this.resetTimer();
+      this.stopTimer();
       store.resetSession(true);
       this.navigateToStage(1);
-    });
-
-    document.querySelectorAll<HTMLButtonElement>('#treatBadges [data-dish]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const id = btn.dataset.dish as DishId;
-        store.selectDish(id, true);
-        if (store.state.currentStage !== 1) this.navigateToStage(1);
-      });
     });
   }
 
@@ -107,7 +90,7 @@ export class HudController {
     const isForward = target > prev;
     const curtain = document.getElementById('stageCurtain');
 
-    if (target === prev && target !== 2) return;
+    if (target === prev && target !== 2 && target !== 1) return;
 
     this.transitioning = true;
     sfx.stageTransition(isForward);
@@ -115,7 +98,7 @@ export class HudController {
     const d = store.getDish();
     const meta =
       target === 1
-        ? { badge: 'Chapter 1 of 3', icon: '🗺️', title: 'Explore Sulawesi', sub: 'Discover island origins & choose your dish' }
+        ? { badge: 'Chapter 1 of 3', icon: '🗺️', title: 'Explore Sulawesi', sub: 'Discover Sulawesi culinary delights' }
         : target === 2
         ? { badge: 'Chapter 2 of 3', icon: '👨‍🍳', title: 'Enter the Kitchen', sub: `Gather ingredients & cook ${d.name}` }
         : { badge: 'Chapter 3 of 3', icon: '🎁', title: 'Tasting & Reward Lounge', sub: `Celebrate & claim your ${d.name} gift` };
@@ -144,6 +127,15 @@ export class HudController {
       });
       this.game.scene.start(sceneKey);
 
+      if (target >= 2 || store.state.hasStarted) {
+        this.startSegmentTimer(target);
+      } else {
+        this.stopTimer();
+        store.state.sectionRemainingSec = SECTION_BUDGETS[1].sec;
+        store.state.timerState = 'idle';
+        store.notify();
+      }
+
       window.setTimeout(() => {
         curtain?.classList.remove('show');
         this.transitioning = false;
@@ -151,46 +143,38 @@ export class HudController {
     }, waitMs);
   }
 
-  private startTimer(): void {
-    if (store.state.timerRemainingSec <= 0) store.state.timerRemainingSec = TOTAL_SESSION_SEC;
+  private stopTimer(): void {
+    if (this.timerInterval !== null) {
+      clearInterval(this.timerInterval);
+      this.timerInterval = null;
+    }
+    this.warnedTwenty = false;
+  }
+
+  private startSegmentTimer(stage: StageId): void {
+    this.stopTimer();
+    store.state.sectionRemainingSec = SECTION_BUDGETS[stage].sec;
     store.state.timerState = 'running';
-    if (this.timerInterval !== null) clearInterval(this.timerInterval);
-    sfx.tone(640, 0.09, 'triangle', 0.07);
+
     this.timerInterval = window.setInterval(() => {
-      if (store.state.timerRemainingSec > 0) {
-        store.state.timerRemainingSec--;
-        const elapsed = TOTAL_SESSION_SEC - store.state.timerRemainingSec;
-        if ((elapsed === 180 || elapsed === 420) && !this.notifiedMilestones.has(elapsed)) {
-          this.notifiedMilestones.add(elapsed);
-          sfx.tone(720, 0.12, 'triangle', 0.07);
+      if (store.state.sectionRemainingSec > 0) {
+        store.state.sectionRemainingSec--;
+        if (store.state.sectionRemainingSec === 20 && !this.warnedTwenty) {
+          this.warnedTwenty = true;
+          sfx.tone(720, 0.14, 'triangle', 0.08);
         }
         this.syncUI();
       } else {
-        this.endTimer(true);
+        this.onSegmentEnded();
       }
     }, 1000);
     this.syncUI();
   }
 
-  private endTimer(autoFinished: boolean): void {
-    if (this.timerInterval !== null) {
-      clearInterval(this.timerInterval);
-      this.timerInterval = null;
-    }
+  private onSegmentEnded(): void {
+    this.stopTimer();
     store.state.timerState = 'ended';
-    if (autoFinished) sfx.victory();
-    else sfx.tone(520, 0.12, 'triangle', 0.07);
-    this.syncUI();
-  }
-
-  private resetTimer(): void {
-    if (this.timerInterval !== null) {
-      clearInterval(this.timerInterval);
-      this.timerInterval = null;
-    }
-    store.state.timerRemainingSec = TOTAL_SESSION_SEC;
-    store.state.timerState = 'idle';
-    this.notifiedMilestones.clear();
+    sfx.phaseDone();
     this.syncUI();
   }
 
@@ -215,88 +199,50 @@ export class HudController {
       if (num) num.textContent = st.currentStage > n ? '✓' : String(n);
     });
 
-    const countEl = document.getElementById('claimedCount');
-    if (countEl) countEl.textContent = String(st.claimedRewards.size);
-
-    document.querySelectorAll<HTMLButtonElement>('#treatBadges [data-dish]').forEach((b) => {
-      const id = b.dataset.dish as DishId;
-      b.classList.toggle('claimed', st.claimedRewards.has(id));
-    });
-
-    // Timer & Pacing
-    const elapsed = TOTAL_SESSION_SEC - st.timerRemainingSec;
     const secCfg = SECTION_BUDGETS[st.currentStage];
     const clockEl = document.getElementById('timerDisplay');
-    const toggleBtn = document.getElementById('timerToggleBtn');
-    const resetBtn = document.getElementById('timerResetBtn');
-    const badgeEl = document.getElementById('pacingStatusBadge');
+    const segBadge = document.getElementById('timerSegBadge');
     const msgEl = document.getElementById('pacingGuideMsg');
-    const barEl = document.getElementById('pacingProgressBar');
-    const summarySlot = document.getElementById('sessionSummarySlot');
 
     if (clockEl) {
-      clockEl.textContent = `⏱ ${this.formatClock(st.timerRemainingSec)}`;
+      clockEl.textContent = `⏱ ${this.formatClock(st.sectionRemainingSec)}`;
       clockEl.className =
         'timer-clock' +
-        (st.timerState === 'ended' ? ' ended' : st.timerRemainingSec <= 60 ? ' urgent' : st.timerRemainingSec <= 180 ? ' warn' : '');
+        (st.timerState === 'ended'
+          ? ' ended'
+          : st.sectionRemainingSec <= 20
+          ? ' urgent'
+          : st.sectionRemainingSec <= 45
+          ? ' warn'
+          : '');
     }
 
-    if (toggleBtn) {
-      if (st.timerState === 'running') {
-        toggleBtn.className = 'timer-action-btn end';
-        toggleBtn.textContent = '⏹ End';
-      } else {
-        toggleBtn.className = 'timer-action-btn start';
-        toggleBtn.textContent = st.timerState === 'ended' && st.timerRemainingSec > 0 ? '▶ Resume' : '▶ Start';
-      }
-    }
-    if (resetBtn) resetBtn.style.display = st.timerState === 'running' || elapsed > 0 ? 'inline-flex' : 'none';
-    if (barEl) barEl.style.width = `${Math.min(100, Math.round((elapsed / TOTAL_SESSION_SEC) * 100))}%`;
-
-    ([1, 2, 3] as StageId[]).forEach((n) => {
-      const seg = document.getElementById(`pSeg${n}`);
-      if (seg) seg.className = 'pacing-seg ' + (st.currentStage === n ? 'active' : st.currentStage > n ? 'done' : '');
-    });
-
-    if (badgeEl && msgEl) {
-      if (st.timerState === 'idle') {
-        badgeEl.className = 'pacing-pill';
-        badgeEl.textContent = '10m • Ready';
-        msgEl.innerHTML = '';
-      } else if (st.timerState === 'ended') {
-        badgeEl.className = 'pacing-pill ended';
-        badgeEl.textContent = st.timerRemainingSec <= 0 ? '10:00 Done' : `Ended • ${this.formatClock(elapsed)}`;
-        msgEl.innerHTML = `🎉 <strong>Booth Session Wrapped Up</strong> (${this.formatClock(elapsed)} used).`;
-      } else {
-        const over = elapsed > secCfg.endElapsed;
-        const left = Math.max(0, secCfg.endElapsed - elapsed);
-        if (over && st.currentStage < 3) {
-          badgeEl.className = 'pacing-pill nudge';
-          badgeEl.textContent = `⏰ Next: Stage ${st.currentStage + 1}`;
-          msgEl.innerHTML = `⏰ <strong>${this.formatClock(elapsed)} elapsed:</strong> Time to guide guests to <strong>Stage ${st.currentStage + 1}</strong>!`;
-        } else {
-          badgeEl.className = 'pacing-pill live';
-          badgeEl.textContent = `Live • ${this.formatClock(left)} left`;
-          msgEl.innerHTML = '';
-        }
-      }
+    if (segBadge) {
+      segBadge.textContent = st.timerState === 'ended' ? `${secCfg.label} • Time's Up!` : secCfg.label;
     }
 
-    if (summarySlot) {
+    if (msgEl) {
       if (st.timerState === 'ended') {
-        summarySlot.innerHTML = `
-          <div class="session-wrap-banner">
-            <div><strong>📊 Booth Summary:</strong> Used <strong>${this.formatClock(elapsed)}</strong> / 10:00 • Unlocked <strong>${st.claimedRewards.size}/4</strong> treats</div>
-            <button class="primary-btn emerald" style="padding:6px 12px; font-size:11.5px;" id="wrapNextGroupBtn">↺ Reset 10m &amp; Next Group</button>
-          </div>
-        `;
-        document.getElementById('wrapNextGroupBtn')?.addEventListener('click', () => {
-          this.resetTimer();
-          store.resetSession(true);
-          this.navigateToStage(1);
+        if (st.currentStage === 1) {
+          const canGo = Boolean(st.selectedDishId);
+          msgEl.innerHTML = canGo
+            ? `⏰ <strong>Waktu segmen Explore (3:00) selesai!</strong> Yuk lanjut memasak ${store.getDish().name} di Kitchen! <button class="nudge-go-btn" id="nudgeGoNextBtn">Lanjut ke Kitchen →</button>`
+            : `⏰ <strong>Waktu segmen Explore (3:00) selesai!</strong> Silakan pilih salah satu makanan di peta atau kartu, lalu lanjut ke Kitchen!`;
+        } else if (st.currentStage === 2) {
+          msgEl.innerHTML = `⏰ <strong>Waktu segmen Kitchen (4:00) selesai!</strong> Segera selesaikan masakan & lanjut ke tahap <strong>Reward</strong>!`;
+        } else {
+          msgEl.innerHTML = `🎉 <strong>Waktu Gift Lounge (3:00) selesai!</strong> Silakan klik <strong>↺ New Group</strong> jika kelompok berikutnya sudah siap.`;
+        }
+        document.getElementById('nudgeGoNextBtn')?.addEventListener('click', () => {
+          this.navigateToStage(2);
         });
+      } else if (st.timerState === 'running' && st.sectionRemainingSec <= 20 && st.sectionRemainingSec > 0) {
+        msgEl.innerHTML =
+          st.currentStage < 3
+            ? `⏳ <strong>${st.sectionRemainingSec}s tersisa</strong> di segmen ${secCfg.label} — bersiap menuju tahap berikutnya!`
+            : `⏳ <strong>${st.sectionRemainingSec}s tersisa</strong> untuk sesi Gift Lounge!`;
       } else {
-        summarySlot.innerHTML = '';
+        msgEl.innerHTML = '';
       }
     }
   }

@@ -20,6 +20,7 @@ interface KitchenResumeState {
   mistakes: number;
   combo: number;
   perfectHits: number;
+  arcadeScore: number;
   heatFramesTotal: number;
   heatFramesInZone: number;
   currentHeat: number;
@@ -37,6 +38,7 @@ export class KitchenScene extends Phaser.Scene {
   private mistakes = 0;
   private combo = 0;
   private perfectHits = 0;
+  private arcadeScore = 0;
   private heatFramesTotal = 0;
   private heatFramesInZone = 0;
   private transitioning = false;
@@ -72,6 +74,9 @@ export class KitchenScene extends Phaser.Scene {
   private progressFillRect!: Phaser.GameObjects.Rectangle;
   private progressLabel!: Phaser.GameObjects.Text;
   private toastText!: Phaser.GameObjects.Text;
+  private chefSprite!: Phaser.GameObjects.Image;
+  private chefDialogTxt!: Phaser.GameObjects.Text;
+  private lastChefMood = 'chef-guide';
 
   // Rhythm Ring (pound)
   private rhythmGroup!: Phaser.GameObjects.Container;
@@ -132,6 +137,7 @@ export class KitchenScene extends Phaser.Scene {
     this.mistakes = this.resumeData?.mistakes ?? 0;
     this.combo = this.resumeData?.combo ?? 0;
     this.perfectHits = this.resumeData?.perfectHits ?? 0;
+    this.arcadeScore = this.resumeData?.arcadeScore ?? 0;
     this.heatFramesTotal = this.resumeData?.heatFramesTotal ?? 0;
     this.heatFramesInZone = this.resumeData?.heatFramesInZone ?? 0;
     this.transitioning = false;
@@ -203,6 +209,7 @@ export class KitchenScene extends Phaser.Scene {
           mistakes: this.mistakes,
           combo: this.combo,
           perfectHits: this.perfectHits,
+          arcadeScore: this.arcadeScore,
           heatFramesTotal: this.heatFramesTotal,
           heatFramesInZone: this.heatFramesInZone,
           currentHeat: this.currentHeat,
@@ -221,26 +228,83 @@ export class KitchenScene extends Phaser.Scene {
   }
 
   private drawWorkbenchPanels(width: number, height: number, isNarrow: boolean): void {
-    const g = this.add.graphics();
-    if (!isNarrow) {
-      // Left Pantry / Recipe Panel
-      g.fillStyle(0xfffbf3, 0.96);
-      g.lineStyle(2, 0xd5af86, 1);
-      g.fillRoundedRect(20, 56, width * 0.44, height - 112, 18);
-      g.strokeRoundedRect(20, 56, width * 0.44, height - 112, 18);
+    // Full-bleed illustrated Warung Sulawesi kitchen countertop backdrop
+    const bgImg = this.add.image(width / 2, height / 2, 'kitchen-bg').setDepth(0);
+    const coverScale = Math.max(width / (bgImg.width || 1280), height / (bgImg.height || 720));
+    bgImg.setScale(coverScale);
 
-      // Right Active Kitchen Counter
+    const g = this.add.graphics().setDepth(2);
+    if (!isNarrow) {
+      const leftX = 20;
+      const leftW = width * 0.44;
+      const crateTop = 166;
+      const crateH = height - crateTop - 52;
+
+      // Expressive Chef Host + Order Speech Bubble on top-left tiled wall (above spice crate)
+      const bubbleX = leftX + 114;
+      const bubbleW = leftW - 114;
+      g.fillStyle(0x2a1a0e, 0.14);
+      g.fillRoundedRect(bubbleX + 3, 62, bubbleW, 92, 16);
+      g.fillStyle(0xfffdf7, 0.97);
+      g.lineStyle(2, 0x175743, 1);
+      g.fillRoundedRect(bubbleX, 58, bubbleW, 92, 16);
+      g.strokeRoundedRect(bubbleX, 58, bubbleW, 92, 16);
+      // Bubble pointer tail toward Chef
+      g.fillTriangle(bubbleX + 2, 98, bubbleX - 12, 108, bubbleX + 2, 118);
+
+      this.add
+        .text(bubbleX + 14, 68, `🧾 ORDER • ${this.dish.name.toUpperCase()}`, {
+          fontFamily: 'Plus Jakarta Sans, sans-serif',
+          fontSize: '10px',
+          fontStyle: 'bold',
+          color: '#175743'
+        })
+        .setDepth(5);
+
+      this.chefDialogTxt = this.add
+        .text(bubbleX + 14, 86, 'Selamat datang di Dapur Sulawesi!', {
+          fontFamily: 'Plus Jakarta Sans, sans-serif',
+          fontSize: '11.8px',
+          fontStyle: 'bold',
+          color: '#4B2E1E',
+          wordWrap: { width: bubbleW - 26 }
+        })
+        .setDepth(5);
+
+      this.chefSprite = this.add.image(leftX + 54, 111, 'chef-guide').setDepth(4);
+      this.chefSprite.setScale(112 / (this.chefSprite.height || 240));
+      this.lastChefMood = 'chef-guide';
+
+      // Left Countertop: 3D Teakwood Compartmented Spice Tray ("Kotak Bumbu Kayu")
+      g.fillStyle(0x2a180d, 0.22);
+      g.fillRoundedRect(leftX + 4, crateTop + 6, leftW, crateH, 18);
+      g.fillStyle(0x8b5228, 1);
+      g.lineStyle(2.5, 0x593116, 1);
+      g.fillRoundedRect(leftX, crateTop, leftW, crateH, 18);
+      g.strokeRoundedRect(leftX, crateTop, leftW, crateH, 18);
+      // Inner recessed wooden tray floor
+      g.fillStyle(0xc58d58, 0.92);
+      g.lineStyle(1.5, 0x6b3d1b, 1);
+      g.fillRoundedRect(leftX + 10, crateTop + 10, leftW - 20, crateH - 42, 12);
+      g.strokeRoundedRect(leftX + 10, crateTop + 10, leftW - 20, crateH - 42, 12);
+
+      // Right Countertop: Clean frosted header banner (leaving stone cooking mat open!)
       const rx = width * 0.475;
       const rw = width * 0.505;
-      g.fillStyle(0xfff9ec, 0.97);
-      g.lineStyle(2, 0xd5af86, 1);
-      g.fillRoundedRect(rx, 56, rw, height - 112, 18);
-      g.strokeRoundedRect(rx, 56, rw, height - 112, 18);
+      g.fillStyle(0x2a180d, 0.14);
+      g.fillRoundedRect(rx + 2, 60, rw, 108, 16);
+      g.fillStyle(0xfffaf0, 0.92);
+      g.lineStyle(2, 0xc89b6e, 1);
+      g.fillRoundedRect(rx, 56, rw, 108, 16);
+      g.strokeRoundedRect(rx, 56, rw, 108, 16);
     } else {
-      g.fillStyle(0xfffbf3, 0.96);
-      g.lineStyle(2, 0xd5af86, 1);
-      g.fillRoundedRect(14, 52, width - 28, height - 104, 16);
-      g.strokeRoundedRect(14, 52, width - 28, height - 104, 16);
+      g.fillStyle(0xfffaf0, 0.88);
+      g.lineStyle(2, 0xc89b6e, 1);
+      g.fillRoundedRect(14, 52, width - 28, 114, 16);
+      g.strokeRoundedRect(14, 52, width - 28, 114, 16);
+
+      this.chefSprite = this.add.image(44, 108, 'chef-guide').setDepth(4).setVisible(false);
+      this.chefDialogTxt = this.add.text(0, 0, '').setVisible(false);
     }
 
     // 4-step kitchen bar above workbench
@@ -250,8 +314,8 @@ export class KitchenScene extends Phaser.Scene {
     const tabW = (barW - 18) / 4;
     this.dish.stepsLabel.forEach((lbl, idx) => {
       const tx = barX + idx * (tabW + 6) + tabW / 2;
-      const ty = 82;
-      const bg = this.add.graphics();
+      const ty = 80;
+      const bg = this.add.graphics().setDepth(4);
       const txt = this.add
         .text(tx, ty, `${idx + 1}. ${lbl}`, {
           fontFamily: 'Plus Jakarta Sans, sans-serif',
@@ -259,66 +323,140 @@ export class KitchenScene extends Phaser.Scene {
           fontStyle: 'bold',
           color: '#5F5044'
         })
-        .setOrigin(0.5);
+        .setOrigin(0.5)
+        .setDepth(5);
       this.stepTabs.push({ bg, txt });
     });
 
     this.phaseTitleText = this.add
-      .text(this.workbenchCenter.x, 120, '', {
+      .text(this.workbenchCenter.x, 116, '', {
         fontFamily: 'Playfair Display, serif',
-        fontSize: '21px',
+        fontSize: '20.5px',
         fontStyle: 'bold',
         color: '#4B2E1E'
       })
-      .setOrigin(0.5);
+      .setOrigin(0.5)
+      .setDepth(5);
 
     this.phaseSubText = this.add
-      .text(this.workbenchCenter.x, 146, '', {
+      .text(this.workbenchCenter.x, 142, '', {
         fontFamily: 'Plus Jakarta Sans, sans-serif',
-        fontSize: '12px',
+        fontSize: '11.5px',
         fontStyle: 'bold',
         color: '#B8522E',
         align: 'center',
-        wordWrap: { width: isNarrow ? width - 64 : width * 0.43 }
+        wordWrap: { width: isNarrow ? width - 64 : width * 0.45 }
       })
-      .setOrigin(0.5);
+      .setOrigin(0.5)
+      .setDepth(5);
 
-    // Progress meter at bottom of workbench
+    // Wood-framed progress meter pill on lower right counter
     const meterW = Math.min(340, isNarrow ? width - 90 : width * 0.35);
-    const meterY = height - 104;
-    const meterBg = this.add.graphics();
+    const meterY = height - 100;
+    const meterCard = this.add.graphics().setDepth(3);
+    meterCard.fillStyle(0xfffaf0, 0.92);
+    meterCard.lineStyle(1.5, 0xc89b6e, 1);
+    meterCard.fillRoundedRect(this.workbenchCenter.x - meterW / 2 - 14, meterY - 16, meterW + 28, 46, 14);
+    meterCard.strokeRoundedRect(this.workbenchCenter.x - meterW / 2 - 14, meterY - 16, meterW + 28, 46, 14);
+
+    const meterBg = this.add.graphics().setDepth(4);
     meterBg.fillStyle(0xdfd0b2, 1);
-    meterBg.lineStyle(1.5, 0xc8b48e, 1);
-    meterBg.fillRoundedRect(this.workbenchCenter.x - meterW / 2, meterY - 8, meterW, 16, 8);
-    meterBg.strokeRoundedRect(this.workbenchCenter.x - meterW / 2, meterY - 8, meterW, 16, 8);
+    meterBg.lineStyle(1.5, 0xb89c70, 1);
+    meterBg.fillRoundedRect(this.workbenchCenter.x - meterW / 2, meterY - 7, meterW, 14, 7);
+    meterBg.strokeRoundedRect(this.workbenchCenter.x - meterW / 2, meterY - 7, meterW, 14, 7);
 
     this.progressFillRect = this.add
-      .rectangle(this.workbenchCenter.x - meterW / 2 + 2, meterY, 0, 12, 0x175743)
-      .setOrigin(0, 0.5);
+      .rectangle(this.workbenchCenter.x - meterW / 2 + 2, meterY, 0, 10, 0x175743)
+      .setOrigin(0, 0.5)
+      .setDepth(5);
     this.progressFillRect.setData('maxW', meterW - 4);
 
     this.progressLabel = this.add
-      .text(this.workbenchCenter.x, meterY + 20, '0%', {
+      .text(this.workbenchCenter.x, meterY + 17, '0%', {
         fontFamily: 'Plus Jakarta Sans, sans-serif',
-        fontSize: '12px',
+        fontSize: '11px',
         fontStyle: 'bold',
         color: '#175743'
       })
-      .setOrigin(0.5);
+      .setOrigin(0.5)
+      .setDepth(5);
 
-    // Feedback toast inside left panel bottom
+    // Feedback toast bar inside bottom lip of the teakwood spice crate (parchment pill backdrop for crisp legibility)
     const toastX = isNarrow ? width * 0.5 : 20 + (width * 0.44) / 2;
-    const toastY = height - 86;
+    const toastY = height - 70;
+    const toastPillW = isNarrow ? width - 48 : width * 0.44 - 28;
+    const toastPill = this.add.graphics().setDepth(4);
+    toastPill.fillStyle(0xfffaf0, 0.95);
+    toastPill.lineStyle(1.5, 0xc89b6e, 1);
+    toastPill.fillRoundedRect(toastX - toastPillW / 2, toastY - 12, toastPillW, 24, 12);
+    toastPill.strokeRoundedRect(toastX - toastPillW / 2, toastY - 12, toastPillW, 24, 12);
+
     this.toastText = this.add
       .text(toastX, toastY, '', {
         fontFamily: 'Plus Jakarta Sans, sans-serif',
-        fontSize: '12px',
+        fontSize: '11px',
         fontStyle: 'bold',
-        color: '#4B2E1E',
+        color: '#0F3D2E',
         align: 'center',
-        wordWrap: { width: isNarrow ? width - 70 : width * 0.39 }
+        wordWrap: { width: toastPillW - 20 }
       })
-      .setOrigin(0.5);
+      .setOrigin(0.5)
+      .setDepth(5);
+  }
+
+  private setChefReaction(
+    mood: 'chef-guide' | 'chef-happy' | 'chef-cook' | 'chef-oops',
+    dialogue: string
+  ): void {
+    if (this.chefDialogTxt && this.chefDialogTxt.visible) {
+      this.chefDialogTxt.setText(dialogue);
+    }
+    if (!this.chefSprite || !this.chefSprite.visible) return;
+    if (mood !== this.lastChefMood) {
+      this.lastChefMood = mood;
+      this.chefSprite.setTexture(mood);
+      const baseScale = 112 / (this.chefSprite.height || 240);
+      this.tweens.killTweensOf(this.chefSprite);
+      this.chefSprite.setScale(baseScale);
+      this.tweens.add({
+        targets: this.chefSprite,
+        scaleX: { from: baseScale * 1.14, to: baseScale },
+        scaleY: { from: baseScale * 0.9, to: baseScale },
+        duration: 240,
+        ease: 'Back.easeOut'
+      });
+    }
+  }
+
+  private addArcadeScore(pts: number, label = ''): void {
+    if (pts <= 0) return;
+    this.arcadeScore += pts;
+    const tx = this.workbenchCenter.x + (Math.random() - 0.5) * 44;
+    const ty = this.workbenchCenter.y - 98;
+    const pop = this.add
+      .text(tx, ty, label ? `+${pts} ${label}` : `+${pts} pts`, {
+        fontFamily: 'Plus Jakarta Sans, sans-serif',
+        fontSize: '14px',
+        fontStyle: 'bold',
+        color: '#F7C957',
+        stroke: '#4B2E1E',
+        strokeThickness: 4
+      })
+      .setOrigin(0.5)
+      .setDepth(45);
+    this.tweens.add({
+      targets: pop,
+      y: ty - 28,
+      alpha: 0,
+      scale: 1.15,
+      duration: 680,
+      ease: 'Cubic.easeOut',
+      onComplete: () => pop.destroy()
+    });
+    const scoreBadge = document.getElementById('hudScoreVal');
+    if (scoreBadge) {
+      scoreBadge.textContent = `⭐ ${this.arcadeScore.toLocaleString()} pts`;
+    }
   }
 
   private createParticles(): void {
@@ -545,15 +683,15 @@ export class KitchenScene extends Phaser.Scene {
 
   private buildPantryShelf(width: number, height: number, isNarrow: boolean): void {
     const panelW = isNarrow ? width - 28 : width * 0.44;
-    const panelH = height - 112;
+    const panelH = isNarrow ? height - 180 : height - 270;
     const panelX = isNarrow ? 14 : 20;
-    const panelY = 56;
-    const colGap = Math.min(165, Math.floor((panelW - 30) / 3));
-    const rowGap = Math.min(126, Math.floor((panelH - 60) / 3));
-    const tileW = Math.min(142, colGap - 14);
-    const tileH = Math.min(100, rowGap - 14);
+    const panelY = 178;
+    const colGap = Math.min(182, Math.floor((panelW - 36) / 3));
+    const rowGap = Math.min(144, Math.floor((panelH - 16) / 3));
+    const tileW = Math.min(164, colGap - 14);
+    const tileH = Math.min(126, rowGap - 14);
     const startX = panelX + panelW / 2 - colGap;
-    const startY = panelY + Math.max(66, (panelH - rowGap * 2 - 42) / 2);
+    const startY = panelY + panelH / 2 - rowGap;
 
     this.shuffledIngredients.forEach((ing, idx) => {
       const col = idx % 3;
@@ -633,10 +771,13 @@ export class KitchenScene extends Phaser.Scene {
 
   private paintPantryBg(bg: Phaser.GameObjects.Graphics, picked: boolean, wrong: boolean, w = 128, h = 92): void {
     bg.clear();
-    bg.fillStyle(picked ? 0xedf4f0 : wrong ? 0xfbf0ea : 0xfffdf8, 1);
-    bg.lineStyle(2, picked ? 0x175743 : wrong ? 0xb8522e : 0xe3d5bc, 1);
-    bg.fillRoundedRect(-w / 2, -h / 2, w, h, 13);
-    bg.strokeRoundedRect(-w / 2, -h / 2, w, h, 13);
+    // Recessed ceramic spice compartment with subtle drop shadow inside wooden crate
+    bg.fillStyle(0x4b2e1e, 0.22);
+    bg.fillRoundedRect(-w / 2 + 2, -h / 2 + 3, w, h, 14);
+    bg.fillStyle(picked ? 0xe4f5ec : wrong ? 0xfbeae3 : 0xfffaf1, 1);
+    bg.lineStyle(2, picked ? 0x175743 : wrong ? 0xb8522e : 0xdfcba8, 1);
+    bg.fillRoundedRect(-w / 2, -h / 2, w, h, 14);
+    bg.strokeRoundedRect(-w / 2, -h / 2, w, h, 14);
   }
 
   private attemptPickIngredient(ing: IngredientDef, tile: PantryTile): void {
@@ -680,6 +821,8 @@ export class KitchenScene extends Phaser.Scene {
       const reqTotal = this.dish.ingredients.filter((i) => i.ok).length;
       this.phaseProgress = Math.round((this.pickedIds.size / reqTotal) * 100);
       this.updateProgressBar();
+      const pickPts = 100 + Math.max(0, this.combo - 1) * 25;
+      this.addArcadeScore(pickPts, this.combo >= 2 ? `x${this.combo}` : '');
       this.spawnCallout(
         this.combo >= 2 ? `${ing.name}! x${this.combo} COMBO` : `✓ ${ing.name}`,
         this.workbenchCenter.x,
@@ -688,10 +831,15 @@ export class KitchenScene extends Phaser.Scene {
       );
 
       if (this.pickedIds.size >= reqTotal) {
+        this.setChefReaction('chef-happy', `Mantap! Semua ${reqTotal} bahan ${this.dish.name} lengkap!`);
         this.toastText.setText(`🎉 All ${reqTotal} authentic ingredients ready!`);
         this.toastText.setColor('#0F3D2E');
         this.completeCurrentPhase();
       } else {
+        this.setChefReaction(
+          this.combo >= 3 ? 'chef-happy' : 'chef-guide',
+          `Sip, ${ing.name} masuk! Tinggal ${reqTotal - this.pickedIds.size} bumbu lagi.`
+        );
         this.toastText.setText(`✓ Added ${ing.name} (${ing.role}) — ${reqTotal - this.pickedIds.size} left!`);
         this.toastText.setColor('#0F3D2E');
       }
@@ -713,6 +861,7 @@ export class KitchenScene extends Phaser.Scene {
         ease: 'Back.easeOut',
         onComplete: () => this.paintPantryBg(tile.bg, false, false, tw, th)
       });
+      this.setChefReaction('chef-oops', `Waduh! ${ing.name} bukan untuk ${this.dish.name}. Cek bumbu khasnya!`);
       this.spawnCallout('✗ Wrong Spice!', this.workbenchCenter.x, this.workbenchCenter.y - 75, '#B8522E');
       this.toastText.setText(`Oops! ${ing.name} isn't in ${this.dish.name}. Check your Recipe Card!`);
       this.toastText.setColor('#8F2D12');
@@ -898,6 +1047,7 @@ export class KitchenScene extends Phaser.Scene {
       this.stoveSprite.setVisible(false);
       this.stoveKnobRing.setVisible(false);
       this.stoveKnobHotspot.setVisible(false);
+      this.setChefReaction('chef-guide', `Ayo siapkan bumbu asli ${this.dish.name}! Pilih dari kotak kayu.`);
       this.toastText.setText(`Drag or tap the ${this.dish.ingredients.filter((i) => i.ok).length} authentic ingredients!`);
     } else if (cfg) {
       // Lock pantry tiles visually after Phase 1
@@ -935,9 +1085,23 @@ export class KitchenScene extends Phaser.Scene {
       if (cfg.mode === 'pound') {
         this.rhythmGroup.setVisible(true);
         this.rhythmScale = 1.75;
+        this.setChefReaction('chef-cook', 'Tumbuk & haluskan bumbu! Tekan saat cincin menyentuh zona hijau!');
       } else if (cfg.mode === 'stir') {
         this.swirlGuideRing.setVisible(!cfg.flames || this.stoveOn);
         this.swirlGuideRing.setAlpha(1);
+        this.setChefReaction(
+          cfg.flames && !this.stoveOn ? 'chef-guide' : 'chef-cook',
+          cfg.flames && !this.stoveOn
+            ? `Klik Knob Kompor ("Cetek!") lalu atur ke ${cfg.targetLabel || 'api sedang'} & aduk!`
+            : `Aduk merata dan jaga api di ${cfg.targetLabel || 'zona hijau'}!`
+        );
+      } else if (cfg.mode === 'finish') {
+        this.setChefReaction(
+          'chef-guide',
+          cfg.vessel === 'plate' || cfg.vessel === 'mug'
+            ? 'Tekan & TAHAN untuk menuang, lalu lepas tepat di Zona Emas!'
+            : 'Sentuhan akhir! Sajikan hangat untuk pelanggan Warung Sulawesi!'
+        );
       }
 
       if (cfg.flames && cfg.targetHeat != null) {
@@ -1333,6 +1497,7 @@ export class KitchenScene extends Phaser.Scene {
     this.spiceEmitter.explode(14, this.workbenchCenter.x, this.workbenchCenter.y + 18);
 
     this.phaseSubText.setText(cfg.instruction);
+    this.setChefReaction('chef-cook', `Api menyala! Atur panas ke ${cfg.targetLabel || 'Target Heat'} lalu aduk.`);
     this.spawnCallout('⚡ CETEK! Kompor Nyala!', this.workbenchCenter.x, this.workbenchCenter.y - 78, '#175743');
     this.toastText.setText(`🔥 Burner ignited! Now dial to ${cfg.targetLabel || 'Target Heat'} and swirl the vessel.`);
     this.toastText.setColor('#0F3D2E');
@@ -1350,6 +1515,7 @@ export class KitchenScene extends Phaser.Scene {
     this.steamEmitter.stop();
     this.bubbleEmitter.stop();
     if (cfg?.flames) {
+      this.setChefReaction('chef-guide', 'Kompor dimatikan. Klik knob kompor lagi jika ingin melanjutkan!');
       this.phaseSubText.setText(`Step 1: Click the Stove Knob ("Cetek!") → Step 2: Set ${cfg.targetLabel || 'Heat'} → Step 3: Swirl!`);
     }
     this.renderDomHud(true);
@@ -1451,6 +1617,11 @@ export class KitchenScene extends Phaser.Scene {
     const inc = isPerfect ? 28 : 15;
     this.phaseProgress = Math.min(100, this.phaseProgress + inc);
     this.updateProgressBar();
+    this.addArcadeScore(isPerfect ? 160 : 80, isPerfect ? 'PERFECT!' : '');
+    this.setChefReaction(
+      isPerfect ? 'chef-happy' : 'chef-cook',
+      isPerfect ? 'Ulekan pas banget! Aroma rempahnya langsung keluar!' : 'Bagus! Tumbuk lagi tepat di cincin hijau!'
+    );
 
     this.spawnCallout(
       isPerfect ? `🌟 PERFECT! +${inc}%` : `GOOD +${inc}%`,
@@ -1471,6 +1642,7 @@ export class KitchenScene extends Phaser.Scene {
     if (cfg.flames && !this.stoveOn) {
       sfx.pickWrong();
       this.tweens.add({ targets: this.vesselContainer, x: this.workbenchCenter.x + 5, duration: 55, yoyo: true, repeat: 1 });
+      this.setChefReaction('chef-oops', 'Kompor masih mati! Klik Knob ("Cetek!") untuk menyalakan api dulu!');
       this.spawnCallout('⚡ Cetek kompor dulu!', this.workbenchCenter.x, this.workbenchCenter.y - 78, '#B8522E');
       this.toastText.setText('Burner is OFF! Click the Stove Knob ("Cetek!") first to ignite the flame.');
       this.toastText.setColor('#8F2D12');
@@ -1514,6 +1686,17 @@ export class KitchenScene extends Phaser.Scene {
     this.phaseProgress = Math.min(100, this.phaseProgress + inc);
     const newBucket = Math.floor(this.phaseProgress / 25);
     if (this.phaseProgress >= 18) this.swirlGuideRing.setVisible(false);
+    this.addArcadeScore(inSweetSpot ? 90 : 40);
+    if (inSweetSpot) {
+      this.setChefReaction('chef-cook', 'Harum banget! Terus aduk merata sampai matang!');
+    } else if (cfg.flames && cfg.targetHeat != null) {
+      this.setChefReaction(
+        'chef-oops',
+        this.currentHeat < cfg.targetHeat
+          ? `Apinya kekecilan! Naikkan ke ${cfg.targetLabel || 'Target'}!`
+          : `Wah apinya kebesaran! Turunkan ke ${cfg.targetLabel || 'Target'}!`
+      );
+    }
 
     this.tweens.add({ targets: this.vesselContainer, angle: { from: -2, to: 2 }, duration: 90, yoyo: true });
     this.spiceEmitter.setParticleTint(cfg.particleColors);
@@ -1547,6 +1730,8 @@ export class KitchenScene extends Phaser.Scene {
       this.pourCueTxt.setVisible(false);
       this.pourStatusTxt.setText('PAS! ★').setColor('#0F3D2E');
       sfx.pourSplash();
+      this.addArcadeScore(250, 'PAS!');
+      this.setChefReaction('chef-happy', 'Sempurna! Takaran kuahnya pas dan menggugah selera!');
       this.spawnCallout('🌟 TUANGAN PAS!', this.workbenchCenter.x, this.workbenchCenter.y - 78, '#175743');
       this.spiceEmitter.setParticleTint(this.dish.step4.particleColors);
       this.spiceEmitter.explode(16, this.workbenchCenter.x, this.workbenchCenter.y - 10);
@@ -1559,11 +1744,13 @@ export class KitchenScene extends Phaser.Scene {
       this.pourStatusTxt.setText('TUMPAH!').setColor('#B8522E');
       this.pourCueTxt.setText('💦 Terlalu penuh! TAHAN lagi dan lepas tepat di Zona Emas').setColor('#8F2D12').setBackgroundColor('#FBE9E2');
       sfx.pickWrong();
+      this.setChefReaction('chef-oops', 'Waduh, tumpah! Tahan sebentar dan lepas pas di Zona Emas ya!');
       this.spawnCallout('💦 TUMPAH! Ulangi', this.workbenchCenter.x, this.workbenchCenter.y - 78, '#B8522E');
     } else {
       this.phaseProgress = Math.max(this.phaseProgress, Math.round(this.pourLevel));
       this.updateProgressBar();
       this.pourStatusTxt.setText(`${Math.round(this.pourLevel)}%`).setColor('#175743');
+      this.setChefReaction('chef-guide', 'Hampir pas! Tahan sedikit lagi sampai masuk Zona Emas!');
       this.pourCueTxt
         .setText(`👍 Teruskan TAHAN lagi (+${Math.max(1, Math.round(76 - this.pourLevel))}%) sampai masuk ZONA EMAS!`)
         .setColor('#8A5800')
@@ -1578,6 +1765,8 @@ export class KitchenScene extends Phaser.Scene {
     this.tweens.add({ targets: this.vesselContainer, x: this.workbenchCenter.x + 7, duration: 60, yoyo: true, repeat: 1 });
     this.spiceEmitter.setParticleTint(cfg.particleColors);
     this.spiceEmitter.explode(7, this.workbenchCenter.x, this.workbenchCenter.y - 12);
+    this.addArcadeScore(110);
+    this.setChefReaction('chef-cook', 'Cantik! Terus tata & kemas sampai rapi sempurna!');
 
     this.phaseProgress = Math.min(100, this.phaseProgress + inc);
     this.updateProgressBar();
@@ -1771,6 +1960,7 @@ export class KitchenScene extends Phaser.Scene {
     this.contentsLayer.add([glow, hero]);
 
     const starsTxt = score ? '★'.repeat(score.stars) : '★★★';
+    this.setChefReaction('chef-happy', `Luar biasa! ${this.dish.name} siap disajikan! Yuk Claim Reward!`);
     this.phaseTitleText.setText(`✓ Cooking Complete! ${this.dish.name} is Ready!`);
     this.phaseSubText.setText(
       score ? `${starsTxt} Rank ${score.rank} • Quality Score ${score.totalScore}/100` : 'All 4 Kitchen Steps Complete!'
@@ -2073,6 +2263,7 @@ export class KitchenScene extends Phaser.Scene {
           ${this.dishFinished ? `✅ ${this.dish.name} • Cooking Complete!` : `👨‍🍳 ${this.dish.name} • Phase ${this.cookStep}/4`}
         </div>
         <div style="display:flex; gap:8px; align-items:center;">
+          <div class="kitchen-pill" id="hudScoreVal" style="background:#FFF8E1; border-color:#D98E04; color:#8A5800;">⭐ ${this.arcadeScore.toLocaleString()} pts</div>
           ${this.combo >= 2 ? `<div class="kitchen-pill" style="background:#FDF6E4; color:#8A5800;">🔥 ${this.combo}x Combo</div>` : ''}
           <div class="kitchen-pill" style="color:${this.mistakes === 0 ? '#0F3D2E' : '#8A5800'};">
             ${this.mistakes === 0 ? '★★★ Master Pace' : `${this.mistakes} Mistake(s)`}

@@ -1,21 +1,20 @@
 import { DISHES, DishId, ScoreBreakdown, StageId } from '../data/dishes';
 
-export const TOTAL_SESSION_SEC = 600;
-
-export const SECTION_BUDGETS: Record<StageId, { targetMin: number; endElapsed: number; tip: string }> = {
-  1: { targetMin: 3, endElapsed: 180, tip: 'Explore origins & share the Sulawesi story.' },
-  2: { targetMin: 4, endElapsed: 420, tip: 'Cook together in the interactive kitchen.' },
-  3: { targetMin: 3, endElapsed: 600, tip: 'Claim reward & chat on the exchange prompt.' }
+export const SECTION_BUDGETS: Record<StageId, { sec: number; label: string; tip: string }> = {
+  1: { sec: 180, label: 'Explore', tip: 'Explore origins & pick a Sulawesi dish.' },
+  2: { sec: 240, label: 'Kitchen', tip: 'Cook together in the interactive Warung kitchen.' },
+  3: { sec: 180, label: 'Reward', tip: 'Claim reward & chat on the exchange prompt.' }
 };
 
 export interface AppState {
   currentStage: StageId;
-  selectedDishId: DishId;
+  hasStarted: boolean;
+  selectedDishId: DishId | null;
   isMapZoomed: boolean;
   claimedRewards: Set<DishId>;
   scoresByDish: Partial<Record<DishId, ScoreBreakdown>>;
   giftClaimedView: boolean;
-  timerRemainingSec: number;
+  sectionRemainingSec: number;
   timerState: 'idle' | 'running' | 'ended';
 }
 
@@ -24,12 +23,13 @@ type Listener = (state: AppState) => void;
 class GameStore {
   public state: AppState = {
     currentStage: 1,
-    selectedDishId: 'coto',
+    hasStarted: false,
+    selectedDishId: null,
     isMapZoomed: false,
     claimedRewards: new Set<DishId>(),
     scoresByDish: {},
     giftClaimedView: false,
-    timerRemainingSec: TOTAL_SESSION_SEC,
+    sectionRemainingSec: SECTION_BUDGETS[1].sec,
     timerState: 'idle'
   };
 
@@ -45,10 +45,16 @@ class GameStore {
   }
 
   public getDish() {
-    return DISHES[this.state.selectedDishId];
+    return this.state.selectedDishId ? DISHES[this.state.selectedDishId] : DISHES.coto;
+  }
+
+  public startExploring(): void {
+    this.state.hasStarted = true;
+    this.notify();
   }
 
   public selectDish(id: DishId, toggleZoomIfSame = false): void {
+    this.state.hasStarted = true;
     if (toggleZoomIfSame && this.state.selectedDishId === id) {
       this.state.isMapZoomed = !this.state.isMapZoomed;
     } else {
@@ -67,11 +73,12 @@ class GameStore {
   public resetSession(resetTimer: boolean): void {
     this.state.claimedRewards.clear();
     this.state.scoresByDish = {};
-    this.state.selectedDishId = 'coto';
+    this.state.hasStarted = false;
+    this.state.selectedDishId = null;
     this.state.isMapZoomed = false;
     this.state.giftClaimedView = false;
     if (resetTimer) {
-      this.state.timerRemainingSec = TOTAL_SESSION_SEC;
+      this.state.sectionRemainingSec = SECTION_BUDGETS[1].sec;
       this.state.timerState = 'idle';
     }
     this.notify();

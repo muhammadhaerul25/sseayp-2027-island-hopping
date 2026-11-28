@@ -65,6 +65,13 @@ export class BootScene extends Phaser.Scene {
     this.load.image('eq-wok', 'assets/kitchen/wok.png');
     this.load.image('eq-stove', 'assets/kitchen/stove.png');
     this.load.image('eq-bowl', 'assets/kitchen/bowl.png');
+
+    // Warung Sulawesi cooking game backdrop & expressive chef mascot
+    this.load.image('kitchen-bg', 'assets/kitchen/kitchen-bg.jpg');
+    this.load.image('chef-guide', 'assets/kitchen/chef-guide.png');
+    this.load.image('chef-happy', 'assets/kitchen/chef-happy.png');
+    this.load.image('chef-cook', 'assets/kitchen/chef-cook.png');
+    this.load.image('chef-oops', 'assets/kitchen/chef-oops.png');
   }
 
   public create(): void {
@@ -77,17 +84,23 @@ export class BootScene extends Phaser.Scene {
 
     if (uDish && DISHES[uDish]) {
       store.state.selectedDishId = uDish;
+      store.state.hasStarted = true;
     }
     if ([1, 2, 3].includes(uStage)) {
       store.state.currentStage = uStage;
+      if (uStage >= 2) {
+        store.state.hasStarted = true;
+        if (!store.state.selectedDishId) store.state.selectedDishId = 'coto';
+      }
     }
     if (params.get('zoom') === '1') {
       store.state.isMapZoomed = true;
     }
     if (uStage === 3) {
-      store.state.claimedRewards.add(store.state.selectedDishId);
-      store.state.scoresByDish[store.state.selectedDishId] = {
-        dishId: store.state.selectedDishId,
+      const targetId = store.getDish().id;
+      store.state.claimedRewards.add(targetId);
+      store.state.scoresByDish[targetId] = {
+        dishId: targetId,
         totalScore: 96,
         stars: 3,
         rank: 'S',
@@ -101,6 +114,9 @@ export class BootScene extends Phaser.Scene {
     }
 
     store.notify();
+    if (store.state.hasStarted) {
+      window.dispatchEvent(new CustomEvent('sulawesi:segment-start', { detail: { stage: store.state.currentStage } }));
+    }
 
     const targetScene =
       store.state.currentStage === 1

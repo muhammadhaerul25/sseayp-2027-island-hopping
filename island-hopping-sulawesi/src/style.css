@@ -157,7 +157,8 @@ body[data-stage="3"] .ambient-world.vibe-3 {
   font-size: 11px;
   font-weight: 700;
   color: rgba(255, 253, 247, 0.65);
-  cursor: pointer;
+  cursor: default;
+  user-select: none;
   transition: all 0.3s ease;
 }
 .j-num {
@@ -255,7 +256,7 @@ body[data-stage="3"] .ambient-world.vibe-3 {
   background: rgba(10, 34, 25, 0.55);
   border: 1px solid rgba(247, 201, 87, 0.45);
   border-radius: 999px;
-  padding: 3px 5px 3px 10px;
+  padding: 4px 10px;
 }
 .timer-clock {
   font-variant-numeric: tabular-nums;
@@ -264,10 +265,33 @@ body[data-stage="3"] .ambient-world.vibe-3 {
   color: #FFFDF7;
   min-width: 56px;
 }
+.timer-seg-badge {
+  font-size: 10px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  color: var(--emerald-dark);
+  background: var(--turmeric-light);
+  padding: 2px 8px;
+  border-radius: 999px;
+}
 .timer-clock.warn { color: var(--turmeric-light); }
 .timer-clock.urgent { color: #FF8E72; animation: timerPulse 0.9s ease-in-out infinite; }
 .timer-clock.ended { color: #8DE0C0; }
 @keyframes timerPulse { 0%,100%{opacity:1} 50%{opacity:0.6} }
+
+.nudge-go-btn {
+  margin-left: 8px;
+  background: var(--emerald);
+  color: #FFFDF7;
+  border: none;
+  border-radius: 999px;
+  padding: 3px 10px;
+  font-family: var(--font-sans);
+  font-size: 11px;
+  font-weight: 800;
+  cursor: pointer;
+}
 
 .timer-action-btn {
   border: none;
@@ -522,11 +546,11 @@ body[data-stage="3"] .ambient-world.vibe-3 {
   background: rgba(255, 253, 247, 0.97);
   border: 1.5px solid var(--border-warm);
   border-radius: 16px;
-  padding: 13px 16px;
+  padding: 11px 14px;
   display: flex;
   flex-direction: column;
   justify-content: center;
-  gap: 9px;
+  gap: 7px;
   box-shadow: 0 12px 28px rgba(15, 61, 46, 0.08);
   overflow-y: auto;
 }
@@ -536,11 +560,36 @@ body[data-stage="3"] .ambient-world.vibe-3 {
   gap: 3px;
 }
 
+.explore-welcome-card {
+  background: rgba(255, 253, 247, 0.97);
+  border: 2px solid var(--border-warm);
+  border-radius: 18px;
+  padding: 28px 26px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 14px;
+  box-shadow: 0 16px 36px rgba(15, 61, 46, 0.12);
+}
+.tap-start-cta {
+  width: 100%;
+  max-width: 340px;
+  padding: 14px 22px;
+  font-size: 15px;
+  border-radius: 14px;
+  animation: gentlePulseBtn 2.1s ease-in-out infinite;
+}
+@keyframes gentlePulseBtn {
+  0%, 100% { transform: scale(1); box-shadow: 0 8px 22px rgba(23, 87, 67, 0.25); }
+  50% { transform: scale(1.03); box-shadow: 0 12px 28px rgba(23, 87, 67, 0.38); }
+}
+
 /* Interactive Animated Dish Anatomy Showcase */
 .dish-anatomy-stage {
   position: relative;
   width: 100%;
-  height: 232px;
+  height: 210px;
   flex-shrink: 0;
   border-radius: 14px;
   border: 1.5px solid var(--border-warm);

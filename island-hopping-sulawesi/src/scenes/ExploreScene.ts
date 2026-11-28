@@ -2,11 +2,12 @@ import Phaser from 'phaser';
 import { DISHES, DishId } from '../data/dishes';
 import { store } from '../state/GameStore';
 import { sfx } from '../audio/SoundManager';
+import { bgm } from '../audio/SulawesiMusic';
 
 export class ExploreScene extends Phaser.Scene {
   private mapContainer!: Phaser.GameObjects.Container;
   private linesGfx!: Phaser.GameObjects.Graphics;
-  private pinDots: Partial<Record<DishId, Phaser.GameObjects.Arc>> = {};
+  private pinMarkers: Partial<Record<DishId, Phaser.GameObjects.Container>> = {};
   private pinPills: Partial<Record<DishId, Phaser.GameObjects.Container>> = {};
   private pulseRing!: Phaser.GameObjects.Arc;
   private mapBounds = { w: 420, h: 480 };
@@ -75,35 +76,36 @@ export class ExploreScene extends Phaser.Scene {
     this.mapBounds = { w: mapImg.displayWidth, h: mapImg.displayHeight };
     this.mapContainer.add(mapImg);
 
+    // Draw regional provincial boundaries & labels directly onto Sulawesi landmass
+    this.drawSulawesiProvinces();
+
     this.linesGfx = this.add.graphics();
     this.mapContainer.add(this.linesGfx);
 
-    this.pulseRing = this.add.circle(0, 0, 10, 0xd98e04, 0).setStrokeStyle(2.5, 0xb8522e, 0.9);
+    this.pulseRing = this.add.circle(0, 0, 21, 0xd98e04, 0).setStrokeStyle(3, 0xb8522e, 0.9);
     this.mapContainer.add(this.pulseRing);
 
     this.tweens.add({
       targets: this.pulseRing,
-      scale: { from: 0.75, to: 2.3 },
+      scale: { from: 0.85, to: 1.8 },
       alpha: { from: 0.95, to: 0 },
       duration: 1450,
       repeat: -1,
       ease: 'Cubic.easeOut'
     });
 
-    // Interactive map pins & pills
+    // Interactive map photo markers & pills
     Object.values(DISHES).forEach((d) => {
       const px = (d.dot.x - 0.5) * this.mapBounds.w;
       const py = (d.dot.y - 0.5) * this.mapBounds.h;
 
-      const dot = this.add.circle(px, py, 7, d.colorNum).setStrokeStyle(2.5, 0xfffdf7);
-      dot.setInteractive({ useHandCursor: true });
-      dot.on('pointerdown', () => this.onPinClicked(d.id));
-      this.pinDots[d.id] = dot;
-      this.mapContainer.add(dot);
+      const marker = this.createPhotoPin(d.id, d.iconKey, d.colorNum, px, py);
+      this.pinMarkers[d.id] = marker;
+      this.mapContainer.add(marker);
 
       const lx = px + d.labelOffset.dx;
       const ly = py + d.labelOffset.dy;
-      const pill = this.createPinPill(d.id, d.pinLabel, d.colorNum, lx, ly);
+      const pill = this.createPinPill(d.id, d.name, d.colorNum, lx, ly);
       this.pinPills[d.id] = pill;
       this.mapContainer.add(pill);
     });
@@ -142,24 +144,110 @@ export class ExploreScene extends Phaser.Scene {
     });
   }
 
+  private drawSulawesiProvinces(): void {
+    const borderGfx = this.add.graphics();
+    borderGfx.lineStyle(1.6, 0xfff8e6, 0.68);
+
+    const toLocal = (nx: number, ny: number): [number, number] => [
+      (nx - 0.5) * this.mapBounds.w,
+      (ny - 0.5) * this.mapBounds.h
+    ];
+
+    // Provincial boundary segments across Sulawesi island
+    const segments: Array<Array<[number, number]>> = [
+      // North Sulawesi <-> Gorontalo
+      [[0.61, 0.14], [0.60, 0.23]],
+      // Gorontalo <-> Central Sulawesi
+      [[0.36, 0.21], [0.35, 0.30]],
+      // Central Sulawesi <-> West Sulawesi
+      [[0.19, 0.43], [0.26, 0.49], [0.30, 0.56]],
+      // West Sulawesi <-> South Sulawesi
+      [[0.18, 0.61], [0.24, 0.59], [0.30, 0.56]],
+      // Central Sulawesi <-> South Sulawesi
+      [[0.30, 0.56], [0.39, 0.58]],
+      // Central Sulawesi <-> Southeast Sulawesi
+      [[0.42, 0.54], [0.49, 0.56], [0.57, 0.58]]
+    ];
+
+    segments.forEach((pts) => {
+      for (let i = 0; i < pts.length - 1; i++) {
+        const [x1, y1] = toLocal(pts[i][0], pts[i][1]);
+        const [x2, y2] = toLocal(pts[i + 1][0], pts[i + 1][1]);
+        this.drawDashedLine(borderGfx, x1, y1, x2, y2, 4, 3);
+      }
+    });
+    this.mapContainer.add(borderGfx);
+
+    const provinces: Array<{ name: string; x: number; y: number }> = [
+      { name: 'NORTH\nSULAWESI', x: 0.77, y: 0.17 },
+      { name: 'GORONTALO', x: 0.48, y: 0.21 },
+      { name: 'CENTRAL\nSULAWESI', x: 0.44, y: 0.39 },
+      { name: 'WEST\nSULAWESI', x: 0.21, y: 0.47 },
+      { name: 'SOUTH\nSULAWESI', x: 0.21, y: 0.69 },
+      { name: 'SOUTHEAST\nSULAWESI', x: 0.54, y: 0.72 }
+    ];
+
+    provinces.forEach((p) => {
+      const [px, py] = toLocal(p.x, p.y);
+      const lbl = this.add
+        .text(px, py, p.name, {
+          fontFamily: 'Plus Jakarta Sans, sans-serif',
+          fontSize: '8.5px',
+          fontStyle: 'bold',
+          color: '#FFF8E1',
+          stroke: '#0F3D2E',
+          strokeThickness: 2.5,
+          align: 'center'
+        })
+        .setOrigin(0.5)
+        .setAlpha(0.88);
+      this.mapContainer.add(lbl);
+    });
+  }
+
+  private createPhotoPin(id: DishId, texKey: string, color: number, x: number, y: number): Phaser.GameObjects.Container {
+    const c = this.add.container(x, y);
+    const ring = this.add.graphics();
+    ring.fillStyle(0x2a1a0e, 0.22);
+    ring.fillCircle(0, 2, 18);
+    ring.fillStyle(0xfffdf7, 1);
+    ring.lineStyle(2.5, color, 1);
+    ring.fillCircle(0, 0, 17);
+    ring.strokeCircle(0, 0, 17);
+
+    const img = this.add.image(0, 0, texKey);
+    const maxDim = Math.max(img.width, img.height) || 64;
+    img.setScale(25 / maxDim);
+
+    c.add([ring, img]);
+    c.setSize(38, 38);
+    c.setInteractive({ useHandCursor: true });
+    c.on('pointerover', () => this.tweens.add({ targets: c, scale: 1.24, duration: 130 }));
+    c.on('pointerout', () =>
+      this.tweens.add({ targets: c, scale: store.state.selectedDishId === id ? 1.2 : 1, duration: 130 })
+    );
+    c.on('pointerdown', () => this.onPinClicked(id));
+    return c;
+  }
+
   private createPinPill(id: DishId, label: string, color: number, x: number, y: number): Phaser.GameObjects.Container {
     const c = this.add.container(x, y);
     const txt = this.add
       .text(0, 0, label, {
         fontFamily: 'Plus Jakarta Sans, sans-serif',
-        fontSize: '11.5px',
+        fontSize: '11px',
         fontStyle: 'bold',
         color: '#FFFDF7'
       })
       .setOrigin(0.5);
 
-    const w = txt.width + 20;
-    const h = 26;
+    const w = txt.width + 18;
+    const h = 24;
     const bg = this.add.graphics();
     bg.fillStyle(color, 1);
     bg.lineStyle(2, 0xfffdf7, 1);
-    bg.fillRoundedRect(-w / 2, -h / 2, w, h, 13);
-    bg.strokeRoundedRect(-w / 2, -h / 2, w, h, 13);
+    bg.fillRoundedRect(-w / 2, -h / 2, w, h, 12);
+    bg.strokeRoundedRect(-w / 2, -h / 2, w, h, 12);
 
     c.add([bg, txt]);
     c.setSize(w, h);
@@ -171,15 +259,20 @@ export class ExploreScene extends Phaser.Scene {
   }
 
   private onPinClicked(id: DishId): void {
+    const firstStart = !store.state.hasStarted;
     store.selectDish(id, true);
+    bgm.unlockAndStart();
+    if (firstStart) {
+      window.dispatchEvent(new CustomEvent('sulawesi:segment-start', { detail: { stage: 1 } }));
+    }
     if (store.state.isMapZoomed) sfx.zoomIn();
     else sfx.zoomOut();
   }
 
   private syncMapVisuals(immediate: boolean): void {
     const active = store.state.selectedDishId;
-    const zoomed = store.state.isMapZoomed;
-    const activeDish = DISHES[active];
+    const zoomed = store.state.isMapZoomed && active !== null;
+    const activeDish = active ? DISHES[active] : null;
 
     this.linesGfx.clear();
     Object.values(DISHES).forEach((d) => {
@@ -189,28 +282,41 @@ export class ExploreScene extends Phaser.Scene {
       const ly = py + d.labelOffset.dy;
       const isSel = d.id === active;
 
-      this.linesGfx.lineStyle(isSel ? 2.8 : 1.5, d.colorNum, isSel ? 0.95 : 0.42);
+      this.linesGfx.lineStyle(isSel ? 2.8 : 1.6, d.colorNum, active === null ? 0.72 : isSel ? 0.95 : 0.42);
       this.drawDashedLine(this.linesGfx, px, py, lx, ly, 5, 4);
 
-      const dot = this.pinDots[d.id];
+      const marker = this.pinMarkers[d.id];
       const pill = this.pinPills[d.id];
-      if (dot) dot.setScale(isSel ? 1.32 : 0.95);
+      if (marker) {
+        marker.setScale(active === null ? 1 : isSel ? 1.2 : 0.92);
+        marker.setAlpha(active === null ? 1 : isSel ? 1 : 0.86);
+        this.mapContainer.bringToTop(marker);
+      }
       if (pill) {
-        pill.setAlpha(isSel ? 1 : 0.85);
+        pill.setAlpha(active === null ? 0.96 : isSel ? 1 : 0.82);
         pill.setScale(isSel ? 1.08 : 0.96);
         this.mapContainer.bringToTop(pill);
       }
     });
 
-    const ax = (activeDish.dot.x - 0.5) * this.mapBounds.w;
-    const ay = (activeDish.dot.y - 0.5) * this.mapBounds.h;
-    this.pulseRing.setPosition(ax, ay);
-    this.pulseRing.setStrokeStyle(2.5, activeDish.colorNum, 0.9);
-    if (this.pinDots[active]) this.mapContainer.bringToTop(this.pinDots[active]!);
-
+    let targetX = this.baseCenter.x;
+    let targetY = this.baseCenter.y;
     const targetScale = zoomed ? 1.62 : 1;
-    const targetX = zoomed ? this.baseCenter.x - (ax + 44) * 1.25 : this.baseCenter.x;
-    const targetY = zoomed ? this.baseCenter.y - ay * 1.28 : this.baseCenter.y;
+
+    if (activeDish) {
+      const ax = (activeDish.dot.x - 0.5) * this.mapBounds.w;
+      const ay = (activeDish.dot.y - 0.5) * this.mapBounds.h;
+      this.pulseRing.setVisible(true);
+      this.pulseRing.setPosition(ax, ay);
+      this.pulseRing.setStrokeStyle(2.5, activeDish.colorNum, 0.9);
+      if (this.pinMarkers[activeDish.id]) this.mapContainer.bringToTop(this.pinMarkers[activeDish.id]!);
+      if (zoomed) {
+        targetX = this.baseCenter.x - (ax + 44) * 1.25;
+        targetY = this.baseCenter.y - ay * 1.28;
+      }
+    } else {
+      this.pulseRing.setVisible(false);
+    }
 
     this.tweens.killTweensOf(this.mapContainer);
     if (immediate) {
@@ -254,7 +360,113 @@ export class ExploreScene extends Phaser.Scene {
   private renderDomPanel(): void {
     const overlay = document.getElementById('domOverlay');
     if (!overlay) return;
-    const d = store.getDish();
+
+    const selectedId = store.state.selectedDishId;
+    const hasStarted = store.state.hasStarted;
+
+    if (!hasStarted) {
+      this.lastRenderedDishId = null;
+      this.activeCalloutId = null;
+      this.zoomedCalloutId = null;
+
+      overlay.innerHTML = `
+        <div class="map-overlay-controls">
+          <span class="badge b-green">Sulawesi</span>
+        </div>
+        <div class="map-origin-pill">🗺️ 6 Provinces • 4 Signature Culinary Heritage Icons</div>
+
+        <div class="explore-drawer">
+          <div class="explore-welcome-card">
+            <span class="badge b-gold">SSEAYP 2027 • SULAWESI CULINARY</span>
+            <h2 style="font-family:var(--font-display); font-size:28px; color:var(--spice-brown); line-height:1.15;">
+              Dis(h)cover Sulawesi
+            </h2>
+            <p style="font-size:13.5px; line-height:1.55; color:var(--text-muted); max-width:440px;">
+              Jelajahi asal daerah, filosofi, dan bahan autentik hidangan khas Sulawesi di peta, lalu masak langsung di Dapur Warung Sulawesi!
+            </p>
+            <div style="display:flex; gap:10px; flex-wrap:wrap; justify-content:center; margin-top:4px;">
+              ${Object.values(DISHES)
+                .map(
+                  (item) => `
+                <div style="width:58px; height:58px; border-radius:50%; background:var(--bg-cream); border:2px solid var(--border-warm); display:flex; align-items:center; justify-content:center; padding:6px;">
+                  <img src="${item.iconPath}" alt="${item.name}" style="width:100%; height:100%; object-fit:contain;" />
+                </div>
+              `
+                )
+                .join('')}
+            </div>
+            <button class="primary-btn emerald tap-start-cta" id="tapStartExploreBtn">
+              👆 Tap to Start Exploring
+            </button>
+            <span style="font-size:11px; font-weight:700; color:var(--emerald);">
+              ⏱ Timer 3 menit Explore akan berjalan otomatis setelah dimulai
+            </span>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('tapStartExploreBtn')?.addEventListener('click', () => {
+        sfx.tabSwitch();
+        bgm.unlockAndStart();
+        store.startExploring();
+        window.dispatchEvent(new CustomEvent('sulawesi:segment-start', { detail: { stage: 1 } }));
+      });
+      return;
+    }
+
+    if (!selectedId) {
+      this.lastRenderedDishId = null;
+      this.activeCalloutId = null;
+      this.zoomedCalloutId = null;
+
+      overlay.innerHTML = `
+        <div class="map-overlay-controls">
+          <span class="badge b-green">Sulawesi</span>
+        </div>
+        <div class="map-origin-pill">👆 Klik foto makanan di peta untuk melihat detailnya</div>
+
+        <div class="explore-drawer">
+          <div class="dish-cards-2x2" role="tablist" aria-label="Select Sulawesi Dish">
+            ${Object.values(DISHES)
+              .map(
+                (item) => `
+              <button class="pick-card" role="tab" aria-selected="false" data-select-dish="${item.id}" data-sfx="custom">
+                <div class="pick-icon"><img src="${item.iconPath}" alt="${item.name}"/></div>
+                <div style="min-width:0;">
+                  <div style="font-size:7.5px; letter-spacing:-0.015em; font-weight:800; color:var(--emerald); text-transform:uppercase; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${item.category}</div>
+                  <div style="font-family:var(--font-display); font-size:11.8px; font-weight:800; color:var(--spice-brown); line-height:1.15; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${item.name}</div>
+                </div>
+              </button>
+            `
+              )
+              .join('')}
+          </div>
+
+          <div class="explore-welcome-card" style="padding:26px 22px;">
+            <div style="font-size:36px;">🗺️ 🍽️</div>
+            <h3 style="font-family:var(--font-display); font-size:22px; color:var(--spice-brown);">
+              Pilih Hidangan Sulawesi Pertama
+            </h3>
+            <p style="font-size:13px; line-height:1.5; color:var(--text-muted); max-width:420px;">
+              Belum ada makanan yang dipilih! Klik langsung <strong>foto makanan di Peta Sulawesi (kiri)</strong> atau pilih salah satu <strong>kartu di atas</strong> untuk menjelajah ceritanya sebelum masuk dapur.
+            </p>
+          </div>
+        </div>
+      `;
+
+      overlay.querySelectorAll<HTMLButtonElement>('[data-select-dish]').forEach((btn) => {
+        btn.onclick = () => {
+          const id = btn.dataset.selectDish as DishId;
+          this.activeCalloutId = null;
+          this.zoomedCalloutId = null;
+          store.selectDish(id, true);
+          sfx.zoomIn();
+        };
+      });
+      return;
+    }
+
+    const d = DISHES[selectedId];
     const okIngredients = d.ingredients.filter((i) => i.ok);
 
     if (this.lastRenderedDishId !== d.id) {
@@ -286,12 +498,12 @@ export class ExploreScene extends Phaser.Scene {
 
     overlay.innerHTML = `
       <div class="map-overlay-controls">
-        <span class="badge b-green">Sulawesi Origins</span>
+        <span class="badge b-green">Sulawesi</span>
         <button class="ghost-btn" id="mapZoomBtn" data-sfx="custom">
-          ${store.state.isMapZoomed ? '🔍 Zoom Out (100%)' : '🔎 Zoom to Origin'}
+          ${store.state.isMapZoomed ? '🔍 Zoom Out (100%)' : '🔎 Zoom Map'}
         </button>
       </div>
-      <div class="map-origin-pill">📍 Origin: ${d.origin}</div>
+      <div class="map-origin-pill">📍 ${d.origin}</div>
 
       <div class="explore-drawer">
         <div class="dish-cards-2x2" role="tablist" aria-label="Select Sulawesi Dish">

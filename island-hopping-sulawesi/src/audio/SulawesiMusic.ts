@@ -11,7 +11,7 @@ export interface SulawesiTrack {
 export const SULAWESI_PLAYLIST: SulawesiTrack[] = [
   {
     id: 'anging-mammiri',
-    title: 'Anging Mammiri',
+    title: 'Angin Mamiri',
     origin: 'Makassar • Sulawesi Selatan',
     instruments: 'Instrumental',
     src: './audio/anging-mammiri.m4a'
@@ -39,12 +39,16 @@ export const SULAWESI_PLAYLIST: SulawesiTrack[] = [
   }
 ];
 
+const SEGMENT_DURATION_SEC = 60;
+const BASE_VOLUME = 0.36;
+
 class SulawesiMusicEngine {
   private trackIndex = 0;
   private playing = false;
   private unlocked = false;
   private audio: HTMLAudioElement | null = null;
   private loadedSrc = '';
+  private switchingSegment = false;
   private listeners = new Set<() => void>();
 
   public subscribe(fn: () => void): () => void {
@@ -68,10 +72,27 @@ class SulawesiMusicEngine {
     if (!this.audio) {
       const el = new Audio();
       el.preload = 'auto';
-      el.volume = 0.36;
+      el.volume = BASE_VOLUME;
       el.addEventListener('ended', () => {
-        if (this.playing && sfx.enabled) {
+        if (this.playing && sfx.enabled && !this.switchingSegment) {
+          this.switchingSegment = true;
           this.nextTrack();
+        }
+      });
+      // Rotate smoothly across the 4 Sulawesi folk tracks every 1 minute
+      el.addEventListener('timeupdate', () => {
+        if (!this.playing || !sfx.enabled || this.switchingSegment) return;
+        const t = el.currentTime;
+        if (t >= SEGMENT_DURATION_SEC) {
+          this.switchingSegment = true;
+          this.nextTrack();
+        } else if (t >= SEGMENT_DURATION_SEC - 1.5) {
+          const fadeOut = Math.max(0.05, ((SEGMENT_DURATION_SEC - t) / 1.5) * BASE_VOLUME);
+          el.volume = fadeOut;
+        } else if (t < 1.0) {
+          el.volume = Math.min(BASE_VOLUME, 0.1 + t * (BASE_VOLUME - 0.1));
+        } else {
+          el.volume = BASE_VOLUME;
         }
       });
       this.audio = el;
@@ -83,9 +104,11 @@ class SulawesiMusicEngine {
     if (!this.playing || !sfx.enabled) return;
     const track = this.getCurrentTrack();
     const audio = this.ensureAudio();
+    this.switchingSegment = false;
     if (this.loadedSrc !== track.src) {
       audio.src = track.src;
       audio.currentTime = 0;
+      audio.volume = BASE_VOLUME;
       this.loadedSrc = track.src;
     }
     audio.muted = false;
