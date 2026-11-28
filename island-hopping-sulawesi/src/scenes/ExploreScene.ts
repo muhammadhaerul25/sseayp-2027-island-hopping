@@ -204,6 +204,7 @@ export class ExploreScene extends Phaser.Scene {
           strokeThickness: 2.5,
           align: 'center'
         })
+        .setResolution(2)
         .setOrigin(0.5)
         .setAlpha(0.88);
       this.mapContainer.add(lbl);

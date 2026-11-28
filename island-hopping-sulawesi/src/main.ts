@@ -23,6 +23,12 @@ const config: Phaser.Types.Core.GameConfig = {
   height: initH,
   transparent: true,
   antialias: true,
+  render: {
+    antialias: true,
+    antialiasGL: true,
+    mipmapFilter: 'LINEAR_MIPMAP_LINEAR',
+    roundPixels: false
+  },
   scale: {
     mode: Phaser.Scale.RESIZE,
     autoCenter: Phaser.Scale.CENTER_BOTH

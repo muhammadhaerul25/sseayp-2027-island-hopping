@@ -269,6 +269,7 @@ export class KitchenScene extends Phaser.Scene {
           color: '#4B2E1E',
           wordWrap: { width: bubbleW - 26 }
         })
+        .setResolution(2)
         .setDepth(5);
 
       this.chefSprite = this.add.image(leftX + 54, 111, 'chef-guide').setDepth(4);
@@ -363,6 +364,7 @@ export class KitchenScene extends Phaser.Scene {
         fontStyle: 'bold',
         color: '#4B2E1E'
       })
+      .setResolution(2)
       .setOrigin(0.5)
       .setDepth(5);
 
@@ -375,6 +377,7 @@ export class KitchenScene extends Phaser.Scene {
         align: 'center',
         wordWrap: { width: isNarrow ? width - 64 : width * 0.45 }
       })
+      .setResolution(2)
       .setOrigin(0.5)
       .setDepth(5);
 
@@ -428,6 +431,7 @@ export class KitchenScene extends Phaser.Scene {
         align: 'center',
         wordWrap: { width: toastPillW - 20 }
       })
+      .setResolution(2)
       .setOrigin(0.5)
       .setDepth(5);
   }
