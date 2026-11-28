@@ -93,6 +93,18 @@ export class KitchenScene extends Phaser.Scene {
   private sizzleCooldown = 0;
   private stoveOn = false;
   private targetHeatSetting = 32;
+
+  // Interactive Chocolate Mold Cavities (Coklat Macoa Phase 4)
+  private moldGroup!: Phaser.GameObjects.Container;
+  private moldCellsFilled: boolean[] = Array(6).fill(false);
+  private moldCellVisuals: Array<{
+    cx: number;
+    cy: number;
+    ring: Phaser.GameObjects.Rectangle;
+    choco: Phaser.GameObjects.Graphics;
+    gloss: Phaser.GameObjects.Graphics;
+    slotIdx: number;
+  }> = [];
   private currentHeat = 18;
   private heatGaugeGroup!: Phaser.GameObjects.Container;
   private heatNeedle!: Phaser.GameObjects.Rectangle;
@@ -571,6 +583,7 @@ export class KitchenScene extends Phaser.Scene {
     this.vesselGfx = this.add.graphics();
     this.vesselSprite = this.add.image(0, 4, 'eq-wok').setVisible(false);
     this.liquidGfx = this.add.graphics();
+    this.moldGroup = this.add.container(0, 0).setVisible(false);
     this.swirlGfx = this.add.graphics();
     this.pourStreamGfx = this.add.graphics();
     this.contentsLayer = this.add.container(0, -10);
@@ -602,6 +615,7 @@ export class KitchenScene extends Phaser.Scene {
       this.vesselGfx,
       this.vesselSprite,
       this.liquidGfx,
+      this.moldGroup,
       this.swirlGfx,
       this.flamesLayer,
       this.contentsLayer,
@@ -1095,6 +1109,9 @@ export class KitchenScene extends Phaser.Scene {
     this.rhythmGroup.setVisible(false);
     this.heatGaugeGroup.setVisible(false);
     this.pourGroup.setVisible(false);
+    this.moldGroup.setVisible(false);
+    this.moldGroup.removeAll(true);
+    this.moldCellVisuals = [];
     this.pourCueTxt.setVisible(false);
     this.swirlGuideRing.setVisible(false);
     this.swirlGfx.clear();
@@ -1208,8 +1225,20 @@ export class KitchenScene extends Phaser.Scene {
             .setVisible(true);
           this.toastText.setText(`Press & HOLD the Pour button (bottom right) and release in the Gold Zone!`);
           this.toastText.setColor('#0F3D2E');
+        } else if (cfg.vessel === 'mold') {
+          this.toolContainer.setPosition(-57, -62).setRotation(-0.18);
+          this.initMoldCells(cfg.fillColor);
+          const prefilled = this.moldCellsFilled.filter(Boolean).length;
+          this.pourCueTxt.setPosition(this.workbenchCenter.x, this.workbenchCenter.y + 84);
+          this.pourCueTxt
+            .setText(`CLICK or SWIPE each empty mold slot (${prefilled}/6 filled)`)
+            .setColor('#0F3D2E')
+            .setBackgroundColor('#E4F5EC')
+            .setVisible(true);
+          this.toastText.setText(cfg.instruction);
+          this.toastText.setColor('#0F3D2E');
         } else {
-          this.toastText.setText(`✨ ${cfg.instruction}`);
+          this.toastText.setText(cfg.instruction);
           this.toastText.setColor('#0F3D2E');
         }
       }
@@ -1375,10 +1404,15 @@ export class KitchenScene extends Phaser.Scene {
         g.strokeRoundedRect(-100, -38, 200, 104, 16);
         for (let c = 0; c < 3; c++) {
           for (let r = 0; r < 2; r++) {
-            liq.fillStyle(fillColor, 1);
-            liq.fillRoundedRect(-80 + c * 56, -24 + r * 42, 46, 32, 6);
-            liq.fillStyle(0xfffdf7, 0.22);
-            liq.fillRoundedRect(-76 + c * 56, -21 + r * 42, 30, 6, 3);
+            const rx = -80 + c * 56;
+            const ry = -24 + r * 42;
+            // Recessed empty mold cavity shadow + base well (filled interactively per slot!)
+            g.fillStyle(0x4a4037, 1);
+            g.fillRoundedRect(rx, ry, 46, 32, 6);
+            g.fillStyle(0x63574d, 1);
+            g.fillRoundedRect(rx + 2, ry + 5, 42, 25, 5);
+            g.lineStyle(1.5, 0x3b322b, 0.85);
+            g.strokeRoundedRect(rx, ry, 46, 32, 6);
           }
         }
       } else if (vessel === 'pack') {
@@ -1486,6 +1520,13 @@ export class KitchenScene extends Phaser.Scene {
     } else if (cfg.mode === 'finish') {
       if (cfg.vessel === 'plate' || cfg.vessel === 'mug') {
         this.isHoldingPour = true;
+      } else if (cfg.vessel === 'mold') {
+        const slot = this.findMoldSlotAt(ptr.x, ptr.y);
+        if (slot >= 0 && !this.moldCellsFilled[slot]) {
+          this.pourMoldCell(slot);
+        } else {
+          this.pourNextEmptyMoldCell();
+        }
       } else {
         this.lastSwipeX = ptr.x;
         this.swipeAccum = 0;
@@ -1515,7 +1556,20 @@ export class KitchenScene extends Phaser.Scene {
         this.stirAccum = 0;
         this.advanceStir(9);
       }
-    } else if (cfg.mode === 'finish' && ptr.isDown && (cfg.vessel === 'pack' || cfg.vessel === 'mold')) {
+    } else if (cfg.mode === 'finish' && cfg.vessel === 'mold') {
+      const hoverSlot = this.findMoldSlotAt(ptr.x, ptr.y);
+      this.moldCellVisuals.forEach((cell) => {
+        if (this.moldCellsFilled[cell.slotIdx]) return;
+        if (cell.slotIdx === hoverSlot) {
+          cell.ring.setStrokeStyle(2.5, 0xf7c957, 1).setFillStyle(0xf7c957, 0.24);
+        } else {
+          cell.ring.setStrokeStyle(2, 0xd98e04, 0.78).setFillStyle(0xf7c957, 0.1);
+        }
+      });
+      if (ptr.isDown && hoverSlot >= 0 && !this.moldCellsFilled[hoverSlot]) {
+        this.pourMoldCell(hoverSlot);
+      }
+    } else if (cfg.mode === 'finish' && ptr.isDown && cfg.vessel === 'pack') {
       if (this.lastSwipeX === null) this.lastSwipeX = ptr.x;
       const dx = Math.abs(ptr.x - this.lastSwipeX);
       this.lastSwipeX = ptr.x;
@@ -1625,6 +1679,7 @@ export class KitchenScene extends Phaser.Scene {
     }
     if (cfg.mode === 'pound') this.executePoundHit();
     else if (cfg.mode === 'stir') this.advanceStir(16);
+    else if (cfg.vessel === 'mold') this.pourNextEmptyMoldCell();
     else this.advanceFinishAction(24);
   }
 
@@ -1832,6 +1887,191 @@ export class KitchenScene extends Phaser.Scene {
     }
   }
 
+  private initMoldCells(fillColor: number): void {
+    this.moldGroup.removeAll(true);
+    this.moldGroup.setVisible(true);
+    this.moldCellVisuals = [];
+
+    const restoredFilledCount = this.phaseProgress > 0 ? Math.min(5, Math.round((this.phaseProgress / 100) * 6)) : 0;
+    this.moldCellsFilled = Array.from({ length: 6 }, (_, i) => i < restoredFilledCount);
+
+    for (let r = 0; r < 2; r++) {
+      for (let c = 0; c < 3; c++) {
+        const slotIdx = r * 3 + c;
+        const cx = -80 + c * 56 + 23;
+        const cy = -24 + r * 42 + 16;
+        const isFilled = this.moldCellsFilled[slotIdx];
+
+        const ring = this.add
+          .rectangle(cx, cy, 48, 34, 0xf7c957, isFilled ? 0 : 0.1)
+          .setStrokeStyle(2, 0xd98e04, isFilled ? 0 : 0.78);
+        if (!isFilled) {
+          this.tweens.add({
+            targets: ring,
+            alpha: { from: 0.95, to: 0.35 },
+            duration: 780,
+            delay: slotIdx * 90,
+            yoyo: true,
+            repeat: -1
+          });
+        } else {
+          ring.setAlpha(0);
+        }
+
+        const choco = this.add.graphics().setPosition(cx, cy);
+        choco.fillStyle(fillColor, 1);
+        choco.fillRoundedRect(-23, -16, 46, 32, 6);
+        choco.fillStyle(0x6d422a, 0.7);
+        choco.fillRoundedRect(-21, -14, 42, 10, 4);
+        choco.lineStyle(1.5, 0x2b180d, 0.85);
+        choco.strokeRoundedRect(-23, -16, 46, 32, 6);
+        choco.setScale(isFilled ? 1 : 0.01).setAlpha(isFilled ? 1 : 0);
+
+        const gloss = this.add.graphics().setPosition(cx, cy);
+        gloss.fillStyle(0xfffdf7, 0.34);
+        gloss.fillRoundedRect(-18, -12, 28, 5, 2.5);
+        gloss.fillStyle(0xfffdf7, 0.16);
+        gloss.fillRoundedRect(12, -12, 6, 5, 2);
+        gloss.setAlpha(isFilled ? 1 : 0);
+
+        this.moldGroup.add([ring, choco, gloss]);
+        this.moldCellVisuals.push({ cx, cy, ring, choco, gloss, slotIdx });
+      }
+    }
+  }
+
+  private findMoldSlotAt(pointerX: number, pointerY: number): number {
+    const lx = pointerX - this.workbenchCenter.x;
+    const ly = pointerY - this.workbenchCenter.y;
+    for (let i = 0; i < this.moldCellVisuals.length; i++) {
+      const { cx, cy, slotIdx } = this.moldCellVisuals[i];
+      if (Math.abs(lx - cx) <= 27 && Math.abs(ly - cy) <= 20) {
+        return slotIdx;
+      }
+    }
+    return -1;
+  }
+
+  private pourNextEmptyMoldCell(): void {
+    const nextIdx = this.moldCellsFilled.findIndex((filled) => !filled);
+    if (nextIdx >= 0) this.pourMoldCell(nextIdx);
+  }
+
+  private pourMoldCell(idx: number): void {
+    if (this.transitioning || this.dishFinished || idx < 0 || idx >= 6 || this.moldCellsFilled[idx]) return;
+    const cfg = this.dish.step4;
+    if (cfg.vessel !== 'mold') return;
+
+    const cell = this.moldCellVisuals[idx];
+    if (!cell) return;
+
+    this.moldCellsFilled[idx] = true;
+    const filledCount = this.moldCellsFilled.filter(Boolean).length;
+
+    // Fade out target highlight on this cavity
+    this.tweens.killTweensOf(cell.ring);
+    this.tweens.add({ targets: cell.ring, alpha: 0, scale: 1.08, duration: 160 });
+
+    // Glide wooden spoon over this exact cavity & tilt to pour
+    this.tweens.killTweensOf(this.toolContainer);
+    this.tweens.add({
+      targets: this.toolContainer,
+      x: cell.cx,
+      y: cell.cy - 54,
+      rotation: -0.34,
+      duration: 130,
+      ease: 'Cubic.easeOut'
+    });
+
+    // Animated falling melted cacao ribbon + droplet into the cavity
+    const streamGfx = this.add.graphics();
+    const dropDot = this.add.circle(cell.cx, cell.cy - 40, 6.5, cfg.fillColor, 1);
+    dropDot.setStrokeStyle(1.5, 0x9c5b2e, 0.95);
+    this.moldGroup.add([streamGfx, dropDot]);
+
+    const streamAnim = { t: 0 };
+    this.tweens.add({
+      targets: streamAnim,
+      t: 1,
+      duration: 320,
+      ease: 'Cubic.easeInOut',
+      onUpdate: () => {
+        streamGfx.clear();
+        const p = streamAnim.t;
+        const topY = p < 0.55 ? cell.cy - 44 : Phaser.Math.Linear(cell.cy - 44, cell.cy, (p - 0.55) / 0.45);
+        const botY = p < 0.55 ? Phaser.Math.Linear(cell.cy - 34, cell.cy + 2, p / 0.55) : cell.cy + 2;
+        if (botY - topY > 2) {
+          streamGfx.lineStyle(9, cfg.fillColor, 0.96);
+          streamGfx.lineBetween(cell.cx, topY, cell.cx, botY);
+          streamGfx.lineStyle(3, 0x9c5b2e, 0.9);
+          streamGfx.lineBetween(cell.cx - 1.5, topY + 2, cell.cx - 1.5, botY - 2);
+        }
+        dropDot.setPosition(cell.cx, Math.min(cell.cy, botY));
+        dropDot.setAlpha(p > 0.72 ? 1 - (p - 0.72) / 0.28 : 1);
+      },
+      onComplete: () => {
+        streamGfx.destroy();
+        dropDot.destroy();
+      }
+    });
+
+    // Melted puddle spreads to fill the mold cavity, then cools with satin cocoa gloss
+    cell.choco.setScale(0.24).setAlpha(0.95);
+    this.tweens.add({
+      targets: cell.choco,
+      scale: 1,
+      alpha: 1,
+      delay: 120,
+      duration: 250,
+      ease: 'Back.easeOut'
+    });
+    cell.gloss.setAlpha(0);
+    this.tweens.add({
+      targets: cell.gloss,
+      alpha: 1,
+      delay: 280,
+      duration: 210,
+      ease: 'Sine.easeOut'
+    });
+
+    sfx.pourTick(filledCount / 6);
+    this.time.delayedCall(110, () => sfx.pourSplash());
+    this.tweens.add({ targets: this.vesselContainer, scaleY: 0.97, scaleX: 1.02, duration: 75, yoyo: true });
+    this.spiceEmitter.setParticleTint([0x4b2e1e, 0xd98e04, 0xfffdf7]);
+    this.spiceEmitter.explode(9, this.workbenchCenter.x + cell.cx, this.workbenchCenter.y + cell.cy);
+    this.addArcadeScore(120);
+    this.spawnCallout(
+      filledCount === 6 ? 'ALL 6 MOLDED!' : `FILLED ${filledCount}/6!`,
+      this.workbenchCenter.x + cell.cx,
+      this.workbenchCenter.y + cell.cy - 22,
+      '#6A3D22'
+    );
+
+    this.phaseProgress = Math.min(100, Math.round((filledCount / 6) * 100));
+    this.updateProgressBar();
+    this.pourCueTxt.setText(
+      filledCount < 6
+        ? `CLICK or SWIPE each empty mold slot (${filledCount}/6 filled)`
+        : 'All 6 glossy Macoa chocolate squares poured & set!'
+    );
+    this.toastText.setText(
+      filledCount < 6
+        ? `Poured smooth melted cacao into mold slot ${filledCount} of 6!`
+        : 'All 6 Coklat Macoa bar squares poured & gleaming!'
+    );
+    this.setChefReaction(
+      'chef-cook',
+      filledCount < 6
+        ? `Smooth pour! Fill the remaining ${6 - filledCount} mold slot${6 - filledCount === 1 ? '' : 's'}!`
+        : 'Silky glossy perfection! All 6 Macoa squares are set!'
+    );
+    this.renderDomHud(true);
+
+    if (filledCount >= 6) {
+      this.time.delayedCall(340, () => this.completeCurrentPhase());
+    }
+  }
+
   private advanceFinishAction(inc: number): void {
     const cfg = this.dish.step4;
     sfx.tone(540 + this.phaseProgress * 2.4, 0.08, 'triangle', 0.07);
@@ -1981,6 +2221,9 @@ export class KitchenScene extends Phaser.Scene {
     this.rhythmGroup.setVisible(false);
     this.heatGaugeGroup.setVisible(false);
     this.pourGroup.setVisible(false);
+    this.moldGroup.setVisible(false);
+    this.moldGroup.removeAll(true);
+    this.moldCellVisuals = [];
     this.pourCueTxt.setVisible(false);
     this.toolContainer.setVisible(false);
     this.flamesLayer.setVisible(false);
@@ -2257,7 +2500,8 @@ export class KitchenScene extends Phaser.Scene {
     const cfg = this.getActivePhaseCfg();
     const reqTotal = this.dish.ingredients.filter((i) => i.ok).length;
 
-    const hudKey = `${this.cookStep}|${this.dishFinished}|${this.pickedIds.size}|${this.mistakes}|${this.combo}|${this.stoveOn}`;
+    const moldCount = this.moldCellsFilled.filter(Boolean).length;
+    const hudKey = `${this.cookStep}|${this.dishFinished}|${this.pickedIds.size}|${this.mistakes}|${this.combo}|${this.stoveOn}|${moldCount}`;
     if (!force && hudKey === this.lastHudKey) {
       this.syncStoveDomState();
       return;
@@ -2271,6 +2515,7 @@ export class KitchenScene extends Phaser.Scene {
     else if (cfg?.mode === 'pound') actionBtnText = `${uiIcon('touch', 14)} Tap on Green Ring! (Space)`;
     else if (cfg?.mode === 'stir') actionBtnText = `${uiIcon('refresh', 14)} Swirl Bowl or Tap to Stir`;
     else if (cfg?.vessel === 'plate' || cfg?.vessel === 'mug') actionBtnText = `${uiIcon('touch', 14)} HOLD to Pour → Release in Gold Zone`;
+    else if (cfg?.vessel === 'mold') actionBtnText = `${uiIcon('touch', 14)} Pour Mold Slot (${moldCount}/6)`;
     else actionBtnText = `${uiIcon('touch', 14)} Swipe / Tap to Finish!`;
 
     const targetHeat = cfg?.targetHeat ?? 55;

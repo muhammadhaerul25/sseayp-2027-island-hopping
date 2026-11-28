@@ -504,13 +504,13 @@ export const DISHES: Record<DishId, DishConfig> = {
       mode: 'finish',
       vessel: 'mold',
       tool: 'spoon',
-      title: 'Sweep & Level Artisan Bar',
-      instruction: 'Swipe left ↔ right across the mold cavities to level & chill glossy Macoa!',
+      title: 'Pour & Mold Artisan Chocolate Bars',
+      instruction: 'Click or swipe each empty mold slot to pour melted cacao & let all 6 Macoa squares set!',
       fillColor: 0x4b2e1e,
       particleColors: [0xd98e04, 0xfffdf7, 0x175743],
-      callouts: ['POURING...', 'LEVELING!', 'UNMOLDED!'],
+      callouts: ['POURING!', 'DROPPING!', 'GLOSSY SET!'],
       doneTitle: 'Artisan Bar Molded!',
-      doneSub: 'Glossy Coklat Macoa bar cooled & set'
+      doneSub: 'All 6 glossy Coklat Macoa squares poured & set'
     }
   }
 };
