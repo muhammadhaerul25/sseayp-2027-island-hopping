@@ -1117,7 +1117,51 @@ body[data-stage="3"] .ambient-world.vibe-3 {
 .stove-zone-badge.cool { background: #EBF4FA; color: #19567A; border: 1px solid #75B3D6; }
 .stove-zone-badge.hot { background: #FBE9E2; color: #8F2D12; border: 1px solid #D66745; }
 
+.kitchen-complete-dock {
+  position: absolute;
+  left: 72.8%;
+  top: 69%;
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  pointer-events: auto;
+  z-index: 15;
+  animation: completePopIn 0.42s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+@keyframes completePopIn {
+  0%   { opacity: 0; transform: translate(-50%, -42%) scale(0.86); }
+  100% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+}
+.complete-done-stamp {
+  background: #E4F5EC;
+  color: #0F3D2E;
+  border: 1.5px solid #2C9B76;
+  border-radius: 999px;
+  padding: 4px 14px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.4px;
+  box-shadow: 0 4px 12px rgba(23, 87, 67, 0.14);
+}
+.complete-claim-cta {
+  padding: 12px 24px !important;
+  font-size: 14.5px !important;
+  border-radius: 14px !important;
+  box-shadow: 0 10px 26px rgba(23, 87, 67, 0.34), 0 0 0 4px rgba(247, 201, 87, 0.45) !important;
+  animation: claimPulse 1.6s ease-in-out infinite;
+}
+@keyframes claimPulse {
+  0%, 100% { transform: scale(1); }
+  50%      { transform: scale(1.035); }
+}
+
 @media (max-width: 860px) {
+  .kitchen-complete-dock {
+    left: 50%;
+    top: 74%;
+  }
   .stove-control-dock {
     position: static;
     transform: none;

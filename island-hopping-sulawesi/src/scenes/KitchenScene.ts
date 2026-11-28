@@ -818,14 +818,7 @@ export class KitchenScene extends Phaser.Scene {
     return null;
   }
 
-  private enterPhase(step: 1 | 2 | 3 | 4, skipBanner = false): void {
-    this.cookStep = step;
-    this.phaseProgress = this.resumeData && skipBanner ? this.resumeData.phaseProgress : 0;
-    this.isDraggingArena = false;
-    this.isHoldingPour = false;
-    this.pourLevel = 0;
-
-    // Update step tabs
+  private refreshStepTabs(step: 1 | 2 | 3 | 4): void {
     this.stepTabs.forEach((tab, idx) => {
       const n = idx + 1;
       const done = n < step || this.dishFinished;
@@ -833,12 +826,24 @@ export class KitchenScene extends Phaser.Scene {
       tab.bg.clear();
       tab.bg.fillStyle(done ? 0x175743 : curr ? 0xf7c957 : 0xf1e9d8, 1);
       tab.bg.lineStyle(1.5, curr ? 0xb8522e : done ? 0x0f3d2e : 0xe3d5bc, 1);
+      const lbl = this.dish.stepsLabel[idx];
+      tab.txt.setText(done ? `✓ ${n}. ${lbl}` : `${n}. ${lbl}`);
       const b = tab.txt.getBounds();
-      const w = Math.max(92, b.width + 18);
+      const w = Math.max(92, b.width + 16);
       tab.bg.fillRoundedRect(tab.txt.x - w / 2, tab.txt.y - 14, w, 28, 8);
       tab.bg.strokeRoundedRect(tab.txt.x - w / 2, tab.txt.y - 14, w, 28, 8);
       tab.txt.setColor(done ? '#FFFDF7' : curr ? '#4B2E1E' : '#5F5044');
     });
+  }
+
+  private enterPhase(step: 1 | 2 | 3 | 4, skipBanner = false): void {
+    this.cookStep = step;
+    this.phaseProgress = this.resumeData && skipBanner ? this.resumeData.phaseProgress : 0;
+    this.isDraggingArena = false;
+    this.isHoldingPour = false;
+    this.pourLevel = 0;
+
+    this.refreshStepTabs(step);
 
     const cfg = this.getActivePhaseCfg();
     const useStoveLayout = Boolean(cfg?.flames && !this.isNarrowLayout && !this.dishFinished);
@@ -1673,11 +1678,26 @@ export class KitchenScene extends Phaser.Scene {
     store.recordDishCompletion(score);
     sfx.victory();
     this.finishDishVisualOnly();
-    this.spiceEmitter.setParticleTint([0xd98e04, 0x175743, 0xb8522e, 0xf7c957]);
-    this.spiceEmitter.explode(28, this.workbenchCenter.x, this.workbenchCenter.y);
+
+    // Launch warm non-tinted geometric sparkles around completed dish (avoids canvas tint bugs)
+    for (let i = 0; i < 14; i++) {
+      const ang = (i / 14) * Math.PI * 2;
+      const star = this.add.circle(this.workbenchCenter.x, this.workbenchCenter.y - 12, 4.5, i % 2 === 0 ? 0xf7c957 : 0x2c9b76).setDepth(35);
+      this.tweens.add({
+        targets: star,
+        x: this.workbenchCenter.x + Math.cos(ang) * (75 + Math.random() * 45),
+        y: this.workbenchCenter.y - 12 + Math.sin(ang) * (55 + Math.random() * 35),
+        scale: 0,
+        alpha: 0,
+        duration: 750,
+        ease: 'Cubic.easeOut',
+        onComplete: () => star.destroy()
+      });
+    }
   }
 
   private finishDishVisualOnly(): void {
+    this.refreshStepTabs(4);
     this.rhythmGroup.setVisible(false);
     this.heatGaugeGroup.setVisible(false);
     this.pourGroup.setVisible(false);
@@ -1703,17 +1723,17 @@ export class KitchenScene extends Phaser.Scene {
     this.contentsLayer.setRotation(0);
     this.vesselGfx.clear();
 
-    const glow = this.add.image(0, -10, 'tex-glow').setScale(1.65);
+    const glow = this.add.image(0, -24, 'tex-glow').setScale(1.65);
     this.tweens.add({ targets: glow, rotation: Math.PI * 2, duration: 7000, repeat: -1 });
-    const hero = this.add.image(0, -10, this.dish.iconKey);
-    const heroScale = 164 / (Math.max(hero.width, hero.height) || 120);
+    const hero = this.add.image(0, -24, this.dish.iconKey);
+    const heroScale = 148 / (Math.max(hero.width, hero.height) || 120);
     hero.setScale(heroScale);
     this.finishHero = hero;
 
     // Animated 3D-feel floating + slight parallax tilt on finished dish
     this.tweens.add({
       targets: hero,
-      y: { from: -16, to: -6 },
+      y: { from: -29, to: -19 },
       scaleX: { from: heroScale, to: heroScale * 1.04 },
       scaleY: { from: heroScale, to: heroScale * 0.98 },
       angle: { from: -1.4, to: 1.4 },
@@ -1724,7 +1744,7 @@ export class KitchenScene extends Phaser.Scene {
     });
 
     if (this.dish.motionType === 'steam') {
-      this.steamEmitter.setPosition(this.workbenchCenter.x, this.workbenchCenter.y - 46);
+      this.steamEmitter.setPosition(this.workbenchCenter.x, this.workbenchCenter.y - 60);
       this.steamEmitter.start();
     } else {
       this.steamEmitter.stop();
@@ -1732,8 +1752,14 @@ export class KitchenScene extends Phaser.Scene {
 
     this.contentsLayer.add([glow, hero]);
 
-    this.phaseTitleText.setText(`Freshly Made ${this.dish.name}!`);
-    this.phaseSubText.setText(score ? `Rank ${score.rank} • Quality Score ${score.totalScore}/100` : 'Cooking Complete!');
+    const starsTxt = score ? '★'.repeat(score.stars) : '★★★';
+    this.phaseTitleText.setText(`✓ Cooking Complete! ${this.dish.name} is Ready!`);
+    this.phaseSubText.setText(
+      score ? `${starsTxt} Rank ${score.rank} • Quality Score ${score.totalScore}/100` : 'All 4 Kitchen Steps Complete!'
+    );
+    this.phaseSubText.setColor('#175743');
+    this.toastText.setText(`🎉 Selamat! Proses memasak ${this.dish.name} sudah selesai — silakan Claim Reward!`);
+    this.toastText.setColor('#0F3D2E');
     this.phaseProgress = 100;
     this.updateProgressBar();
     this.renderDomHud(true);
@@ -1752,10 +1778,19 @@ export class KitchenScene extends Phaser.Scene {
   public update(time: number, delta: number): void {
     if (this.sizzleCooldown > 0) this.sizzleCooldown -= delta;
 
-    // Gentle celebratory sparkles when dish is complete
-    if (this.dishFinished && this.finishHero && Math.random() < 0.04) {
-      this.spiceEmitter.setParticleTint([0xf7c957, 0xfffdf7, 0xd98e04]);
-      this.spiceEmitter.explode(2, this.workbenchCenter.x + (Math.random() - 0.5) * 90, this.workbenchCenter.y - 20 + (Math.random() - 0.5) * 50);
+    // Gentle clean golden star sparkles around finished dish (zero dark tint artifacts)
+    if (this.dishFinished && this.finishHero && Math.random() < 0.035) {
+      const sx = this.workbenchCenter.x + (Math.random() - 0.5) * 140;
+      const sy = this.workbenchCenter.y - 26 + (Math.random() - 0.5) * 65;
+      const dot = this.add.circle(sx, sy, 3.5, 0xf7c957).setDepth(35);
+      this.tweens.add({
+        targets: dot,
+        y: sy - 18,
+        scale: 0,
+        alpha: 0,
+        duration: 620,
+        onComplete: () => dot.destroy()
+      });
     }
 
     if (this.transitioning || this.dishFinished || this.ceremonyLayer.list.length > 0) return;
@@ -2003,9 +2038,22 @@ export class KitchenScene extends Phaser.Scene {
     `
         : '';
 
+    const completeDockHtml = this.dishFinished
+      ? `
+      <div class="kitchen-complete-dock">
+        <div class="complete-done-stamp">✅ ALL 4/4 STEPS COMPLETE • SELESAI DIMASAK!</div>
+        <button class="primary-btn emerald complete-claim-cta" id="kCenterClaimBtn">
+          🎁 Claim Your ${this.dish.name} Reward →
+        </button>
+      </div>
+    `
+      : '';
+
     overlay.innerHTML = `
       <div class="kitchen-hud-top">
-        <div class="kitchen-pill">👨‍🍳 ${this.dish.name} • Phase ${this.cookStep}/4</div>
+        <div class="kitchen-pill" style="${this.dishFinished ? 'background:#E4F5EC; border-color:#2C9B76; color:#0F3D2E;' : ''}">
+          ${this.dishFinished ? `✅ ${this.dish.name} • Cooking Complete!` : `👨‍🍳 ${this.dish.name} • Phase ${this.cookStep}/4`}
+        </div>
         <div style="display:flex; gap:8px; align-items:center;">
           ${this.combo >= 2 ? `<div class="kitchen-pill" style="background:#FDF6E4; color:#8A5800;">🔥 ${this.combo}x Combo</div>` : ''}
           <div class="kitchen-pill" style="color:${this.mistakes === 0 ? '#0F3D2E' : '#8A5800'};">
@@ -2015,6 +2063,7 @@ export class KitchenScene extends Phaser.Scene {
       </div>
 
       ${stoveDockHtml}
+      ${completeDockHtml}
 
       <div class="kitchen-hud-bottom">
         <div style="display:flex; gap:8px; align-items:center;">
@@ -2022,9 +2071,13 @@ export class KitchenScene extends Phaser.Scene {
           ${this.cookStep === 1 && !this.dishFinished ? `<button class="ghost-btn" id="kHintBtn">💡 Hint</button>` : ''}
         </div>
 
-        <button class="primary-btn ${this.dishFinished ? 'emerald' : ''}" id="kActionBtn" data-sfx="custom" ${this.cookStep === 1 && !this.dishFinished ? 'disabled' : ''}>
-          ${actionBtnText}
-        </button>
+        ${
+          this.dishFinished
+            ? ''
+            : `<button class="primary-btn" id="kActionBtn" data-sfx="custom" ${this.cookStep === 1 ? 'disabled' : ''}>
+                ${actionBtnText}
+              </button>`
+        }
       </div>
     `;
 
@@ -2054,6 +2107,10 @@ export class KitchenScene extends Phaser.Scene {
       });
     }
     if (cfg?.flames) this.syncStoveDomState();
+
+    document.getElementById('kCenterClaimBtn')?.addEventListener('click', () => {
+      window.dispatchEvent(new CustomEvent('sulawesi:navigate', { detail: { stage: 3 } }));
+    });
 
     const actBtn = document.getElementById('kActionBtn');
     if (actBtn) {
