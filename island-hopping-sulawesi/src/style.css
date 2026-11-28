@@ -131,8 +131,9 @@ body[data-stage="3"] .ambient-world.vibe-3 {
 }
 .brand-title {
   font-family: var(--font-display);
-  font-size: 19px;
+  font-size: 17px;
   font-weight: 800;
+  letter-spacing: 0.3px;
   line-height: 1.1;
 }
 
