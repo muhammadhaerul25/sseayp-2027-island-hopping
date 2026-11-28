@@ -291,7 +291,7 @@ export class KitchenScene extends Phaser.Scene {
       // Make Chef clickable for playful poses & live cooking encouragement!
       this.chefSprite.setInteractive({ useHandCursor: true });
       this.chefSprite.on('pointerdown', () => {
-        sfx.pickCorrect(1);
+        sfx.avatarCheer();
         const moods = ['chef-happy', 'chef-cook', 'chef-guide', 'chef-oops'] as const;
         type Mood = (typeof moods)[number];
         const curIdx = moods.indexOf(this.lastChefMood as Mood);
@@ -688,7 +688,7 @@ export class KitchenScene extends Phaser.Scene {
     });
     gaugeHit.on('pointermove', (ptr: Phaser.Input.Pointer) => {
       if (draggingGauge && ptr.isDown) {
-        applyGaugePointer(ptr, false);
+        applyGaugePointer(ptr, true);
       }
     });
     gaugeHit.on('pointerup', () => {
@@ -1272,7 +1272,7 @@ export class KitchenScene extends Phaser.Scene {
       .setOrigin(0.5);
 
     const cta = this.add
-      .text(width / 2, height / 2 + 72, '👆 Tap to Start Now', {
+      .text(width / 2, height / 2 + 72, 'Tap to Start Now →', {
         fontFamily: 'Plus Jakarta Sans, sans-serif',
         fontSize: '12px',
         fontStyle: 'bold',
@@ -1280,13 +1280,15 @@ export class KitchenScene extends Phaser.Scene {
         backgroundColor: '#B8522E',
         padding: { x: 16, y: 7 }
       })
+      .setResolution(2)
       .setOrigin(0.5);
 
     this.ceremonyLayer.add([scrim, card, kTxt, tTxt, sTxt, cta]);
     this.ceremonyLayer.setAlpha(0);
     this.tweens.add({ targets: this.ceremonyLayer, alpha: 1, duration: 240 });
 
-    const dismiss = () => {
+    const dismiss = (fromUser = false) => {
+      if (fromUser) sfx.tabSwitch();
       this.tweens.add({
         targets: this.ceremonyLayer,
         alpha: 0,
@@ -1294,9 +1296,9 @@ export class KitchenScene extends Phaser.Scene {
         onComplete: () => this.ceremonyLayer.removeAll(true)
       });
     };
-    scrim.once('pointerdown', dismiss);
+    scrim.once('pointerdown', () => dismiss(true));
     this.time.delayedCall(1650, () => {
-      if (this.ceremonyLayer.list.length) dismiss();
+      if (this.ceremonyLayer.list.length) dismiss(false);
     });
   }
 
@@ -1575,7 +1577,7 @@ export class KitchenScene extends Phaser.Scene {
     const cfg = this.getActivePhaseCfg();
     this.stoveOn = false;
     this.targetHeatSetting = 16;
-    sfx.knobClick(8);
+    sfx.stoveOff();
     this.flamesLayer.setVisible(false);
     this.flameHalo.setVisible(false);
     this.stoveKnobRing.setVisible(Boolean(cfg?.flames));
@@ -1592,11 +1594,15 @@ export class KitchenScene extends Phaser.Scene {
     const cfg = this.getActivePhaseCfg();
     if (!cfg?.flames) return;
     const clamped = Phaser.Math.Clamp(Math.round(val), 18, 96);
-    if (!this.stoveOn) {
+    const prev = this.targetHeatSetting;
+    const justIgnited = !this.stoveOn;
+    if (justIgnited) {
       this.igniteStove();
     }
     this.targetHeatSetting = clamped;
-    if (playClick) sfx.knobClick(clamped);
+    if (playClick && !justIgnited) {
+      sfx.heatAdjust(clamped, prev);
+    }
     this.syncStoveDomState();
   }
 
@@ -2398,22 +2404,26 @@ export class KitchenScene extends Phaser.Scene {
 
     // Stove DOM event bindings
     document.getElementById('stoveKnobBtn')?.addEventListener('click', () => this.toggleStovePower());
-    document.getElementById('stovePowerOffBtn')?.addEventListener('click', () => this.turnOffStove());
+    document.getElementById('stovePowerOffBtn')?.addEventListener('click', () => {
+      if (this.stoveOn) this.turnOffStove();
+      else sfx.uiTap();
+    });
     document.getElementById('stovePowerOnBtn')?.addEventListener('click', () => {
       if (!this.stoveOn) this.igniteStove();
+      else sfx.uiTap();
     });
     overlay.querySelectorAll<HTMLButtonElement>('[data-heat-preset]').forEach((btn) => {
       btn.addEventListener('click', () => {
         const p = btn.dataset.heatPreset;
-        if (p === 'low') this.setStoveHeat(32);
-        else if (p === 'med') this.setStoveHeat(55);
-        else if (p === 'high') this.setStoveHeat(82);
+        if (p === 'low') this.setStoveHeat(32, true);
+        else if (p === 'med') this.setStoveHeat(55, true);
+        else if (p === 'high') this.setStoveHeat(82, true);
       });
     });
     const sliderEl = document.getElementById('stoveHeatSlider') as HTMLInputElement | null;
     if (sliderEl) {
       sliderEl.addEventListener('input', () => {
-        this.setStoveHeat(Number(sliderEl.value), false);
+        this.setStoveHeat(Number(sliderEl.value), true);
       });
       sliderEl.addEventListener('change', () => {
         sfx.knobClick(Number(sliderEl.value));

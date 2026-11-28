@@ -40,7 +40,7 @@ export const SULAWESI_PLAYLIST: SulawesiTrack[] = [
 ];
 
 const SEGMENT_DURATION_SEC = 60;
-const BASE_VOLUME = 0.36;
+const BASE_VOLUME = 0.24;
 
 class SulawesiMusicEngine {
   private trackIndex = 0;

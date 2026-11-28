@@ -260,7 +260,7 @@ export class RewardScene extends Phaser.Scene {
       const btn = document.getElementById('rewardHostBtn');
       const img = document.getElementById('rewardHostImg') as HTMLImageElement | null;
       const spk = document.getElementById('rewardHostSpeech');
-      sfx.pickCorrect(1);
+      sfx.avatarCheer();
       this.giftHostPose = this.giftHostPose === 'host-gift' ? 'host-gift-cheer' : 'host-gift';
       if (img) img.src = `assets/kitchen/${this.giftHostPose}.png`;
       if (btn) {

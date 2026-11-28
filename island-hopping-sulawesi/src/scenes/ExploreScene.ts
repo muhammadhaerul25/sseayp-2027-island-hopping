@@ -420,7 +420,7 @@ export class ExploreScene extends Phaser.Scene {
       const wBubble = document.getElementById('welcomeHostBubble');
       if (wHost) {
         wHost.addEventListener('click', () => {
-          sfx.pickCorrect(1);
+          sfx.avatarCheer();
           const seq: Array<'welcome' | 'wave' | 'thumbs' | 'point'> = ['welcome', 'wave', 'thumbs', 'point'];
           const msgs = [
             `${uiIcon('sparkle', 13)} Welcome to Dis(h)cover Indonesia — Sulawesi! Let’s explore our heritage dishes.`,
@@ -503,7 +503,7 @@ export class ExploreScene extends Phaser.Scene {
       const pTxt = document.getElementById('promptHostText');
       if (pHost) {
         pHost.addEventListener('click', () => {
-          sfx.uiTap();
+          sfx.avatarCheer();
           this.hostPose = this.hostPose === 'point' ? 'wave' : 'point';
           pHost.src = `assets/kitchen/host-${this.hostPose}.png`;
           pHost.classList.remove('pop');
@@ -687,7 +687,7 @@ export class ExploreScene extends Phaser.Scene {
     const eHostSpeech = document.getElementById('exploreHostSpeech');
     if (eHostBtn && eHostImg) {
       eHostBtn.addEventListener('click', () => {
-        sfx.pickCorrect(1);
+        sfx.avatarCheer();
         const poses: Array<'thumbs' | 'wave' | 'welcome' | 'point'> = ['thumbs', 'wave', 'welcome', 'point'];
         const nextPose = poses[(poses.indexOf(this.hostPose) + 1) % poses.length];
         this.hostPose = nextPose;
