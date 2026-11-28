@@ -33,9 +33,15 @@ SULAWESI`,x:.54,y:.72}].forEach(a=>{const[o,r]=s(a.x,a.y),l=this.add.text(o,r,a.
                 Sulawesi
               </span>
             </div>
-            <p style="font-size:12.5px; line-height:1.45; color:var(--text-muted); max-width:430px;">
+            <p style="font-size:12.5px; line-height:1.45; color:var(--text-muted); max-width:460px;">
               Discover the origins, stories, and authentic spices across Sulawesi, then step into our interactive kitchen to cook them!
             </p>
+            <div style="display:flex; flex-wrap:wrap; gap:6px; justify-content:center; max-width:460px;">
+              <span class="ing-chip">Coto Makassar</span>
+              <span class="ing-chip">Sarabba</span>
+              <span class="ing-chip">Kacang Disko</span>
+              <span class="ing-chip">Coklat Macoa</span>
+            </div>
             <button class="primary-btn emerald tap-start-cta" id="tapStartExploreBtn">
               ${p("touch",16)} Tap to Start Exploring
             </button>
@@ -174,9 +180,12 @@ SULAWESI`,x:.54,y:.72}].forEach(a=>{const[o,r]=s(a.x,a.y),l=this.add.text(o,r,a.
             <strong>${p("zoomIn",12)} ${o==null?void 0:o.label}:</strong> ${o==null?void 0:o.desc}
           </div>
 
-          <div style="display:flex; flex-direction:column; gap:4px;">
+          <div style="display:flex; flex-direction:column; gap:5px; flex-shrink:0;">
             <div class="ing-chip-list">
               ${a.map(u=>`<span class="ing-chip">${u.name}</span>`).join("")}
+            </div>
+            <div class="theme-wisdom-pill">
+              ${p("sparkle",12)} <span><strong>Culinary Wisdom:</strong> ${i.themeLink}</span>
             </div>
             <div class="feedback-box ${i.hasWarningAllergen?"error":"success"}" style="padding:5px 10px; font-size:11px;">
               ${p(i.hasWarningAllergen?"alert":"check",12)} ${i.allergen}

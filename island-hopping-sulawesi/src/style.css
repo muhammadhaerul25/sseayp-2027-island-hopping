@@ -468,13 +468,13 @@ body[data-stage="3"] .ambient-world.vibe-3 {
   pointer-events: auto;
 }
 
-/* Stage 1 Overlay Card positioned cleanly on the right 50% */
+/* Stage 1 Overlay Card positioned symmetrically in the right column */
 .explore-drawer {
   position: absolute;
-  right: 16px;
-  top: 10px;
-  bottom: 10px;
-  width: min(640px, 49.5%);
+  left: 49.2%;
+  right: 1.25%;
+  top: 12px;
+  bottom: 12px;
   display: flex;
   flex-direction: column;
   justify-content: flex-start;
@@ -598,19 +598,21 @@ body[data-stage="3"] .ambient-world.vibe-3 {
 }
 
 .explore-welcome-card {
+  flex: 1;
   background: rgba(255, 253, 247, 0.97);
   border: 2px solid var(--border-warm);
   border-radius: 18px;
-  padding: 20px 24px;
+  padding: 24px 28px;
   display: flex;
   flex-direction: column;
   align-items: center;
+  justify-content: center;
   text-align: center;
-  gap: 10px;
+  gap: 12px;
   box-shadow: 0 16px 36px rgba(15, 61, 46, 0.12);
 }
 .host-welcome-figure {
-  height: 152px;
+  height: clamp(148px, 24vh, 198px);
   width: auto;
   object-fit: contain;
   cursor: pointer;
@@ -698,8 +700,9 @@ body[data-stage="3"] .ambient-world.vibe-3 {
 .dish-anatomy-stage {
   position: relative;
   width: 100%;
-  height: clamp(134px, 23vh, 184px);
-  flex-shrink: 0;
+  flex: 1 1 170px;
+  min-height: 138px;
+  max-height: 480px;
   border-radius: 14px;
   border: 1.5px solid var(--border-warm);
   background: radial-gradient(circle at 50% 52%, #FFFDF7 0%, #F7EAD0 72%, #ECDAC0 100%);
@@ -709,6 +712,21 @@ body[data-stage="3"] .ambient-world.vibe-3 {
   justify-content: center;
   box-shadow: inset 0 -6px 14px rgba(184, 82, 46, 0.08);
   transition: box-shadow 0.4s ease, border-color 0.35s ease;
+}
+.theme-wisdom-pill {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  background: #EDF5F0;
+  border: 1px solid rgba(23, 87, 67, 0.25);
+  color: var(--emerald-dark);
+  border-radius: 10px;
+  padding: 5px 10px;
+  font-size: 11px;
+  line-height: 1.32;
+}
+@media (max-height: 675px) {
+  .theme-wisdom-pill { display: none; }
 }
 .dish-anatomy-stage.is-zoomed {
   border-color: var(--terracotta);
@@ -721,6 +739,7 @@ body[data-stage="3"] .ambient-world.vibe-3 {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  height: 100%;
   z-index: 3;
   transform-origin: center center;
   transition: transform 0.52s cubic-bezier(0.22, 1, 0.36, 1);
@@ -732,7 +751,7 @@ body[data-stage="3"] .ambient-world.vibe-3 {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  height: clamp(120px, 21vh, 168px);
+  height: min(88%, 340px);
   cursor: pointer;
   z-index: 3;
   transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
@@ -749,7 +768,7 @@ body[data-stage="3"] .ambient-world.vibe-3 {
 .dish-img-wrap img {
   height: 100%;
   width: auto;
-  max-width: 240px;
+  max-width: 420px;
   object-fit: contain;
   display: block;
   filter: drop-shadow(0 12px 18px rgba(42, 32, 24, 0.2));
@@ -1674,6 +1693,7 @@ body[data-stage="3"] .ambient-world.vibe-3 {
   .map-overlay-controls { left: 0; width: 100%; top: 8px; padding: 0 10px; }
   .explore-drawer {
     position: relative;
+    left: auto;
     right: auto; top: auto; bottom: auto;
     width: 100%;
     margin-top: 382px;

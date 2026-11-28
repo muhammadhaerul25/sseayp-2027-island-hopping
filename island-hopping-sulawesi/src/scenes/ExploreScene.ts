@@ -403,9 +403,15 @@ export class ExploreScene extends Phaser.Scene {
                 Sulawesi
               </span>
             </div>
-            <p style="font-size:12.5px; line-height:1.45; color:var(--text-muted); max-width:430px;">
+            <p style="font-size:12.5px; line-height:1.45; color:var(--text-muted); max-width:460px;">
               Discover the origins, stories, and authentic spices across Sulawesi, then step into our interactive kitchen to cook them!
             </p>
+            <div style="display:flex; flex-wrap:wrap; gap:6px; justify-content:center; max-width:460px;">
+              <span class="ing-chip">Coto Makassar</span>
+              <span class="ing-chip">Sarabba</span>
+              <span class="ing-chip">Kacang Disko</span>
+              <span class="ing-chip">Coklat Macoa</span>
+            </div>
             <button class="primary-btn emerald tap-start-cta" id="tapStartExploreBtn">
               ${uiIcon('touch', 16)} Tap to Start Exploring
             </button>
@@ -652,9 +658,12 @@ export class ExploreScene extends Phaser.Scene {
             <strong>${uiIcon('zoomIn', 12)} ${activeCallout?.label}:</strong> ${activeCallout?.desc}
           </div>
 
-          <div style="display:flex; flex-direction:column; gap:4px;">
+          <div style="display:flex; flex-direction:column; gap:5px; flex-shrink:0;">
             <div class="ing-chip-list">
               ${okIngredients.map((i) => `<span class="ing-chip">${i.name}</span>`).join('')}
+            </div>
+            <div class="theme-wisdom-pill">
+              ${uiIcon('sparkle', 12)} <span><strong>Culinary Wisdom:</strong> ${d.themeLink}</span>
             </div>
             <div class="feedback-box ${d.hasWarningAllergen ? 'error' : 'success'}" style="padding:5px 10px; font-size:11px;">
               ${uiIcon(d.hasWarningAllergen ? 'alert' : 'check', 12)} ${d.allergen}
