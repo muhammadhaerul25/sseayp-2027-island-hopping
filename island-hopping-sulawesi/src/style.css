@@ -1146,40 +1146,45 @@ body[data-stage="3"] .ambient-world.vibe-3 {
 
 .stove-dial-stage {
   display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.stove-power-row {
+  display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 9px;
 }
 .stove-knob-btn {
   position: relative;
-  width: 68px;
-  height: 68px;
+  width: 48px;
+  height: 48px;
   border-radius: 50%;
-  border: 3px solid #3A3430;
+  border: 2.5px solid #3A3430;
   background: radial-gradient(circle at 32% 28%, #59514B 0%, #2B2623 68%, #1A1614 100%);
   box-shadow:
-    0 6px 14px rgba(26, 22, 20, 0.36),
-    inset 0 2px 4px rgba(255, 255, 255, 0.22),
-    0 0 0 4px #D9CEBA;
+    0 4px 10px rgba(26, 22, 20, 0.32),
+    inset 0 2px 3px rgba(255, 255, 255, 0.22),
+    0 0 0 3px #D9CEBA;
   cursor: pointer;
   flex-shrink: 0;
   transition: transform 0.26s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.25s ease;
 }
 .stove-knob-btn:hover {
   box-shadow:
-    0 8px 16px rgba(26, 22, 20, 0.42),
+    0 6px 14px rgba(26, 22, 20, 0.4),
     inset 0 2px 4px rgba(255, 255, 255, 0.28),
-    0 0 0 4px var(--turmeric);
+    0 0 0 3px var(--turmeric);
 }
 .stove-knob-btn.needs-ignite {
   animation: knobPulse 1.3s ease-in-out infinite;
 }
 @keyframes knobPulse {
-  0%, 100% { box-shadow: 0 6px 14px rgba(184, 82, 46, 0.35), 0 0 0 4px #F7C957; }
-  50%      { box-shadow: 0 6px 20px rgba(184, 82, 46, 0.58), 0 0 0 7px rgba(184, 82, 46, 0.35); }
+  0%, 100% { box-shadow: 0 4px 12px rgba(184, 82, 46, 0.35), 0 0 0 3px #F7C957; }
+  50%      { box-shadow: 0 4px 18px rgba(184, 82, 46, 0.58), 0 0 0 5px rgba(184, 82, 46, 0.35); }
 }
 .stove-knob-ridge {
   position: absolute;
-  inset: 7px;
+  inset: 5px;
   border-radius: 50%;
   background: linear-gradient(145deg, #47413D, #221E1B);
   border: 1px solid rgba(255, 255, 255, 0.14);
@@ -1188,11 +1193,11 @@ body[data-stage="3"] .ambient-world.vibe-3 {
 .stove-knob-ridge::before {
   content: '';
   position: absolute;
-  top: 4px;
+  top: 3px;
   left: 50%;
   transform: translateX(-50%);
-  width: 6px;
-  height: 20px;
+  width: 5px;
+  height: 15px;
   border-radius: 3px;
   background: linear-gradient(180deg, #F7C957 0%, #D98E04 100%);
   box-shadow: 0 0 6px rgba(247, 201, 87, 0.65);
@@ -1202,11 +1207,72 @@ body[data-stage="3"] .ambient-world.vibe-3 {
   box-shadow: none;
 }
 
+.stove-power-switch {
+  display: grid;
+  grid-template-columns: 1fr 1.25fr;
+  gap: 5px;
+  flex: 1;
+  background: #EFE7D8;
+  padding: 4px;
+  border-radius: 10px;
+  border: 1.5px solid #D5AF86;
+}
+.stove-pwr-btn {
+  border: none;
+  border-radius: 7px;
+  padding: 7px 6px;
+  font-family: var(--font-sans);
+  font-size: 10.2px;
+  font-weight: 800;
+  white-space: nowrap;
+  cursor: pointer;
+  background: transparent;
+  color: var(--text-muted);
+  transition: all 0.18s ease;
+}
+.stove-pwr-btn.off-btn.active {
+  background: #4E4640;
+  color: #FFFDF7;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+}
+.stove-pwr-btn.on-btn.needs-ignite {
+  background: linear-gradient(135deg, #D98E04, #B8522E);
+  color: #FFFDF7;
+  animation: knobPulse 1.4s ease-in-out infinite;
+}
+.stove-pwr-btn.on-btn.active {
+  background: var(--emerald);
+  color: #FFFDF7;
+  box-shadow: 0 2px 8px rgba(23, 87, 67, 0.35);
+}
+
+.stove-heat-section {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  background: rgba(255, 253, 247, 0.72);
+  border: 1px solid #E5D4B3;
+  border-radius: 10px;
+  padding: 7px 8px;
+  transition: opacity 0.2s ease;
+}
+.stove-heat-section.is-off {
+  opacity: 0.68;
+}
+.stove-heat-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 9.5px;
+  font-weight: 800;
+  color: var(--spice-brown);
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+}
 .stove-presets {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 4px;
-  flex: 1;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 5px;
 }
 .stove-preset-btn {
   border: 1.5px solid #D5AF86;
@@ -1225,16 +1291,12 @@ body[data-stage="3"] .ambient-world.vibe-3 {
   background: var(--terracotta);
   border-color: var(--terracotta);
   color: #FFFDF7;
+  box-shadow: 0 2px 6px rgba(184, 82, 46, 0.25);
 }
 .stove-preset-btn.target-hint:not(.active) {
   border-color: var(--emerald);
   background: #E9F6EF;
   color: var(--emerald-dark);
-}
-.stove-preset-btn.off-btn.active {
-  background: #4E4640;
-  border-color: #3A3430;
-  color: #FFFDF7;
 }
 
 .stove-slider {

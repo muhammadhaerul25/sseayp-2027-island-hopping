@@ -2064,7 +2064,7 @@ export class KitchenScene extends Phaser.Scene {
       this.heatFramesTotal++;
       if (inZone) this.heatFramesInZone++;
 
-      this.heatStatusTxt.setText(!this.stoveOn ? 'OFF' : inZone ? '✓ PAS!' : diff < 0 ? 'COOL ❄️' : 'HOT 🔥');
+      this.heatStatusTxt.setText(!this.stoveOn ? 'OFF' : inZone ? '✓ OK!' : diff < 0 ? 'COOL ❄️' : 'HOT 🔥');
       this.heatStatusTxt.setColor(!this.stoveOn ? '#5F5044' : inZone ? '#0F3D2E' : '#B8522E');
       this.heatNumTxt.setText(`${Math.round(this.currentHeat)}°`);
 
@@ -2139,6 +2139,9 @@ export class KitchenScene extends Phaser.Scene {
 
     const ridge = document.getElementById('stoveKnobRidge');
     const knobBtn = document.getElementById('stoveKnobBtn');
+    const pwrOffBtn = document.getElementById('stovePowerOffBtn');
+    const pwrOnBtn = document.getElementById('stovePowerOnBtn');
+    const heatSection = document.getElementById('stoveHeatSection');
     const dock = document.getElementById('stoveControlDock');
     const slider = document.getElementById('stoveHeatSlider') as HTMLInputElement | null;
     const badge = document.getElementById('stoveZoneBadge');
@@ -2151,6 +2154,13 @@ export class KitchenScene extends Phaser.Scene {
       knobBtn.classList.toggle('is-on', this.stoveOn);
       knobBtn.classList.toggle('needs-ignite', !this.stoveOn);
     }
+    if (pwrOffBtn) pwrOffBtn.classList.toggle('active', !this.stoveOn);
+    if (pwrOnBtn) {
+      pwrOnBtn.classList.toggle('active', this.stoveOn);
+      pwrOnBtn.classList.toggle('needs-ignite', !this.stoveOn);
+      pwrOnBtn.textContent = this.stoveOn ? '🔥 ON' : '🔥 Turn ON';
+    }
+    if (heatSection) heatSection.classList.toggle('is-off', !this.stoveOn);
     if (dock) dock.classList.toggle('needs-ignite', !this.stoveOn);
     if (slider && document.activeElement !== slider) {
       slider.value = String(this.stoveOn ? this.targetHeatSetting : 18);
@@ -2164,7 +2174,7 @@ export class KitchenScene extends Phaser.Scene {
     if (badge) {
       if (!this.stoveOn) {
         badge.className = 'stove-zone-badge off';
-        badge.textContent = '⚡ OFF — Click knob to ignite first';
+        badge.textContent = '⚡ OFF — Click Turn ON first';
       } else if (inZone) {
         badge.className = 'stove-zone-badge ok';
         badge.textContent = `✓ SWEET SPOT! (${Math.round(this.currentHeat)}°)`;
@@ -2179,11 +2189,11 @@ export class KitchenScene extends Phaser.Scene {
 
     if (step1) {
       step1.className = `stove-step-row ${this.stoveOn ? 'done' : 'active'}`;
-      step1.textContent = this.stoveOn ? '✓ 1. Burner lit' : '👉 1. Click Knob to ignite';
+      step1.textContent = this.stoveOn ? '✓ 1. Burner is ON' : '👉 1. Turn Burner ON';
     }
     if (step2) {
       step2.className = `stove-step-row ${!this.stoveOn ? '' : inZone ? 'done' : 'active'}`;
-      step2.textContent = inZone ? `✓ 2. ${cfg.targetLabel || 'Target'} matched` : `2. Set to ${cfg.targetLabel || 'Recipe'}`;
+      step2.textContent = inZone ? `✓ 2. ${cfg.targetLabel || 'Target'} matched` : `2. Set Heat to ${cfg.targetLabel || 'Recipe'}`;
     }
     if (step3) {
       step3.className = `stove-step-row ${this.phaseProgress >= 100 ? 'done' : inZone ? 'active' : ''}`;
@@ -2193,11 +2203,10 @@ export class KitchenScene extends Phaser.Scene {
     // Highlight closest preset pill
     document.querySelectorAll<HTMLButtonElement>('[data-heat-preset]').forEach((b) => {
       const p = b.dataset.heatPreset;
-      const isOff = p === 'off' && !this.stoveOn;
       const isLow = p === 'low' && this.stoveOn && this.targetHeatSetting < 44;
       const isMed = p === 'med' && this.stoveOn && this.targetHeatSetting >= 44 && this.targetHeatSetting < 69;
       const isHigh = p === 'high' && this.stoveOn && this.targetHeatSetting >= 69;
-      b.classList.toggle('active', isOff || isLow || isMed || isHigh);
+      b.classList.toggle('active', isLow || isMed || isHigh);
     });
   }
 
@@ -2236,42 +2245,67 @@ export class KitchenScene extends Phaser.Scene {
 
         <div class="stove-checklist">
           <div class="stove-step-row ${this.stoveOn ? 'done' : 'active'}" id="stoveStep1">
-            ${this.stoveOn ? '✓ 1. Burner lit' : '👉 1. Click Knob to ignite'}
+            ${this.stoveOn ? '✓ 1. Burner is ON' : '👉 1. Turn Burner ON'}
           </div>
-          <div class="stove-step-row" id="stoveStep2">2. Set to ${cfg.targetLabel || 'Recipe'}</div>
+          <div class="stove-step-row" id="stoveStep2">2. Set Heat to ${cfg.targetLabel || 'Recipe'}</div>
           <div class="stove-step-row" id="stoveStep3">3. Stir the vessel (${this.phaseProgress}%)</div>
         </div>
 
         <div class="stove-dial-stage">
-          <button
-            type="button"
-            class="stove-knob-btn ${this.stoveOn ? 'is-on' : 'needs-ignite'}"
-            id="stoveKnobBtn"
-            data-sfx="custom"
-            title="${this.stoveOn ? 'Click to turn burner OFF' : 'Click to ignite the gas burner'}"
-          >
-            <div class="stove-knob-ridge" id="stoveKnobRidge" style="transform:rotate(${this.getStoveKnobAngle().toFixed(1)}deg);"></div>
-          </button>
+          <!-- Line 1: Clear Power Switch (OFF / ON) + Rotary Knob -->
+          <div class="stove-power-row">
+            <button
+              type="button"
+              class="stove-knob-btn ${this.stoveOn ? 'is-on' : 'needs-ignite'}"
+              id="stoveKnobBtn"
+              data-sfx="custom"
+              title="${this.stoveOn ? 'Click to turn burner OFF' : 'Click to turn burner ON'}"
+            >
+              <div class="stove-knob-ridge" id="stoveKnobRidge" style="transform:rotate(${this.getStoveKnobAngle().toFixed(1)}deg);"></div>
+            </button>
 
-          <div class="stove-presets">
-            <button type="button" class="stove-preset-btn off-btn ${!this.stoveOn ? 'active' : ''}" data-heat-preset="off" data-sfx="custom">OFF</button>
-            <button type="button" class="stove-preset-btn ${targetPreset === 'low' ? 'target-hint' : ''}" data-heat-preset="low" data-sfx="custom">LOW</button>
-            <button type="button" class="stove-preset-btn ${targetPreset === 'med' ? 'target-hint' : ''}" data-heat-preset="med" data-sfx="custom">MED</button>
-            <button type="button" class="stove-preset-btn ${targetPreset === 'high' ? 'target-hint' : ''}" data-heat-preset="high" data-sfx="custom">HIGH</button>
+            <div class="stove-power-switch" role="group" aria-label="Burner Power">
+              <button type="button" class="stove-pwr-btn off-btn ${!this.stoveOn ? 'active' : ''}" id="stovePowerOffBtn" data-sfx="custom">
+                OFF
+              </button>
+              <button type="button" class="stove-pwr-btn on-btn ${this.stoveOn ? 'active' : 'needs-ignite'}" id="stovePowerOnBtn" data-sfx="custom">
+                ${this.stoveOn ? '🔥 ON' : '🔥 Turn ON'}
+              </button>
+            </div>
+          </div>
+
+          <!-- Line 2: Heat Level Controls Underneath -->
+          <div class="stove-heat-section ${!this.stoveOn ? 'is-off' : ''}" id="stoveHeatSection">
+            <div class="stove-heat-header">
+              <span>🌡️ Heat Level</span>
+              <span style="color:var(--emerald);">${cfg.targetLabel || 'Target'}</span>
+            </div>
+
+            <div class="stove-presets">
+              <button type="button" class="stove-preset-btn ${targetPreset === 'low' ? 'target-hint' : ''}" data-heat-preset="low" data-sfx="custom">
+                ❄️ LOW
+              </button>
+              <button type="button" class="stove-preset-btn ${targetPreset === 'med' ? 'target-hint' : ''}" data-heat-preset="med" data-sfx="custom">
+                🔥 MED
+              </button>
+              <button type="button" class="stove-preset-btn ${targetPreset === 'high' ? 'target-hint' : ''}" data-heat-preset="high" data-sfx="custom">
+                🌋 HIGH
+              </button>
+            </div>
+
+            <input
+              type="range"
+              min="18"
+              max="96"
+              value="${this.stoveOn ? this.targetHeatSetting : 18}"
+              class="stove-slider"
+              id="stoveHeatSlider"
+              aria-label="Adjust stove flame level"
+            />
           </div>
         </div>
 
-        <input
-          type="range"
-          min="18"
-          max="96"
-          value="${this.stoveOn ? this.targetHeatSetting : 18}"
-          class="stove-slider"
-          id="stoveHeatSlider"
-          aria-label="Adjust stove flame level"
-        />
-
-        <div class="stove-zone-badge off" id="stoveZoneBadge">⚡ OFF — Click knob to ignite first</div>
+        <div class="stove-zone-badge off" id="stoveZoneBadge">⚡ OFF — Click Turn ON first</div>
 
         ${cfg.heatGuide ? `<div class="stove-recipe-guide"><strong>📖 Recipe:</strong> ${cfg.heatGuide}</div>` : ''}
       </div>
@@ -2329,11 +2363,14 @@ export class KitchenScene extends Phaser.Scene {
 
     // Stove DOM event bindings
     document.getElementById('stoveKnobBtn')?.addEventListener('click', () => this.toggleStovePower());
+    document.getElementById('stovePowerOffBtn')?.addEventListener('click', () => this.turnOffStove());
+    document.getElementById('stovePowerOnBtn')?.addEventListener('click', () => {
+      if (!this.stoveOn) this.igniteStove();
+    });
     overlay.querySelectorAll<HTMLButtonElement>('[data-heat-preset]').forEach((btn) => {
       btn.addEventListener('click', () => {
         const p = btn.dataset.heatPreset;
-        if (p === 'off') this.turnOffStove();
-        else if (p === 'low') this.setStoveHeat(32);
+        if (p === 'low') this.setStoveHeat(32);
         else if (p === 'med') this.setStoveHeat(55);
         else if (p === 'high') this.setStoveHeat(82);
       });
