@@ -635,14 +635,14 @@ export class KitchenScene extends Phaser.Scene {
     this.rhythmGroup.add([targetRing, this.rhythmRing, hintLbl]);
     this.rhythmGroup.setVisible(false);
 
-    // 2. Live Vertical Recipe Thermometer (next to wok on stove steps)
+    // 2. Live Interactive Vertical Recipe Thermometer (clickable & draggable to set heat)
     const gx = this.isNarrowLayout ? this.workbenchCenter.x + 132 : this.scale.width * 0.778;
     const gy = this.workbenchCenter.y;
     this.heatGaugeGroup = this.add.container(gx, gy).setDepth(28);
-    const gBg = this.add.rectangle(0, 0, 46, 198, 0xfffdf7, 0.94).setStrokeStyle(1.5, 0xd5af86);
-    const trackBg = this.add.rectangle(0, 4, 20, 148, 0xede3cf).setStrokeStyle(1.5, 0xbfa982);
-    this.heatZoneRect = this.add.rectangle(0, 4, 18, 48, 0x2c9b76, 0.48).setStrokeStyle(1, 0x175743, 0.7);
-    this.heatNeedle = this.add.rectangle(0, 4, 28, 6, 0xb8522e).setStrokeStyle(1.5, 0xfffdf7);
+    const gBg = this.add.rectangle(0, 0, 48, 200, 0xfffdf7, 0.96).setStrokeStyle(1.5, 0xd5af86);
+    const trackBg = this.add.rectangle(0, 4, 22, 148, 0xede3cf).setStrokeStyle(1.5, 0xbfa982);
+    this.heatZoneRect = this.add.rectangle(0, 4, 20, 48, 0x2c9b76, 0.48).setStrokeStyle(1, 0x175743, 0.7);
+    this.heatNeedle = this.add.rectangle(0, 4, 30, 6, 0xb8522e).setStrokeStyle(1.5, 0xfffdf7);
     this.heatStatusTxt = this.add
       .text(0, -83, 'OFF', {
         fontFamily: 'Plus Jakarta Sans, sans-serif',
@@ -650,6 +650,7 @@ export class KitchenScene extends Phaser.Scene {
         fontStyle: 'bold',
         color: '#5F5044'
       })
+      .setResolution(2)
       .setOrigin(0.5);
     this.heatNumTxt = this.add
       .text(0, 88, '18°', {
@@ -658,9 +659,42 @@ export class KitchenScene extends Phaser.Scene {
         fontStyle: 'bold',
         color: '#4B2E1E'
       })
+      .setResolution(2)
       .setOrigin(0.5);
 
-    this.heatGaugeGroup.add([gBg, trackBg, this.heatZoneRect, this.heatNeedle, this.heatStatusTxt, this.heatNumTxt]);
+    const gaugeHit = this.add.zone(0, 0, 52, 204).setInteractive({ useHandCursor: true });
+    let draggingGauge = false;
+    const applyGaugePointer = (ptr: Phaser.Input.Pointer, playSound: boolean) => {
+      const cfg = this.getActivePhaseCfg();
+      if (!cfg?.flames || this.transitioning || this.dishFinished) return;
+      const localY = ptr.y - this.heatGaugeGroup.y;
+      if (localY < -73) {
+        if (this.stoveOn) this.turnOffStove();
+        else this.igniteStove();
+        return;
+      }
+      const heatVal = ((78 - localY) / 148) * 100;
+      this.setStoveHeat(heatVal, playSound);
+    };
+    gaugeHit.on('pointerover', () => gBg.setStrokeStyle(2, 0xb8522e));
+    gaugeHit.on('pointerout', () => {
+      draggingGauge = false;
+      gBg.setStrokeStyle(1.5, 0xd5af86);
+    });
+    gaugeHit.on('pointerdown', (ptr: Phaser.Input.Pointer) => {
+      draggingGauge = true;
+      applyGaugePointer(ptr, true);
+    });
+    gaugeHit.on('pointermove', (ptr: Phaser.Input.Pointer) => {
+      if (draggingGauge && ptr.isDown) {
+        applyGaugePointer(ptr, false);
+      }
+    });
+    gaugeHit.on('pointerup', () => {
+      draggingGauge = false;
+    });
+
+    this.heatGaugeGroup.add([gBg, trackBg, this.heatZoneRect, this.heatNeedle, this.heatStatusTxt, this.heatNumTxt, gaugeHit]);
     this.heatGaugeGroup.setVisible(false);
 
     // 3. Hold-to-Pour Precision Gauge (Step 4 plate/mug)
