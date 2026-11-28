@@ -222,7 +222,7 @@ export class ExploreScene extends Phaser.Scene {
       { name: 'Tinutuan', texKey: 'show-tinutuan', x: 0.82, y: 0.12, dx: -16, dy: -28 },
       { name: 'Binte Biluhuta', texKey: 'show-binte', x: 0.49, y: 0.155, dx: -10, dy: -28 },
       { name: 'Kaledo', texKey: 'show-kaledo', x: 0.25, y: 0.34, dx: -68, dy: -6 },
-      { name: 'Sinonggi', texKey: 'show-sinonggi', x: 0.68, y: 0.80, dx: 42, dy: 14 }
+      { name: 'Sinonggi', texKey: 'show-sinonggi', x: 0.63, y: 0.78, dx: 6, dy: 24 }
     ];
 
     const lineGfx = this.add.graphics();
