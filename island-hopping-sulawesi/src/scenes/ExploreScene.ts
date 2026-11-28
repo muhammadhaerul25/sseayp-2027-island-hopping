@@ -64,6 +64,14 @@ export class ExploreScene extends Phaser.Scene {
     const mapImg = this.add.image(0, 0, 'sulawesi-map');
     const fitScale = Math.min((innerW * 0.88) / mapImg.width, (innerH * 0.92) / mapImg.height);
     mapImg.setScale(fitScale);
+    mapImg.setInteractive();
+    mapImg.on('pointerdown', () => {
+      if (store.state.isMapZoomed) {
+        store.state.isMapZoomed = false;
+        sfx.zoomOut();
+        store.notify();
+      }
+    });
     this.mapBounds = { w: mapImg.displayWidth, h: mapImg.displayHeight };
     this.mapContainer.add(mapImg);
 
@@ -200,10 +208,11 @@ export class ExploreScene extends Phaser.Scene {
     this.pulseRing.setStrokeStyle(2.5, activeDish.colorNum, 0.9);
     if (this.pinDots[active]) this.mapContainer.bringToTop(this.pinDots[active]!);
 
-    const targetScale = zoomed ? 1.55 : 1;
-    const targetX = zoomed ? this.baseCenter.x - (ax + 40) * 1.15 : this.baseCenter.x;
-    const targetY = zoomed ? this.baseCenter.y - ay * 1.15 : this.baseCenter.y;
+    const targetScale = zoomed ? 1.62 : 1;
+    const targetX = zoomed ? this.baseCenter.x - (ax + 44) * 1.25 : this.baseCenter.x;
+    const targetY = zoomed ? this.baseCenter.y - ay * 1.28 : this.baseCenter.y;
 
+    this.tweens.killTweensOf(this.mapContainer);
     if (immediate) {
       this.mapContainer.setScale(targetScale);
       this.mapContainer.setPosition(targetX, targetY);
@@ -213,8 +222,8 @@ export class ExploreScene extends Phaser.Scene {
         scale: targetScale,
         x: targetX,
         y: targetY,
-        duration: 650,
-        ease: 'Cubic.easeOut'
+        duration: 620,
+        ease: 'Cubic.easeInOut'
       });
     }
   }
@@ -525,8 +534,9 @@ export class ExploreScene extends Phaser.Scene {
         const id = btn.dataset.selectDish as DishId;
         this.activeCalloutId = null;
         this.zoomedCalloutId = null;
-        store.selectDish(id, false);
-        sfx.tabSwitch();
+        store.selectDish(id, true);
+        if (store.state.isMapZoomed) sfx.zoomIn();
+        else sfx.zoomOut();
       };
     });
 

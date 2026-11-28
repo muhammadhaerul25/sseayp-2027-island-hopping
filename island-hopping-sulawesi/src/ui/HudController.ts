@@ -95,7 +95,7 @@ export class HudController {
     document.querySelectorAll<HTMLButtonElement>('#treatBadges [data-dish]').forEach((btn) => {
       btn.addEventListener('click', () => {
         const id = btn.dataset.dish as DishId;
-        store.selectDish(id, false);
+        store.selectDish(id, true);
         if (store.state.currentStage !== 1) this.navigateToStage(1);
       });
     });
