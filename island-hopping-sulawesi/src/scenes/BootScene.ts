@@ -72,6 +72,8 @@ export class BootScene extends Phaser.Scene {
     this.load.image('host-point', 'assets/kitchen/host-point.png');
     this.load.image('host-thumbs', 'assets/kitchen/host-thumbs.png');
     this.load.image('host-wave', 'assets/kitchen/host-wave.png');
+    this.load.image('host-gift', 'assets/kitchen/host-gift.png');
+    this.load.image('host-gift-cheer', 'assets/kitchen/host-gift-cheer.png');
     this.load.image('chef-guide', 'assets/kitchen/chef-guide.png');
     this.load.image('chef-happy', 'assets/kitchen/chef-happy.png');
     this.load.image('chef-cook', 'assets/kitchen/chef-cook.png');

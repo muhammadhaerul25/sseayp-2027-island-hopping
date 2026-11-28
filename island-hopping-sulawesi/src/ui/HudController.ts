@@ -115,8 +115,8 @@ export class HudController {
           }
         : {
             badge: 'Chapter 3 of 3',
-            img: 'assets/kitchen/host-thumbs.png',
-            alt: 'Sulawesi Host Celebrating',
+            img: 'assets/kitchen/host-gift.png',
+            alt: 'Sulawesi Host Presenting Gift',
             title: 'Tasting & Reward Lounge',
             sub: `Celebrate & claim your ${d.name} gift`
           };

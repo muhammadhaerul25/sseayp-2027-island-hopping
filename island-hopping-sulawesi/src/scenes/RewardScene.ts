@@ -8,6 +8,7 @@ export class RewardScene extends Phaser.Scene {
   private unsubscribe?: () => void;
   private resizeTimer?: number;
   private lastSize = { w: 0, h: 0 };
+  private giftHostPose: 'host-gift' | 'host-gift-cheer' = 'host-gift';
 
   constructor() {
     super({ key: 'RewardScene' });
@@ -104,17 +105,28 @@ export class RewardScene extends Phaser.Scene {
       overlay.innerHTML = `
         <div class="gift-finale">
           <span class="badge b-green">🎁 Journey Complete • Sulawesi Booth Gift</span>
-          <h2 style="font-family:var(--font-display); font-size:29px; color:var(--spice-brown); line-height:1.12;">
-            Congratulations! This Is Your Gift! 🎉
-          </h2>
-          ${
-            isGrandMaster
-              ? `<div class="grand-master-banner">🏆 <strong>Sulawesi Grand Culinary Master!</strong> All 4 treats unlocked!</div>`
-              : `<div class="star-stamp">Rank ${score.rank} • ${score.totalScore}/100 • ${starLabel}</div>`
-          }
-          <p style="font-size:13.2px; color:var(--text-main); max-width:540px; line-height:1.45;">
-            Thank you for exploring Sulawesi’s local food wisdom! Show this screen to your Sulawesi host to receive your authentic gift below:
-          </p>
+          <div class="reward-finale-hero">
+            <img
+              src="assets/kitchen/host-gift-cheer.png"
+              alt="Sulawesi Host Presenting Gift"
+              class="reward-host-finale-img"
+              id="finaleHostImg"
+              title="Tap me to celebrate!"
+            />
+            <div style="text-align:left; max-width:410px;">
+              <h2 style="font-family:var(--font-display); font-size:27px; color:var(--spice-brown); line-height:1.12; margin-bottom:6px;">
+                Congratulations! This Is Your Gift! 🎉
+              </h2>
+              ${
+                isGrandMaster
+                  ? `<div class="grand-master-banner">🏆 <strong>Sulawesi Grand Culinary Master!</strong> All 4 treats unlocked!</div>`
+                  : `<div class="star-stamp">Rank ${score.rank} • ${score.totalScore}/100 • ${starLabel}</div>`
+              }
+              <p style="font-size:12.5px; color:var(--text-main); line-height:1.42; margin-top:6px;">
+                Thank you for exploring Sulawesi’s culinary heritage! Show this screen to your host to receive your authentic gift:
+              </p>
+            </div>
+          </div>
 
           <div class="gift-photo-stage">
             ${giftItems
@@ -140,6 +152,17 @@ export class RewardScene extends Phaser.Scene {
           </div>
         </div>
       `;
+
+      document.getElementById('finaleHostImg')?.addEventListener('click', (e) => {
+        const el = e.currentTarget as HTMLImageElement;
+        sfx.victory();
+        el.src = el.src.includes('host-gift-cheer.png')
+          ? 'assets/kitchen/host-gift.png'
+          : 'assets/kitchen/host-gift-cheer.png';
+        el.classList.remove('pop');
+        void el.offsetWidth;
+        el.classList.add('pop');
+      });
 
       document.getElementById('nextParticipantBtn')?.addEventListener('click', () => {
         store.resetSession(false);
@@ -195,6 +218,25 @@ export class RewardScene extends Phaser.Scene {
             </ul>
           </div>
 
+          <div class="reward-host-dock" id="rewardHostDock">
+            <button type="button" class="reward-host-btn" id="rewardHostBtn" title="Tap me!">
+              <img
+                src="assets/kitchen/${this.giftHostPose}.png"
+                alt="Sulawesi Host Holding Gift"
+                class="reward-host-img"
+                id="rewardHostImg"
+              />
+            </button>
+            <div style="min-width:0; flex:1;">
+              <div style="font-size:9.5px; font-weight:800; color:var(--emerald); text-transform:uppercase; letter-spacing:0.4px;">
+                🎁 Your Sulawesi Host • Tap Avatar!
+              </div>
+              <div id="rewardHostSpeech" style="font-size:12px; font-weight:700; color:var(--spice-brown); line-height:1.35;">
+                I’ve prepared your <strong>1× ${d.name}</strong> craft souvenir! Tap “Finished! Claim Your Gift” below when ready.
+              </div>
+            </div>
+          </div>
+
           <div class="exchange-card">
             <strong>💬 Cross-Cultural Exchange Question:</strong><br/>
             ${d.exchangeQ}
@@ -212,6 +254,26 @@ export class RewardScene extends Phaser.Scene {
         </div>
       </div>
     `;
+
+    document.getElementById('rewardHostBtn')?.addEventListener('click', () => {
+      const btn = document.getElementById('rewardHostBtn');
+      const img = document.getElementById('rewardHostImg') as HTMLImageElement | null;
+      const spk = document.getElementById('rewardHostSpeech');
+      sfx.pickCorrect(1);
+      this.giftHostPose = this.giftHostPose === 'host-gift' ? 'host-gift-cheer' : 'host-gift';
+      if (img) img.src = `assets/kitchen/${this.giftHostPose}.png`;
+      if (btn) {
+        btn.classList.remove('pop');
+        void btn.offsetWidth;
+        btn.classList.add('pop');
+      }
+      if (spk) {
+        spk.innerHTML =
+          this.giftHostPose === 'host-gift-cheer'
+            ? `🎉 Amazing cooking on <strong>${d.name}</strong>! Don’t forget to grab your recipe card too!`
+            : `🎁 Ready to receive your <strong>1× ${d.rewardName}</strong>? Press Finished below!`;
+      }
+    });
 
     document.getElementById('claimFinaleBtn')?.addEventListener('click', () => {
       store.state.giftClaimedView = true;
