@@ -1201,9 +1201,12 @@ export class KitchenScene extends Phaser.Scene {
       this.toolContainer.setPosition(0, -56).setRotation(0);
 
       if (step === 3) {
-        // Spices were ground/mixed in Phase 2 — shrink them naturally into simmering flecks inside the wok/pot
+        // Kacang Disko peanuts remain crisp whole coated kernels (0.76x), while ground pastes & bruised roots steep finer (0.46x)
+        const isWholeKernel = this.dish.id === 'kacang';
         this.contentsLayer.list.forEach((child) => {
-          (child as Phaser.GameObjects.Container).setScale(0.45).setAlpha(0.55);
+          (child as Phaser.GameObjects.Container)
+            .setScale(isWholeKernel ? 0.76 : 0.46)
+            .setAlpha(isWholeKernel ? 0.92 : 0.56);
         });
       }
 
@@ -1445,7 +1448,44 @@ export class KitchenScene extends Phaser.Scene {
       liq.fillEllipse(0, ly, 146, 52);
       liq.fillStyle(0xfffdf7, 0.22);
       liq.fillEllipse(-24, ly - 10, 52, 12);
-    } else if (vessel === 'pot' || vessel === 'bowl') {
+    } else if (vessel === 'pot') {
+      // Dedicated brushed stainless-steel boiling pot (panci rebus) with side handles — distinct from ceramic serving bowls
+      this.vesselSprite.setVisible(false);
+      const py = flames ? -6 : 4;
+      // Left & right insulated loop handles
+      g.lineStyle(5, 0x3b444b, 1);
+      g.strokeRoundedRect(-102, py - 24, 24, 26, 8);
+      g.strokeRoundedRect(78, py - 24, 24, 26, 8);
+      // Brushed steel lower cylinder body
+      g.fillStyle(0x9ca5ad, 1);
+      g.fillRoundedRect(-84, py - 24, 168, 72, { tl: 6, tr: 6, bl: 32, br: 32 });
+      g.fillStyle(0xbac3cb, 0.55);
+      g.fillRoundedRect(-76, py - 18, 52, 58, { tl: 4, tr: 4, bl: 24, br: 6 });
+      g.lineStyle(3, 0x5c666e, 1);
+      g.strokeRoundedRect(-84, py - 24, 168, 72, { tl: 6, tr: 6, bl: 32, br: 32 });
+      // Metallic top rim & dark interior well
+      g.fillStyle(0xd5dde3, 1);
+      g.fillEllipse(0, py - 24, 168, 56);
+      g.lineStyle(2.5, 0x6f7982, 1);
+      g.strokeEllipse(0, py - 24, 168, 56);
+      g.fillStyle(0x3a2a1e, 0.92);
+      g.fillEllipse(0, py - 22, 148, 44);
+      if (this.cookStep >= 2 || flames) {
+        liq.fillStyle(fillColor, 0.9);
+        liq.fillEllipse(0, py - 20, 142, 40);
+        liq.fillStyle(0xfffdf7, 0.24);
+        liq.fillEllipse(-22, py - 28, 48, 10);
+      }
+    } else if (vessel === 'bowl') {
+      if (flames && this.dish.id === 'macoa') {
+        // Bain-marie double-boiler outer stainless water-bath ring beneath the tempering bowl
+        g.lineStyle(4, 0x7a848d, 1);
+        g.fillStyle(0xb0b9c2, 0.95);
+        g.fillEllipse(0, 10, 214, 78);
+        g.strokeEllipse(0, 10, 214, 78);
+        g.fillStyle(0x7fc4d8, 0.42);
+        g.fillEllipse(0, 6, 194, 66);
+      }
       this.vesselSprite.setTexture('eq-bowl').setVisible(true).setPosition(0, flames ? -6 : 6);
       this.vesselSprite.setScale(228 / (this.vesselSprite.width || 411));
       const ly = flames ? -14 : -2;
@@ -1567,6 +1607,20 @@ export class KitchenScene extends Phaser.Scene {
       g.lineStyle(1, 0xb0a090, 0.7);
       g.lineBetween(-14, 8, 14, 8);
       g.lineBetween(0, -6, 0, 22);
+    } else if (tool === 'ladle') {
+      // Dedicated stainless-steel soup ladle (centong kuah) holding broth/drink from step4
+      g.fillStyle(0x3a2618, 1);
+      g.fillRoundedRect(-4, -46, 8, 16, 4);
+      g.fillStyle(0xa8b2ba, 1);
+      g.fillRoundedRect(-2.5, -32, 5, 32, 2);
+      g.fillStyle(0xcbd3da, 1);
+      g.fillEllipse(0, 12, 34, 24);
+      g.lineStyle(2.5, 0x6e7880, 1);
+      g.strokeEllipse(0, 12, 34, 24);
+      g.fillStyle(this.dish.step4.fillColor, 0.92);
+      g.fillEllipse(0, 11, 26, 16);
+      g.fillStyle(0xfffdf7, 0.26);
+      g.fillEllipse(-5, 8, 10, 4);
     } else {
       g.fillStyle(0x6b4310, 1);
       g.fillRoundedRect(-5, -42, 10, 44, 5);
