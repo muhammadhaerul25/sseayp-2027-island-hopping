@@ -27,11 +27,20 @@ export interface CookingPhaseDef {
   doneSub: string;
 }
 
+export interface DishCallout {
+  id: string;
+  label: string;
+  desc: string;
+  dot: { x: number; y: number }; // % inside dish image box (0..100)
+  pill: { x: number; y: number; align: 'left' | 'right' }; // % inside showcase box
+}
+
 export interface DishConfig {
   id: DishId;
   category: string;
   name: string;
   taste: string;
+  motionType: 'steam' | 'crunch' | 'shimmer';
   rewardName: string;
   origin: string;
   pinLabel: string;
@@ -47,6 +56,7 @@ export interface DishConfig {
   allergen: string;
   hasWarningAllergen: boolean;
   exchangeQ: string;
+  callouts: DishCallout[];
   ingredients: IngredientDef[];
   stepsLabel: [string, string, string, string];
   step2: CookingPhaseDef;
@@ -60,6 +70,7 @@ export const DISHES: Record<DishId, DishConfig> = {
     category: 'Main Dish',
     name: 'Coto Makassar',
     taste: 'Savory • Nutty • Hearty',
+    motionType: 'steam',
     rewardName: 'Coto Makassar (Small-Batch Craft Pack)',
     origin: 'Makassar, South Sulawesi',
     pinLabel: '🥣 Coto Makassar',
@@ -71,13 +82,50 @@ export const DISHES: Record<DishId, DishConfig> = {
     iconKey: 'dish-coto',
     iconPath: 'assets/coto-makassar.png',
     story:
-      'A rich beef broth built on Indonesia’s White Spice Paste (Bumbu Dasar Putih) and thickened with roasted peanuts—crafted in small batches by local Makassar makers as authentic soup.',
+      'Rich beef broth built on Indonesia’s White Spice Paste and thickened with roasted peanuts—crafted in small batches by Makassar makers.',
     themeLink:
       'Zero-Waste & Food Security: Uses nose-to-tail beef cuts paired with Burasa & Ketupat wrapped in biodegradable banana or coconut leaves.',
     allergen: '⚠️ Allergen Alert: Contains Peanuts (Coconut if paired with Burasa) • Halal (Beef)',
     hasWarningAllergen: true,
     exchangeQ:
       '“Does your home country have a rich soup thickened with nuts or seeds, or rice wrapped in leaves?”',
+    callouts: [
+      {
+        id: 'shallots',
+        label: 'Fried Shallots & Scallion',
+        desc: 'Crispy golden shallots and fresh green scallions add bright crunch and aroma over the hot broth.',
+        dot: { x: 50, y: 25 },
+        pill: { x: 4, y: 15, align: 'left' }
+      },
+      {
+        id: 'lime',
+        label: 'Fresh Lime Wedge',
+        desc: 'A quick squeeze of citrusy lime lifts the deep savory beef & roasted peanut richness.',
+        dot: { x: 61, y: 21 },
+        pill: { x: 96, y: 16, align: 'right' }
+      },
+      {
+        id: 'broth',
+        label: 'Nutty Peanut Beef Broth',
+        desc: 'Simmered with candlenut, lemongrass, and roasted peanuts for natural creamy body—zero dairy!',
+        dot: { x: 41, y: 45 },
+        pill: { x: 3, y: 48, align: 'left' }
+      },
+      {
+        id: 'burasa',
+        label: 'Burasa (Banana Leaf)',
+        desc: 'Soft coconut-milk rice cakes wrapped in biodegradable banana leaves—zero plastic waste.',
+        dot: { x: 18, y: 70 },
+        pill: { x: 4, y: 84, align: 'left' }
+      },
+      {
+        id: 'ketupat',
+        label: 'Ketupat (Palm Leaf)',
+        desc: 'Traditional woven coconut-leaf rice parcels dipped straight into hot Coto broth.',
+        dot: { x: 84, y: 66 },
+        pill: { x: 96, y: 84, align: 'right' }
+      }
+    ],
     ingredients: [
       { id: 'shallot', name: 'Shallots', role: 'Aromatic base', ok: true, texKey: 'ing-shallot', imgPath: 'assets/spices/shallot.png' },
       { id: 'garlic', name: 'Garlic', role: 'Savory umami', ok: true, texKey: 'ing-garlic', imgPath: 'assets/spices/garlic.png' },
@@ -137,6 +185,7 @@ export const DISHES: Record<DishId, DishConfig> = {
     category: 'Traditional Drink',
     name: 'Sarabba',
     taste: 'Warm • Spiced • Caramel',
+    motionType: 'steam',
     rewardName: 'Sarabba (Warm Spiced Ginger Sachet)',
     origin: 'Gowa–Makassar, South Sulawesi',
     pinLabel: '☕ Sarabba',
@@ -148,13 +197,43 @@ export const DISHES: Record<DishId, DishConfig> = {
     iconKey: 'dish-sarabba',
     iconPath: 'assets/sarabba-instant.png',
     story:
-      'Originated in the 17th-century Gowa–Tallo Sultanate, Sarabba is brewed from bruised fresh ginger, unrefined palm sugar (gula aren), and warming spices.',
+      'Originated in the 17th-century Gowa–Tallo Sultanate, Sarabba brews bruised fresh ginger, palm sugar, and coastal spices.',
     themeLink:
       'Local Wellness & Food Diversity: Connects to Indonesia’s Jamu heritage using coastal spices and palm sugar.',
     allergen: '✓ Nut-Free • Halal (Check coconut/creamer sachet label)',
     hasWarningAllergen: false,
     exchangeQ:
       '“What traditional warm ginger or spiced evening drink is popular in your country?”',
+    callouts: [
+      {
+        id: 'brew',
+        label: 'Spiced Coconut Brew',
+        desc: 'Silky coconut milk mellows the fiery ginger kick into a soothing evening drink.',
+        dot: { x: 47, y: 31 },
+        pill: { x: 4, y: 18, align: 'left' }
+      },
+      {
+        id: 'cinnamon',
+        label: 'Cinnamon & Lemongrass',
+        desc: 'Steeped whole in the mug for citrusy brightness and cozy spice warmth.',
+        dot: { x: 68, y: 18 },
+        pill: { x: 96, y: 18, align: 'right' }
+      },
+      {
+        id: 'ginger',
+        label: 'Fresh Bruised Ginger',
+        desc: 'Crushed fresh ginger releases warming gingerols—cherished in Makassar night stalls.',
+        dot: { x: 18, y: 74 },
+        pill: { x: 4, y: 84, align: 'left' }
+      },
+      {
+        id: 'gulaaren',
+        label: 'Gula Aren (Palm Sugar)',
+        desc: 'Unrefined local palm sugar cubes melt into deep caramel notes instead of white sugar.',
+        dot: { x: 78, y: 80 },
+        pill: { x: 96, y: 84, align: 'right' }
+      }
+    ],
     ingredients: [
       { id: 'ginger', name: 'Fresh Ginger', role: 'Warming zing', ok: true, texKey: 'ing-ginger' },
       { id: 'palmsugar', name: 'Gula Aren', role: 'Caramel depth', ok: true, texKey: 'ing-palmsugar' },
@@ -214,6 +293,7 @@ export const DISHES: Record<DishId, DishConfig> = {
     category: 'Crunchy Snack',
     name: 'Kacang Disko',
     taste: 'Crunchy • Garlic • Mild Chili',
+    motionType: 'crunch',
     rewardName: 'Kacang Disko (Crispy Spiced Peanut Pack)',
     origin: 'Makassar, South Sulawesi',
     pinLabel: '🥜 Kacang Disko',
@@ -225,13 +305,43 @@ export const DISHES: Record<DishId, DishConfig> = {
     iconKey: 'dish-kacang',
     iconPath: 'assets/kacang-disko.png',
     story:
-      'Born in Makassar’s historic old-town heritage (popularized along Jalan Sulawesi since 1977), Kacang Disko coats whole crunchy peanuts in savory garlic-chili batter before frying golden.',
+      'Born along Makassar’s Jalan Sulawesi since 1977, Kacang Disko coats whole peanuts in savory garlic-chili batter and fries them crisp.',
     themeLink:
       'Value-Added Local Crops: Turns local peanuts and spices into crisp community artisan snacks.',
     allergen: '⚠️ Allergen Alert: Contains Peanuts & Wheat/Gluten • Halal',
     hasWarningAllergen: true,
     exchangeQ:
       '“What crunchy spiced nut or bean snack do people share with friends in your country?”',
+    callouts: [
+      {
+        id: 'garlicchips',
+        label: 'Fried Garlic Slices',
+        desc: 'Thin, crispy fried garlic chips tossed through the basket for savory aroma in every bite.',
+        dot: { x: 48, y: 12 },
+        pill: { x: 4, y: 16, align: 'left' }
+      },
+      {
+        id: 'batter',
+        label: 'Spiced Crispy Shell',
+        desc: 'Crunchy seasoned flour crust toasted at high heat so the peanut stays light, never oily.',
+        dot: { x: 54, y: 40 },
+        pill: { x: 96, y: 18, align: 'right' }
+      },
+      {
+        id: 'chili',
+        label: 'Red Chili Kick',
+        desc: 'Blended red chili adds a warm, gentle spice heat balanced with natural peanut sweetness.',
+        dot: { x: 18, y: 88 },
+        pill: { x: 4, y: 84, align: 'left' }
+      },
+      {
+        id: 'peanuts',
+        label: 'Whole Sulawesi Peanuts',
+        desc: 'Plump local peanuts stay crunchy inside the golden shell—a favorite Makassar souvenir.',
+        dot: { x: 82, y: 85 },
+        pill: { x: 96, y: 84, align: 'right' }
+      }
+    ],
     ingredients: [
       { id: 'peanuts', name: 'Whole Peanuts', role: 'Crunchy core', ok: true, texKey: 'ing-peanuts', imgPath: 'assets/spices/peanuts.png' },
       { id: 'garlic', name: 'Garlic', role: 'Savory punch', ok: true, texKey: 'ing-garlic', imgPath: 'assets/spices/garlic.png' },
@@ -291,6 +401,7 @@ export const DISHES: Record<DishId, DishConfig> = {
     category: 'Local Dessert',
     name: 'Coklat Macoa',
     taste: 'Velvety • Fruity Cacao',
+    motionType: 'shimmer',
     rewardName: 'Coklat Macoa (Sulawesi Artisan Cacao Bar)',
     origin: 'Polewali Mandar, West Sulawesi',
     pinLabel: '🍫 Coklat Macoa',
@@ -302,13 +413,43 @@ export const DISHES: Record<DishId, DishConfig> = {
     iconKey: 'dish-macoa',
     iconPath: 'assets/coklat-macoa.png',
     story:
-      'Crafted in Wonomulyo, Polewali Mandar, West Sulawesi—turning single-origin Mandar cacao (“Macoa”) harvested by local farming families into silky artisan chocolate from pod to bar.',
+      'Crafted in Polewali Mandar, West Sulawesi—turning single-origin Mandar cacao (“Macoa”) by local farming families into silky chocolate.',
     themeLink:
       'Farmer Empowerment: Keeping cacao value inside Sulawesi villages builds sustainable livelihoods.',
     allergen: '✓ Halal • Nut-Free Recipe (Check label for Milk/Dairy trace)',
     hasWarningAllergen: false,
     exchangeQ:
       '“Did you know Sulawesi grows most of Indonesia’s cacao? What local sweet treat is famous in your country?”',
+    callouts: [
+      {
+        id: 'temperedbar',
+        label: 'Mirror-Tempered Cacao',
+        desc: 'Slow low-heat tempering aligns cocoa butter crystals for velvety melt and crisp snap.',
+        dot: { x: 27, y: 46 },
+        pill: { x: 4, y: 18, align: 'left' }
+      },
+      {
+        id: 'craftwrap',
+        label: 'Mandar Craft Foil Wrap',
+        desc: 'Hand-packed in Wonomulyo so farmers earn value from finished chocolate, not raw beans alone.',
+        dot: { x: 56, y: 19 },
+        pill: { x: 96, y: 16, align: 'right' }
+      },
+      {
+        id: 'cacaopod',
+        label: 'Fresh Mandar Cacao Pod',
+        desc: 'White tropical cacao pulp naturally ferments the seeds, unlocking bright fruity cacao notes.',
+        dot: { x: 72, y: 58 },
+        pill: { x: 96, y: 52, align: 'right' }
+      },
+      {
+        id: 'beans',
+        label: 'Single-Origin Beans',
+        desc: 'Sulawesi produces most of Indonesia’s cacao—gently roasted to preserve natural aroma.',
+        dot: { x: 84, y: 86 },
+        pill: { x: 96, y: 88, align: 'right' }
+      }
+    ],
     ingredients: [
       { id: 'cacaobean', name: 'Sulawesi Cacao', role: 'Rich cocoa core', ok: true, texKey: 'ing-cacaobean' },
       { id: 'sugar', name: 'Cane Sugar', role: 'Balanced sweet', ok: true, texKey: 'ing-sugar' },

@@ -14,6 +14,8 @@ export class ExploreScene extends Phaser.Scene {
   private unsubscribe?: () => void;
   private resizeTimer?: number;
   private lastSize = { w: 0, h: 0 };
+  private activeCalloutId: string | null = null;
+  private anatomyObserver?: ResizeObserver;
 
   constructor() {
     super({ key: 'ExploreScene' });
@@ -117,6 +119,10 @@ export class ExploreScene extends Phaser.Scene {
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       this.scale.off('resize', onResize);
       if (this.resizeTimer) window.clearTimeout(this.resizeTimer);
+      if (this.anatomyObserver) {
+        this.anatomyObserver.disconnect();
+        this.anatomyObserver = undefined;
+      }
       if (this.unsubscribe) this.unsubscribe();
     });
   }
@@ -234,6 +240,28 @@ export class ExploreScene extends Phaser.Scene {
     const d = store.getDish();
     const okIngredients = d.ingredients.filter((i) => i.ok);
 
+    if (!this.activeCalloutId || !d.callouts.some((c) => c.id === this.activeCalloutId)) {
+      this.activeCalloutId = d.callouts[0]?.id || null;
+    }
+    const activeCallout = d.callouts.find((c) => c.id === this.activeCalloutId) || d.callouts[0];
+
+    const fxHtml =
+      d.motionType === 'steam'
+        ? `<div class="dish-steam-layer">
+             <span class="steam-curl" style="left:41%; top:20%; animation-delay:0s;"></span>
+             <span class="steam-curl" style="left:48%; top:14%; animation-delay:0.6s;"></span>
+             <span class="steam-curl" style="left:55%; top:22%; animation-delay:1.25s;"></span>
+             <span class="steam-curl" style="left:45%; top:10%; animation-delay:1.85s;"></span>
+           </div>`
+        : d.motionType === 'crunch'
+        ? `<span class="dish-sparkle" style="left:36%; top:22%; animation-delay:0s;"></span>
+           <span class="dish-sparkle" style="left:61%; top:26%; animation-delay:0.55s;"></span>
+           <span class="dish-sparkle" style="left:44%; top:64%; animation-delay:1.1s;"></span>
+           <span class="dish-sparkle" style="left:64%; top:68%; animation-delay:1.6s;"></span>`
+        : `<div class="dish-sheen-overlay"></div>
+           <span class="dish-sparkle" style="left:38%; top:34%; animation-delay:0.2s;"></span>
+           <span class="dish-sparkle" style="left:58%; top:56%; animation-delay:0.95s;"></span>`;
+
     overlay.innerHTML = `
       <div class="map-overlay-controls">
         <span class="badge b-green">Sulawesi Origins</span>
@@ -252,7 +280,7 @@ export class ExploreScene extends Phaser.Scene {
               <div class="pick-icon"><img src="${item.iconPath}" alt="${item.name}"/></div>
               <div>
                 <div style="font-size:9.5px; font-weight:800; color:var(--emerald); text-transform:uppercase;">${item.category}</div>
-                <div style="font-family:var(--font-display); font-size:14.5px; font-weight:800; color:var(--spice-brown); line-height:1.15;">${item.name}</div>
+                <div style="font-family:var(--font-display); font-size:14px; font-weight:800; color:var(--spice-brown); line-height:1.15;">${item.name}</div>
               </div>
             </button>
           `
@@ -261,30 +289,64 @@ export class ExploreScene extends Phaser.Scene {
         </div>
 
         <div class="story-panel">
-          <div class="story-hero">
-            <div class="story-food-img"><img src="${d.iconPath}" alt="${d.name}"/></div>
-            <div>
+          <div class="story-header-compact">
+            <div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center; justify-content:space-between;">
               <div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center;">
+                <h2 style="font-family:var(--font-display); font-size:21px; color:var(--spice-brown); line-height:1.1;">${d.name}</h2>
                 <span class="badge ${d.badgeClass}">${d.category}</span>
                 <span class="taste-tag">${d.taste}</span>
               </div>
-              <h2 style="font-family:var(--font-display); font-size:21px; color:var(--spice-brown); margin-top:4px; line-height:1.12;">${d.name}</h2>
-              <p style="font-size:12px; line-height:1.42; color:var(--text-main); margin-top:4px;">${d.story}</p>
+              <span style="font-size:10px; font-weight:700; color:var(--terracotta);">👆 Tap labels to inspect dish</span>
             </div>
+            <p style="font-size:11.6px; line-height:1.38; color:var(--text-main);">${d.story}</p>
           </div>
 
-          <div>
-            <div style="font-size:10px; font-weight:800; text-transform:uppercase; color:var(--text-muted); margin-bottom:5px;">
-              📜 Key Recipe Card Ingredients (${okIngredients.length})
+          <div class="dish-anatomy-stage" id="dishAnatomyStage">
+            <svg class="anatomy-lines-svg" id="anatomyLinesSvg"></svg>
+            ${fxHtml}
+            <div class="dish-img-wrap motion-${d.motionType}" id="dishHeroImgWrap" title="Tap dish!">
+              <img src="${d.iconPath}" alt="${d.name}" id="dishHeroImg"/>
+              ${d.callouts
+                .map(
+                  (c) => `
+                <button
+                  class="anatomy-dot ${c.id === activeCallout?.id ? 'active' : ''}"
+                  data-callout-dot="${c.id}"
+                  style="left:${c.dot.x}%; top:${c.dot.y}%;"
+                  aria-label="${c.label}"
+                ></button>
+              `
+                )
+                .join('')}
             </div>
+
+            ${d.callouts
+              .map(
+                (c) => `
+              <button
+                class="anatomy-pill ${c.id === activeCallout?.id ? 'active' : ''}"
+                data-callout-pill="${c.id}"
+                data-align="${c.pill.align}"
+                style="left:${c.pill.x}%; top:${c.pill.y}%; margin-left:${c.pill.align === 'right' ? '-1px' : '0'}; transform: translate(${c.pill.align === 'right' ? '-100%' : '0%'}, -50%);"
+              >
+                ${c.label}
+              </button>
+            `
+              )
+              .join('')}
+          </div>
+
+          <div class="anatomy-detail-box" id="anatomyDetailBox">
+            <strong>🔍 ${activeCallout?.label}:</strong> ${activeCallout?.desc}
+          </div>
+
+          <div style="display:flex; flex-direction:column; gap:5px;">
             <div class="ing-chip-list">
               ${okIngredients.map((i) => `<span class="ing-chip">${i.name}</span>`).join('')}
             </div>
-          </div>
-
-          <div style="display:flex; flex-direction:column; gap:6px;">
-            <div class="wisdom-line">🌱 <strong>Food Wisdom:</strong> ${d.themeLink}</div>
-            <div class="feedback-box ${d.hasWarningAllergen ? 'error' : 'success'}">${d.allergen}</div>
+            <div class="feedback-box ${d.hasWarningAllergen ? 'error' : 'success'}" style="padding:5px 10px; font-size:11px;">
+              ${d.allergen}
+            </div>
           </div>
 
           <button class="primary-btn" id="enterKitchenBtn" style="width:100%;">
@@ -294,9 +356,69 @@ export class ExploreScene extends Phaser.Scene {
       </div>
     `;
 
+    const selectCallout = (cid: string, playAudio = true) => {
+      this.activeCalloutId = cid;
+      const found = d.callouts.find((c) => c.id === cid);
+      if (!found) return;
+      if (playAudio) sfx.tone(680, 0.05, 'sine', 0.05);
+
+      overlay.querySelectorAll<HTMLElement>('[data-callout-dot]').forEach((el) => {
+        el.classList.toggle('active', el.dataset.calloutDot === cid);
+      });
+      overlay.querySelectorAll<HTMLElement>('[data-callout-pill]').forEach((el) => {
+        el.classList.toggle('active', el.dataset.calloutPill === cid);
+      });
+      const detail = document.getElementById('anatomyDetailBox');
+      if (detail) {
+        detail.innerHTML = `<strong>🔍 ${found.label}:</strong> ${found.desc}`;
+      }
+      this.drawAnatomyLines(cid);
+    };
+
+    overlay.querySelectorAll<HTMLElement>('[data-callout-dot]').forEach((el) => {
+      const cid = el.dataset.calloutDot!;
+      el.addEventListener('mouseenter', () => selectCallout(cid, false));
+      el.addEventListener('click', () => selectCallout(cid, true));
+    });
+    overlay.querySelectorAll<HTMLElement>('[data-callout-pill]').forEach((el) => {
+      const cid = el.dataset.calloutPill!;
+      el.addEventListener('mouseenter', () => selectCallout(cid, false));
+      el.addEventListener('click', () => selectCallout(cid, true));
+    });
+
+    const heroWrap = document.getElementById('dishHeroImgWrap');
+    const heroImg = document.getElementById('dishHeroImg') as HTMLImageElement | null;
+    if (heroWrap) {
+      heroWrap.addEventListener('click', () => {
+        sfx.tone(590, 0.07, 'triangle', 0.06);
+        heroWrap.classList.add('pop-tap');
+        setTimeout(() => heroWrap.classList.remove('pop-tap'), 180);
+        // Cycle to next part callout when tapping the dish
+        const idx = d.callouts.findIndex((c) => c.id === this.activeCalloutId);
+        const next = d.callouts[(idx + 1) % d.callouts.length];
+        if (next) selectCallout(next.id, false);
+      });
+    }
+
+    const redrawNow = () => this.drawAnatomyLines(this.activeCalloutId);
+    if (heroImg && !heroImg.complete) {
+      heroImg.addEventListener('load', redrawNow, { once: true });
+    }
+    if (this.anatomyObserver) this.anatomyObserver.disconnect();
+    const anatomyStage = document.getElementById('dishAnatomyStage');
+    if (anatomyStage && typeof ResizeObserver !== 'undefined') {
+      this.anatomyObserver = new ResizeObserver(() => redrawNow());
+      this.anatomyObserver.observe(anatomyStage);
+      if (heroWrap) this.anatomyObserver.observe(heroWrap);
+    }
+    requestAnimationFrame(redrawNow);
+    setTimeout(redrawNow, 120);
+    setTimeout(redrawNow, 380);
+
     overlay.querySelectorAll<HTMLButtonElement>('[data-select-dish]').forEach((btn) => {
       btn.onclick = () => {
         const id = btn.dataset.selectDish as DishId;
+        this.activeCalloutId = null;
         store.selectDish(id, false);
         sfx.tone(520, 0.07);
       };
@@ -317,5 +439,40 @@ export class ExploreScene extends Phaser.Scene {
         window.dispatchEvent(new CustomEvent('sulawesi:navigate', { detail: { stage: 2 } }));
       };
     }
+  }
+
+  private drawAnatomyLines(activeId: string | null): void {
+    const stage = document.getElementById('dishAnatomyStage');
+    const svg = document.getElementById('anatomyLinesSvg');
+    if (!stage || !svg) return;
+
+    const sr = stage.getBoundingClientRect();
+    if (sr.width === 0 || sr.height === 0) return;
+
+    svg.setAttribute('viewBox', `0 0 ${sr.width.toFixed(1)} ${sr.height.toFixed(1)}`);
+
+    let paths = '';
+    stage.querySelectorAll<HTMLElement>('[data-callout-dot]').forEach((dotEl) => {
+      const cid = dotEl.dataset.calloutDot!;
+      const pillEl = stage.querySelector<HTMLElement>(`[data-callout-pill="${cid}"]`);
+      if (!pillEl) return;
+
+      const dr = dotEl.getBoundingClientRect();
+      const pr = pillEl.getBoundingClientRect();
+
+      const dx = dr.left + dr.width / 2 - sr.left;
+      const dy = dr.top + dr.height / 2 - sr.top;
+
+      const isRight = pillEl.dataset.align === 'right';
+      const px = (isRight ? pr.left : pr.right) - sr.left;
+      const py = pr.top + pr.height / 2 - sr.top;
+
+      // Crisp elbow bend from pill edge toward dish dot
+      const elbowX = px + (isRight ? -12 : 12);
+      const isActive = cid === activeId;
+      paths += `<polyline class="anatomy-line ${isActive ? 'active' : ''}" points="${px.toFixed(1)},${py.toFixed(1)} ${elbowX.toFixed(1)},${py.toFixed(1)} ${dx.toFixed(1)},${dy.toFixed(1)}" />`;
+    });
+
+    svg.innerHTML = paths;
   }
 }
