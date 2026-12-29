@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Install Windows Offline App — Dis(h)cover Indonesia: Island Hopping Nusantara</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23123B5D'/%3E%3Cpath d='M16 36c0 9 7.2 15 16 15s16-6 16-15H16z' fill='%23D71920'/%3E%3Cpath d='M20 38c3 5 10 8 18 6' stroke='%23D9A441' stroke-width='4' fill='none' stroke-linecap='round'/%3E%3C/svg%3E" />
+  <style>
+    :root {
+      --navy-dark: #0B2740;
+      --navy: #123B5D;
+      --emerald: #175743;
+      --emerald-dark: #0F3D2E;
+      --crimson: #D71920;
+      --terracotta: #B8522E;
+      --gold: #D9A441;
+      --gold-light: #F7C957;
+      --cream: #F8F5EE;
+      --card: #FFFDF7;
+      --border: #E2D3B7;
+      --text: #2A2018;
+      --muted: #5F5044;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      background: radial-gradient(circle at top right, #EEF4F9 0%, var(--cream) 48%, #F3E9D4 100%);
+      color: var(--text);
+      line-height: 1.55;
+      min-height: 100vh;
+    }
+    .topbar {
+      background: linear-gradient(135deg, var(--navy-dark) 0%, var(--navy) 70%, #174973 100%);
+      color: #FFFFFF;
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      box-shadow: 0 6px 20px rgba(11, 39, 64, 0.22);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: inherit;
+    }
+    .brand-logo {
+      background: #FFFFFF;
+      border-radius: 10px;
+      padding: 4px 8px;
+      display: flex;
+      align-items: center;
+    }
+    .brand-logo img { height: 28px; width: auto; display: block; }
+    .brand-text span {
+      display: block;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.9px;
+      color: var(--gold-light);
+      text-transform: uppercase;
+    }
+    .brand-text strong {
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: 0.2px;
+    }
+    .top-actions { display: flex; gap: 10px; align-items: center; }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 13.5px;
+      text-decoration: none;
+      cursor: pointer;
+      border: 1.5px solid transparent;
+      transition: transform 0.16s ease, box-shadow 0.16s ease, filter 0.16s ease;
+    }
+    .btn:hover { transform: translateY(-1px); }
+    .btn-ghost {
+      background: rgba(255, 255, 255, 0.12);
+      color: #FFFFFF;
+      border-color: rgba(255, 255, 255, 0.28);
+    }
+    .btn-ghost:hover { background: rgba(255, 255, 255, 0.22); }
+    .btn-primary {
+      background: linear-gradient(180deg, #E32027 0%, var(--crimson) 100%);
+      color: #FFFFFF;
+      box-shadow: 0 5px 16px rgba(215, 25, 32, 0.34);
+    }
+    .btn-primary:hover { filter: brightness(1.06); box-shadow: 0 8px 22px rgba(215, 25, 32, 0.44); }
+    .btn-emerald {
+      background: linear-gradient(180deg, #1E6D55 0%, var(--emerald) 100%);
+      color: #FFFFFF;
+      box-shadow: 0 5px 16px rgba(23, 87, 67, 0.28);
+    }
+    .btn-outline {
+      background: var(--card);
+      color: var(--navy);
+      border-color: var(--border);
+    }
+
+    .container {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 32px 20px 64px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .hero {
+      background: var(--card);
+      border: 2px solid var(--border);
+      border-top: 5px solid var(--navy);
+      border-radius: 22px;
+      padding: 30px 32px;
+      box-shadow: 0 14px 36px rgba(18, 59, 93, 0.08);
+      display: grid;
+      grid-template-columns: 1.35fr 0.85fr;
+      gap: 24px;
+      align-items: center;
+    }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #FEF3D0;
+      color: #8A5800;
+      border: 1px solid #E5B94C;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+    .hero h1 {
+      font-family: Georgia, 'Playfair Display', serif;
+      font-size: clamp(25px, 3.2vw, 34px);
+      color: var(--navy);
+      line-height: 1.18;
+      margin-bottom: 10px;
+    }
+    .hero p {
+      color: var(--muted);
+      font-size: 14.5px;
+      margin-bottom: 20px;
+    }
+    .hero-cta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+    .hero-meta {
+      margin-top: 12px;
+      font-size: 12px;
+      color: var(--muted);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .hero-meta span {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-weight: 600;
+    }
+    .hero-preview {
+      background: linear-gradient(145deg, #F6ECD6 0%, #EFE1C2 100%);
+      border: 1.5px solid #DECAA7;
+      border-radius: 16px;
+      padding: 14px;
+      text-align: center;
+    }
+    .hero-preview img {
+      width: 100%;
+      border-radius: 10px;
+      display: block;
+      margin-bottom: 10px;
+      box-shadow: 0 8px 20px rgba(42, 32, 24, 0.14);
+    }
+    .hero-preview-caption {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--navy);
+    }
+
+    .specs-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .spec-card {
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 16px;
+    }
+    .spec-label {
+      font-size: 10.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--terracotta);
+      margin-bottom: 3px;
+    }
+    .spec-val {
+      font-size: 14.5px;
+      font-weight: 800;
+      color: var(--navy);
+    }
+    .spec-sub {
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .section-card {
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      border-radius: 20px;
+      padding: 26px 28px;
+      box-shadow: 0 10px 26px rgba(18, 59, 93, 0.06);
+    }
+    .section-title {
+      font-family: Georgia, 'Playfair Display', serif;
+      font-size: 23px;
+      color: var(--navy);
+      margin-bottom: 6px;
+    }
+    .section-sub {
+      font-size: 13.5px;
+      color: var(--muted);
+      margin-bottom: 20px;
+    }
+
+    .steps-list {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .step-item {
+      display: grid;
+      grid-template-columns: 44px 1fr;
+      gap: 14px;
+      align-items: flex-start;
+      background: #FAF5E8;
+      border: 1.5px solid #E5D4B3;
+      border-radius: 15px;
+      padding: 16px 18px;
+    }
+    .step-num {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: var(--navy);
+      color: var(--gold-light);
+      font-weight: 900;
+      font-size: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 2px solid var(--gold);
+      flex-shrink: 0;
+    }
+    .step-content h3 {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--navy);
+      margin-bottom: 4px;
+    }
+    .step-content p {
+      font-size: 13.5px;
+      color: var(--text);
+      margin-bottom: 8px;
+    }
+    .step-content p:last-child { margin-bottom: 0; }
+
+    .smartscreen-mock {
+      background: #0067B8;
+      color: #FFFFFF;
+      border-radius: 12px;
+      padding: 16px 18px;
+      margin-top: 10px;
+      max-width: 520px;
+      box-shadow: 0 8px 20px rgba(0, 103, 184, 0.28);
+    }
+    .smartscreen-mock strong {
+      display: block;
+      font-size: 15px;
+      margin-bottom: 4px;
+    }
+    .smartscreen-mock p {
+      font-size: 12.2px;
+      color: rgba(255, 255, 255, 0.9);
+      margin-bottom: 10px;
+    }
+    .smartscreen-actions {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .ss-link {
+      font-size: 12px;
+      font-weight: 700;
+      text-decoration: underline;
+      color: #FFFDF7;
+      background: rgba(255, 255, 255, 0.16);
+      padding: 4px 10px;
+      border-radius: 6px;
+    }
+    .ss-btn {
+      font-size: 12px;
+      font-weight: 800;
+      background: #FFFFFF;
+      color: #005A9E;
+      padding: 5px 14px;
+      border-radius: 4px;
+    }
+    .ss-arrow {
+      font-weight: 900;
+      color: var(--gold-light);
+    }
+
+    .kbd {
+      display: inline-block;
+      background: #FFFFFF;
+      border: 1.5px solid #CBB994;
+      border-bottom-width: 3px;
+      border-radius: 6px;
+      padding: 1px 7px;
+      font-family: Consolas, monospace;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--navy);
+    }
+
+    .shortcut-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 8px;
+    }
+    .shortcut-box {
+      background: #FAF5E8;
+      border: 1px solid #E5D4B3;
+      border-radius: 12px;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .faq-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+    .faq-box {
+      background: #FAF5E8;
+      border: 1px solid #E5D4B3;
+      border-radius: 14px;
+      padding: 15px 16px;
+    }
+    .faq-box h4 {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--emerald-dark);
+      margin-bottom: 5px;
+    }
+    .faq-box p {
+      font-size: 12.8px;
+      color: var(--muted);
+    }
+
+    code, pre {
+      font-family: Consolas, 'Courier New', monospace;
+    }
+    .code-block {
+      background: #0F2336;
+      color: #E8F1F8;
+      border-radius: 12px;
+      padding: 14px 16px;
+      font-size: 12.5px;
+      overflow-x: auto;
+      line-height: 1.65;
+      margin-top: 10px;
+    }
+    .code-comment { color: #8AB4D8; }
+
+    footer {
+      text-align: center;
+      font-size: 12.5px;
+      color: var(--muted);
+      padding-top: 6px;
+    }
+
+    @media (max-width: 780px) {
+      .hero { grid-template-columns: 1fr; padding: 22px 20px; }
+      .specs-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .shortcut-grid, .faq-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <a href="./" class="brand">
+      <span class="brand-logo">
+        <img src="assets/shared/brand/garuda50-mark.png" alt="Garuda 50 Logo" />
+      </span>
+      <div class="brand-text">
+        <span>GARUDA 50 • 50th SSEAYP 2027</span>
+        <strong>Dis(h)cover Indonesia — Windows Offline App</strong>
+      </div>
+    </a>
+    <div class="top-actions">
+      <a href="./" class="btn btn-ghost">← Play Web Version</a>
+      <a href="https://github.com/muhammadhaerul25/sseayp-2027-island-hopping/releases/latest/download/Island-Hopping-Nusantara-Offline.exe" class="btn btn-primary" download>
+        ⬇ Download .exe (Windows)
+      </a>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div>
+        <div class="eyebrow">💻 100% Offline Booth Edition • Windows 10 / 11</div>
+        <h1>Install &amp; Run Dis(h)cover Indonesia on Windows</h1>
+        <p>
+          Designed for <strong>zero-internet environments</strong> onboard <em>MS Nippon Maru</em> and exhibition booths.
+          Everything — all 5 islands, 18 authentic Indonesian dishes (illustrated + real photos), interactive cooking kitchen, and traditional music — is bundled in one portable Windows app.
+        </p>
+        <div class="hero-cta">
+          <a href="https://github.com/muhammadhaerul25/sseayp-2027-island-hopping/releases/latest/download/Island-Hopping-Nusantara-Offline.exe" class="btn btn-primary" download>
+            ⬇ Download Island-Hopping-Nusantara-Offline.exe
+          </a>
+          <a href="./" class="btn btn-emerald">
+            🌐 Try Online in Browser
+          </a>
+        </div>
+        <div class="hero-meta">
+          <span>✓ Portable Single File (~120 MB)</span>
+          <span>✓ No Admin Rights Needed</span>
+          <span>✓ Works 100% Offline</span>
+        </div>
+      </div>
+
+      <div class="hero-preview">
+        <img src="assets/shared/indonesia-map.png" alt="Island Hopping Nusantara 5-Island Map" />
+        <div class="hero-preview-caption">5 Islands • 18 Heritage Dishes • Dual View (Animated &amp; Real Photo)</div>
+      </div>
+    </section>
+
+    <section class="specs-grid" aria-label="System Requirements">
+      <div class="spec-card">
+        <div class="spec-label">Operating System</div>
+        <div class="spec-val">Windows 10 / 11</div>
+        <div class="spec-sub">64-bit (x64)</div>
+      </div>
+      <div class="spec-card">
+        <div class="spec-label">Internet Access</div>
+        <div class="spec-val">Not Required</div>
+        <div class="spec-sub">100% Offline Bundled</div>
+      </div>
+      <div class="spec-card">
+        <div class="spec-label">Installation Type</div>
+        <div class="spec-val">Portable .exe</div>
+        <div class="spec-sub">Just download &amp; double-click</div>
+      </div>
+      <div class="spec-card">
+        <div class="spec-label">Recommended Screen</div>
+        <div class="spec-val">1366×768 or Full HD</div>
+        <div class="spec-sub">Press F11 for Booth Kiosk</div>
+      </div>
+    </section>
+
+    <section class="section-card">
+      <h2 class="section-title">Step-by-Step Windows Installation Guide</h2>
+      <p class="section-sub">Takes under 1 minute — no installer wizard, no dependencies, and no internet needed once downloaded.</p>
+
+      <div class="steps-list">
+        <div class="step-item">
+          <div class="step-num">1</div>
+          <div class="step-content">
+            <h3>Download the Portable Windows App</h3>
+            <p>
+              Click the red <strong>Download .exe</strong> button above (or visit the
+              <a href="https://github.com/muhammadhaerul25/sseayp-2027-island-hopping/releases/latest" target="_blank" rel="noopener" style="color:#123B5D; font-weight:700;">GitHub Releases page</a>)
+              to save <code>Island-Hopping-Nusantara-Offline.exe</code>.
+            </p>
+            <p>
+              <strong>Tip:</strong> Move the downloaded file to a clean folder such as <code>Desktop</code> or <code>Documents\Island-Hopping\</code> so it is easy to find during your booth session. You can also copy this single <code>.exe</code> onto a USB flash drive as a backup!
+            </p>
+          </div>
+        </div>
+
+        <div class="step-item">
+          <div class="step-num">2</div>
+          <div class="step-content">
+            <h3>Allow First Launch in Windows SmartScreen</h3>
+            <p>
+              Double-click <code>Island-Hopping-Nusantara-Offline.exe</code>. Because this is an independent student/delegation exhibition app without a paid Microsoft corporate certificate, Windows may show a blue <strong>"Windows protected your PC"</strong> dialog the very first time:
+            </p>
+            <div class="smartscreen-mock" aria-label="Windows SmartScreen Steps">
+              <strong>Windows protected your PC</strong>
+              <p>Microsoft Defender SmartScreen prevented an unrecognized app from starting.</p>
+              <div class="smartscreen-actions">
+                <span class="ss-link">1. Click "More info"</span>
+                <span class="ss-arrow">→</span>
+                <span class="ss-btn">2. Click "Run anyway"</span>
+              </div>
+            </div>
+            <p style="margin-top:10px;">
+              You only need to approve this once — subsequent launches on the same laptop will open cleanly.
+            </p>
+          </div>
+        </div>
+
+        <div class="step-item">
+          <div class="step-num">3</div>
+          <div class="step-content">
+            <h3>Wait a Few Seconds &amp; Enter Fullscreen Booth Mode</h3>
+            <p>
+              On launch, the portable package automatically unpacks its bundled offline engine (takes ~3–5 seconds), then opens the <strong>Dis(h)cover Indonesia: Island Hopping Nusantara</strong> home screen.
+            </p>
+            <p>
+              Press <span class="kbd">F11</span> (or click the Fullscreen icon in the top-right bar) to switch into clean, distraction-free <strong>Exhibition Kiosk Mode</strong>. Connect speakers or turn up laptop volume to enjoy the traditional Indonesian instrumental playlist!
+            </p>
+          </div>
+        </div>
+
+        <div class="step-item">
+          <div class="step-num">4</div>
+          <div class="step-content">
+            <h3>Reset Between Booth Visitors</h3>
+            <p>
+              After a visitor finishes cooking and tasting, simply click <strong>Restart</strong> in the top-right corner (or <strong>Next Participant</strong> on the Stage 3 Tasting Finale screen) to cleanly reset the timer and progress for the next guest.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section-card">
+      <h2 class="section-title">Booth Keyboard Shortcuts</h2>
+      <p class="section-sub">Helpful quick controls for facilitators running the laptop booth.</p>
+      <div class="shortcut-grid">
+        <div class="shortcut-box"><span>Toggle Fullscreen Kiosk Mode</span><span><span class="kbd">F11</span> or <span class="kbd">F</span></span></div>
+        <div class="shortcut-box"><span>Mute / Unmute Sound &amp; Music</span><span><span class="kbd">M</span></span></div>
+        <div class="shortcut-box"><span>Step Back (Kitchen → Map → Home)</span><span><span class="kbd">Esc</span></span></div>
+        <div class="shortcut-box"><span>Kitchen Action (Ignite / Pound / Pour)</span><span><span class="kbd">Space</span> / <span class="kbd">Enter</span></span></div>
+        <div class="shortcut-box"><span>Adjust Stove Flame Up / Down</span><span><span class="kbd">↑</span> / <span class="kbd">↓</span></span></div>
+        <div class="shortcut-box"><span>Drain / Polish Swipe in Kitchen</span><span><span class="kbd">←</span> / <span class="kbd">→</span></span></div>
+      </div>
+    </section>
+
+    <section class="section-card">
+      <h2 class="section-title">Troubleshooting &amp; FAQ</h2>
+      <p class="section-sub">Quick answers for common Windows setup questions.</p>
+      <div class="faq-grid">
+        <div class="faq-box">
+          <h4>Does it need Wi-Fi onboard the ship?</h4>
+          <p>No! Every map, real food photograph, illustration, font, sound effect, and regional instrumental track is bundled locally inside the app.</p>
+        </div>
+        <div class="faq-box">
+          <h4>Why does it take ~3–5 seconds to open?</h4>
+          <p>Because it is a single-file portable <code>.exe</code> that unpacks cleanly into a temporary folder with zero permanent installation. Keep it open during your entire booth session for instant response!</p>
+        </div>
+        <div class="faq-box">
+          <h4>What if I double-click the .exe twice by mistake?</h4>
+          <p>Built-in single-instance protection automatically brings your existing window to the front so music never overlaps.</p>
+        </div>
+        <div class="faq-box">
+          <h4>Can I also use it on Mac, iPad, or Chromebook?</h4>
+          <p>Yes! Just open the live website version directly in Chrome, Safari, or Edge — it has the exact same 5-island interactive experience.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section-card">
+      <h2 class="section-title">Optional: Build Locally from Source (Developers)</h2>
+      <p class="section-sub">Want to customize recipes or build the Windows desktop executable yourself? Requires Node.js 20+.</p>
+      <pre class="code-block"><span class="code-comment"># 1. Clone the repository</span>
+git clone https://github.com/muhammadhaerul25/sseayp-2027-island-hopping.git
+cd sseayp-2027-island-hopping/island-hopping-nusantara
+
+<span class="code-comment"># 2. Install dependencies &amp; run locally</span>
+npm install
+npm run dev
+
+<span class="code-comment"># 3. Build the standalone Windows Offline .exe</span>
+npm run build:desktop
+<span class="code-comment"># Output: dist-desktop/Island-Hopping-Nusantara-Offline.exe</span></pre>
+    </section>
+
+    <footer>
+      Garuda 50 CIPY • 50th SSEAYP 2027 Peer Learning Seminar (IPLS3) — <strong>Dis(h)cover Indonesia: Island Hopping Nusantara</strong>
+    </footer>
+  </main>
+</body>
+</html>

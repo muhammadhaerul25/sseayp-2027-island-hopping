@@ -278,10 +278,16 @@ export class HudController {
     const timerHud = document.getElementById('timerHud');
     const islandsBtn = document.getElementById('islandsBtn');
     const restartBtn = document.getElementById('restartAllBtn');
+    const windowsGuideBtn = document.getElementById('windowsGuideBtn');
+    const isOfflineApp =
+      window.location.hostname === '127.0.0.1' ||
+      window.location.protocol === 'file:' ||
+      /Electron/i.test(navigator.userAgent);
     if (stepper) stepper.style.display = isHub ? 'none' : '';
     if (timerHud) timerHud.style.display = isHub ? 'none' : '';
     if (islandsBtn) islandsBtn.style.display = isHub ? 'none' : '';
     if (restartBtn) restartBtn.style.display = isHub ? 'none' : '';
+    if (windowsGuideBtn) windowsGuideBtn.style.display = isOfflineApp || !isHub ? 'none' : '';
 
     const islandNameEl = document.getElementById('activeIslandName');
     if (islandNameEl) {
