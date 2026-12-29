@@ -33,8 +33,7 @@ export class BootScene extends Phaser.Scene {
       barFill.width = Math.max(8, 256 * val);
     });
 
-    // Shared Archipelago & Kitchen assets
-    this.load.image('indonesia-map', 'assets/shared/indonesia-map.png');
+    // Shared Kitchen canvas assets (only textures actually rendered inside Phaser!)
     this.load.image('eq-cobek', 'assets/shared/kitchen/cobek.png');
     this.load.image('eq-wok', 'assets/shared/kitchen/wok.png');
     this.load.image('eq-stove', 'assets/shared/kitchen/stove.png');
@@ -78,19 +77,9 @@ export class BootScene extends Phaser.Scene {
       this.load.image(key, path);
     });
 
-    // Dynamically load every LIVE island's map, dishes, and prefixed chef/host sprites
-    const avatarNames = [
-      'host-welcome',
-      'host-point',
-      'host-thumbs',
-      'host-wave',
-      'host-gift',
-      'host-gift-cheer',
-      'chef-guide',
-      'chef-happy',
-      'chef-cook',
-      'chef-oops'
-    ];
+    // Dynamically load only Phaser-rendered assets per LIVE island (maps, dish pins, and 4 Kitchen chef poses)
+    // Note: host-* poses & Home archipelago map are rendered in DOM <img> and load natively on demand.
+    const chefPoses = ['chef-guide', 'chef-happy', 'chef-cook', 'chef-oops'];
     LIVE_ISLANDS.forEach((island) => {
       if (island.mapPath) {
         this.load.image(island.mapKey, island.mapPath);
@@ -98,10 +87,7 @@ export class BootScene extends Phaser.Scene {
       Object.values(island.dishes).forEach((d) => {
         this.load.image(d.iconKey, d.iconPath);
       });
-      island.heritage?.hotspots.forEach((h) => {
-        this.load.image(h.texKey, h.imagePath);
-      });
-      avatarNames.forEach((a) => {
+      chefPoses.forEach((a) => {
         this.load.image(`${island.avatarKeyPrefix}-${a}`, `${island.avatarBasePath}/${a}.png`);
       });
     });

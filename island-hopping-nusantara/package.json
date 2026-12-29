@@ -26,6 +26,7 @@
   "build": {
     "appId": "id.sseayp.islandhopping.nusantara",
     "productName": "Island Hopping Nusantara",
+    "compression": "normal",
     "directories": {
       "output": "dist-desktop"
     },

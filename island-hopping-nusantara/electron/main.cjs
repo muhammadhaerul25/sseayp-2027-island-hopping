@@ -55,9 +55,10 @@ function startLocalOfflineServer(distDir) {
       }
 
       const ext = path.extname(filePath).toLowerCase();
+      const cacheHeader = ext === '.html' ? 'no-cache' : 'public, max-age=31536000, immutable';
       res.writeHead(200, {
         'Content-Type': MIME_TYPES[ext] || 'application/octet-stream',
-        'Cache-Control': 'no-cache'
+        'Cache-Control': cacheHeader
       });
       fs.createReadStream(filePath).pipe(res);
     });
@@ -85,11 +86,16 @@ async function createWindow() {
     title: 'Garuda 50 — Dis(h)cover Indonesia: Island Hopping Nusantara',
     icon: path.join(__dirname, 'icon.ico'),
     backgroundColor: '#F8F5EE',
+    show: false,
     autoHideMenuBar: true,
     webPreferences: {
       contextIsolation: true,
       nodeIntegration: false
     }
+  });
+
+  mainWindow.once('ready-to-show', () => {
+    if (mainWindow) mainWindow.show();
   });
 
   // Booth kiosk safeguards: F11 toggles fullscreen cleanly; block accidental Ctrl+/- zoom & Ctrl+R reloads
