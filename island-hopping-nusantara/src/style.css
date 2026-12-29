@@ -2312,27 +2312,28 @@ body[data-stage="3"] .ambient-world.vibe-3 {
 }
 
 .island-card {
-  background: rgba(255, 253, 247, 0.97);
-  border: 2px solid var(--border-warm);
+  background: rgba(255, 253, 247, 0.98);
+  border: 1.5px solid #DECAA7;
+  border-top: 4px solid var(--island-accent, var(--emerald));
   border-radius: 15px;
-  padding: 10px 12px;
+  padding: 9px 11px 10px 11px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: 6px;
+  gap: 8px;
   text-align: left;
   cursor: pointer;
   transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
 }
 
 .island-card.live {
-  border-color: var(--emerald);
-  box-shadow: 0 8px 20px rgba(23, 87, 67, 0.12);
+  box-shadow: 0 7px 18px rgba(18, 59, 93, 0.09);
 }
 
 .island-card.live:hover {
   transform: translateY(-3px);
-  box-shadow: 0 12px 26px rgba(23, 87, 67, 0.2);
+  border-color: var(--island-accent, var(--emerald));
+  box-shadow: 0 12px 24px rgba(18, 59, 93, 0.18);
 }
 
 .island-card.soon {
@@ -2340,28 +2341,48 @@ body[data-stage="3"] .ambient-world.vibe-3 {
   opacity: 0.88;
 }
 
-.island-card-top {
+.island-card-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 6px;
+  padding-bottom: 5px;
+  border-bottom: 1px solid #EFE3CB;
+}
+
+.island-card-head h3 {
+  font-family: var(--font-display);
+  font-size: 14.5px;
+  font-weight: 800;
+  color: var(--spice-brown);
+  line-height: 1.1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .island-status-pill {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
-  font-size: 9.5px;
+  gap: 3px;
+  font-size: 9px;
   font-weight: 800;
   text-transform: uppercase;
   letter-spacing: 0.3px;
-  padding: 3px 7px;
+  padding: 2.5px 7px;
   border-radius: 999px;
+  flex-shrink: 0;
+  white-space: nowrap;
 }
 
 .island-status-pill.live {
-  background: #E4F5EC;
+  background: #EDF4F0;
   color: var(--emerald-dark);
+}
+
+.island-status-pill.mastered {
+  background: #FEF3D0;
+  color: #8A5800;
 }
 
 .island-status-pill.soon {
@@ -2369,25 +2390,112 @@ body[data-stage="3"] .ambient-world.vibe-3 {
   color: var(--text-muted);
 }
 
-.island-card-host-wrap {
-  display: inline-flex;
+/* 2-Column Body: Col 1 = Host Portrait, Col 2 = Bulleted Dish List */
+.island-card-cols {
+  display: grid;
+  grid-template-columns: 74px minmax(0, 1fr);
+  gap: 9px;
+  align-items: center;
+  flex: 1;
+}
+
+.island-card-col-host {
+  display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 2px;
-  flex-shrink: 0;
+  gap: 4px;
+}
+
+.island-host-frame {
+  width: 74px;
+  height: 76px;
+  border-radius: 12px;
+  background: radial-gradient(circle at 50% 45%, #FFFFFF 0%, #F4EBD7 100%);
+  border: 1.5px solid #E5D4B3;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  overflow: hidden;
+  padding: 3px 3px 0 3px;
+}
+
+.island-card-avatar {
+  height: 70px;
+  width: auto;
+  max-width: 68px;
+  object-fit: contain;
+  filter: drop-shadow(0 3px 6px rgba(42, 32, 24, 0.16));
 }
 
 .island-card-host-name {
-  font-size: 9px;
+  font-size: 9.5px;
   font-weight: 800;
-  color: #123B5D;
-  background: #F5EBD6;
-  border: 1px solid #DFCFAF;
+  color: #FFFDF7;
+  background: #123B5D;
+  border: 1px solid #D9A441;
   border-radius: 999px;
-  padding: 1px 7px;
-  line-height: 1.25;
+  padding: 1.5px 9px;
+  line-height: 1.2;
   white-space: nowrap;
-  letter-spacing: 0.2px;
+  letter-spacing: 0.25px;
+}
+
+.island-card-col-dishes {
+  min-width: 0;
+  align-self: stretch;
+  display: flex;
+  align-items: center;
+}
+
+.island-dish-bullets {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 3.5px;
+}
+
+.island-dish-bullets li {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 10.6px;
+  font-weight: 700;
+  color: var(--text-main);
+  line-height: 1.24;
+  min-width: 0;
+}
+
+.island-dish-bullets li.cooked {
+  color: var(--emerald-dark);
+}
+
+.dish-bullet-mark {
+  width: 5.5px;
+  height: 5.5px;
+  border-radius: 50%;
+  background: var(--island-accent, var(--terracotta));
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.island-dish-bullets li.cooked .dish-bullet-mark {
+  width: 12px;
+  height: 12px;
+  background: var(--emerald);
+  color: #FFFDF7;
+  font-size: 8px;
+  font-weight: 900;
+}
+
+.dish-bullet-text {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .host-nameplate {
@@ -2419,14 +2527,6 @@ body[data-stage="3"] .ambient-world.vibe-3 {
   gap: 4px;
 }
 
-.island-card-avatar {
-  height: 46px;
-  width: auto;
-  max-width: 66px;
-  object-fit: contain;
-  filter: drop-shadow(0 3px 6px rgba(42, 32, 24, 0.16));
-}
-
 .island-card-avatar-placeholder {
   width: 36px;
   height: 36px;
@@ -2438,41 +2538,28 @@ body[data-stage="3"] .ambient-world.vibe-3 {
   justify-content: center;
 }
 
-.island-card-body h3 {
-  font-family: var(--font-display);
-  font-size: 15px;
-  color: var(--spice-brown);
-  line-height: 1.15;
-}
-
-.island-card-region {
-  font-size: 10px;
-  font-weight: 800;
-  color: var(--terracotta);
-  margin-top: 2px;
-}
-
-.island-card-body p {
-  font-size: 10.8px;
-  color: var(--text-muted);
-  line-height: 1.35;
-  margin-top: 3px;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-}
-
 .island-card-cta {
+  width: 100%;
   font-size: 11px;
   font-weight: 800;
-  padding: 6px 10px;
+  padding: 6.5px 10px;
   border-radius: 9px;
   text-align: center;
+  letter-spacing: 0.2px;
+  transition: filter 0.18s ease;
 }
 
 .island-card-cta.live {
   background: var(--terracotta);
+  color: #FFFDF7;
+}
+
+.island-card.live:hover .island-card-cta.live {
+  filter: brightness(1.08);
+}
+
+.island-card-cta.mastered {
+  background: var(--emerald);
   color: #FFFDF7;
 }
 
@@ -2784,16 +2871,20 @@ img {
 }
 
 .island-card.live {
-  border-color: #123B5D;
-  box-shadow: 0 8px 20px rgba(18, 59, 93, 0.12);
+  border-color: #D7C6A5;
+  border-top: 4px solid var(--island-accent, #123B5D);
+  box-shadow: 0 7px 18px rgba(18, 59, 93, 0.1);
 }
 
 .island-card.live.sync-hover {
-  border-color: #D71920;
-  box-shadow: 0 14px 28px rgba(18, 59, 93, 0.2), 0 0 0 3px rgba(217, 164, 65, 0.38);
+  border-color: var(--island-accent, #D71920);
+  border-top: 4px solid var(--island-accent, #D71920);
+  box-shadow: 0 14px 26px rgba(18, 59, 93, 0.18), 0 0 0 2.5px rgba(217, 164, 65, 0.36);
 }
 
 .island-card-cta.live {
+  display: block;
+  width: 100%;
   background: linear-gradient(180deg, #E32027 0%, #D71920 100%);
   box-shadow: 0 3px 0 #960E14;
 }

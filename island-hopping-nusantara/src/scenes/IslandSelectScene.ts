@@ -97,46 +97,57 @@ export class IslandSelectScene extends Phaser.Scene {
       const isl = ISLANDS[id];
       const isLive = isl.status === 'live';
       const dishList = Object.values(isl.dishes);
-      const doneCount = store.state.completedByIsland[isl.id]?.size || 0;
+      const doneSet = store.state.completedByIsland[isl.id] || new Set();
+      const doneCount = doneSet.size;
       const isMastered = isLive && doneCount >= dishList.length && dishList.length > 0;
       return `
         <button
           type="button"
           class="island-card ${isLive ? 'live' : 'soon'} ${isMastered ? 'mastered' : ''}"
-          style="border-top: 4px solid ${isl.accentHex};"
+          style="--island-accent: ${isl.accentHex};"
           data-pick-island="${isl.id}"
           ${isLive ? '' : 'data-soon="1"'}
         >
-          <div class="island-card-top">
+          <div class="island-card-head">
+            <h3>${isl.shortName}</h3>
             <span class="island-status-pill ${isMastered ? 'mastered' : isLive ? 'live' : 'soon'}">
               ${
                 isMastered
-                  ? `${uiIcon('award', 11)} ${doneCount}/${dishList.length} Mastered`
+                  ? `${uiIcon('award', 10)} Mastered`
                   : isLive
-                  ? `${uiIcon('check', 11)} ${doneCount > 0 ? `${doneCount}/${dishList.length} Cooked` : `${dishList.length} Dishes`}`
-                  : `${uiIcon('clock', 11)} Coming Soon`
+                  ? `${doneCount > 0 ? `${doneCount}/${dishList.length}` : `${dishList.length} Dishes`}`
+                  : 'Soon'
               }
             </span>
-            ${
-              isl.avatarBasePath
-                ? `<span class="island-card-host-wrap">
-                    <img src="${isl.avatarBasePath}/host-welcome.png" alt="${isl.hostName} — ${isl.name} Host" class="island-card-avatar" />
-                    <span class="island-card-host-name">${isl.hostName}</span>
-                  </span>`
-                : `<span class="island-card-avatar-placeholder">${uiIcon('compass', 22)}</span>`
-            }
           </div>
-          <div class="island-card-body">
-            <h3>${isl.name}</h3>
-            <p>${isl.tagline}</p>
-            ${
-              isl.heritage
-                ? `<div class="island-card-heritage">
-                    <img src="${isl.heritage.ribbonPath}" alt="${isl.name} Heritage Pattern" class="island-card-wastra" />
-                  </div>`
-                : ''
-            }
+
+          <div class="island-card-cols">
+            <div class="island-card-col-host">
+              ${
+                isl.avatarBasePath
+                  ? `<div class="island-host-frame">
+                      <img src="${isl.avatarBasePath}/host-welcome.png" alt="${isl.hostName} — ${isl.name} Host" class="island-card-avatar" />
+                    </div>
+                    <span class="island-card-host-name">${isl.hostName}</span>`
+                  : `<span class="island-card-avatar-placeholder">${uiIcon('compass', 22)}</span>`
+              }
+            </div>
+
+            <div class="island-card-col-dishes">
+              <ul class="island-dish-bullets">
+                ${dishList
+                  .map((dish) => {
+                    const cooked = doneSet.has(dish.id);
+                    return `<li class="${cooked ? 'cooked' : ''}" title="${dish.name}">
+                      <span class="dish-bullet-mark">${cooked ? '✓' : ''}</span>
+                      <span class="dish-bullet-text">${dish.name}</span>
+                    </li>`;
+                  })
+                  .join('')}
+              </ul>
+            </div>
           </div>
+
           <div class="island-card-cta ${isMastered ? 'mastered' : isLive ? 'live' : 'soon'}">
             ${isMastered ? `Replay ${isl.shortName} ★` : isLive ? `Explore ${isl.shortName} →` : 'Next Chapter'}
           </div>
