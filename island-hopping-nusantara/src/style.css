@@ -1194,15 +1194,26 @@ body[data-stage="3"] .ambient-world.vibe-3 {
   border-radius: 999px;
 }
 
-.ing-chip-list { display: flex; flex-wrap: wrap; gap: 5px; }
+.ing-chip-list {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 4px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.ing-chip-list::-webkit-scrollbar { display: none; }
 .ing-chip {
-  font-size: 11px;
+  font-size: 10px;
   font-weight: 700;
   color: var(--spice-brown);
   background: var(--bg-cream);
   border: 1px solid var(--border-warm);
   border-radius: 999px;
-  padding: 3px 9px;
+  padding: 2.5px 7.5px;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .wisdom-line {
