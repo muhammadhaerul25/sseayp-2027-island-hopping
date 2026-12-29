@@ -54,35 +54,35 @@ export const JAVA_ISLAND: IslandConfig = {
       id: 'manuk-dadali',
       title: 'Manuk Dadali',
       origin: 'Sunda • West Java',
-      instruments: 'Suling & Angklung',
-      src: '',
+      instruments: 'Angklung Ensemble',
+      src: 'assets/java/audio/manuk-dadali.m4a',
       motif: [392, 440, 523, 587, 523, 440, 392, 330, 392, 440, 523, 494, 440, 392, 330, 392],
       tempoMs: 390
     },
     {
-      id: 'gundul-pacul',
-      title: 'Gundul-Gundul Pacul',
+      id: 'cublak-cublak-suweng',
+      title: 'Cublak-Cublak Suweng',
       origin: 'Javanese • Central Java',
-      instruments: 'Gamelan Slendro',
-      src: '',
+      instruments: 'Central Java Folk Ensemble',
+      src: 'assets/java/audio/cublak-cublak-suweng.m4a',
       motif: [330, 392, 330, 392, 440, 523, 494, 440, 392, 330, 294, 330, 392, 440, 392, 330],
       tempoMs: 420
     },
     {
-      id: 'bengawan-solo',
-      title: 'Bengawan Solo',
-      origin: 'Solo • Central Java',
-      instruments: 'Keroncong & Suling',
-      src: '',
+      id: 'tokecang',
+      title: 'Tokecang',
+      origin: 'Sunda • West Java',
+      instruments: 'Sundanese Folk Ensemble',
+      src: 'assets/java/audio/tokecang.m4a',
       motif: [330, 392, 440, 494, 523, 494, 440, 392, 330, 294, 330, 392, 440, 392, 330, 294],
-      tempoMs: 500
+      tempoMs: 410
     },
     {
-      id: 'rek-ayo-rek',
-      title: 'Rek Ayo Rek',
+      id: 'tanjung-perak',
+      title: 'Tanjung Perak',
       origin: 'Surabaya • East Java',
-      instruments: 'East Java Gamelan',
-      src: '',
+      instruments: 'East Java Folk Arrangement',
+      src: 'assets/java/audio/tanjung-perak.m4a',
       motif: [440, 494, 587, 523, 494, 440, 392, 440, 523, 587, 523, 494, 440, 392, 330, 392],
       tempoMs: 400
     }

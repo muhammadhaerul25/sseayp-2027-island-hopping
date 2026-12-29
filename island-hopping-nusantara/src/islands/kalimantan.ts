@@ -54,17 +54,17 @@ export const KALIMANTAN_ISLAND: IslandConfig = {
       id: 'ampar-ampar-pisang',
       title: 'Ampar-Ampar Pisang',
       origin: 'Banjar • South Kalimantan',
-      instruments: 'Dayak Sape, Panting & Gendang',
-      src: '',
+      instruments: 'South Kalimantan Folk Ensemble',
+      src: 'assets/kalimantan/audio/ampar-ampar-pisang.m4a',
       motif: [392, 440, 494, 440, 392, 330, 392, 440, 523, 494, 440, 392, 440, 392, 330, 294],
       tempoMs: 365
     },
     {
-      id: 'indung-indung',
-      title: 'Indung-Indung',
-      origin: 'Kutai • East Kalimantan',
-      instruments: 'Sape Lute & Kutai Flute',
-      src: '',
+      id: 'sape-balikpapan',
+      title: 'Dayak Sape Lute',
+      origin: 'Balikpapan • East Kalimantan',
+      instruments: 'Live Traditional Sape Lute',
+      src: 'assets/kalimantan/audio/sape-balikpapan.m4a',
       motif: [330, 392, 440, 494, 523, 494, 440, 392, 440, 523, 587, 523, 494, 440, 392, 330],
       tempoMs: 430
     },
@@ -72,19 +72,10 @@ export const KALIMANTAN_ISLAND: IslandConfig = {
       id: 'cik-cik-periuk',
       title: 'Cik-Cik Periuk',
       origin: 'Sambas • West Kalimantan',
-      instruments: 'Sape, Suling & Rebana',
-      src: '',
+      instruments: 'West Kalimantan Folk Ensemble',
+      src: 'assets/kalimantan/audio/cik-cik-periuk.m4a',
       motif: [440, 494, 523, 587, 523, 494, 440, 392, 330, 392, 440, 494, 440, 392, 330, 392],
       tempoMs: 380
-    },
-    {
-      id: 'paris-barantai',
-      title: 'Paris Barantai',
-      origin: 'Kotabaru • South Kalimantan',
-      instruments: 'Panting Lute & River Flute',
-      src: '',
-      motif: [294, 330, 392, 440, 523, 440, 392, 330, 392, 440, 494, 523, 494, 440, 392, 330],
-      tempoMs: 460
     }
   ],
   dishes: {

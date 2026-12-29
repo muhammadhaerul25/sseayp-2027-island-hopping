@@ -86,38 +86,47 @@ export const EAST_INDONESIA_ISLAND: IslandConfig = {
     {
       id: 'rasa-sayange',
       title: 'Rasa Sayange',
-      origin: 'Maluku • Ambon',
-      instruments: 'Tifa, Sasando & Flute',
-      src: '',
+      origin: 'Maluku • Eastern Archipelago',
+      instruments: 'Maluku Folk Ensemble',
+      src: 'assets/east-indonesia/audio/rasa-sayange.m4a',
       motif: [392, 440, 494, 523, 494, 440, 392, 330, 392, 440, 523, 587, 523, 494, 440, 392],
       tempoMs: 370
     },
     {
-      id: 'bolelebo',
-      title: 'Bolelebo',
-      origin: 'Timor • East Nusa Tenggara',
-      instruments: 'Sasando Harp & Suling',
-      src: '',
+      id: 'sasando-kupang',
+      title: 'Sasando Kupang',
+      origin: 'Kupang • East Nusa Tenggara',
+      instruments: 'Traditional Sasando Palm-Leaf Harp',
+      src: 'assets/east-indonesia/audio/sasando-kupang.m4a',
       motif: [330, 392, 440, 523, 440, 392, 330, 294, 330, 392, 440, 494, 440, 392, 330, 294],
       tempoMs: 410
-    },
-    {
-      id: 'apuse',
-      title: 'Apuse',
-      origin: 'Papua • Biak & Jayapura',
-      instruments: 'Tifa Drum & Strings',
-      src: '',
-      motif: [392, 392, 440, 392, 330, 294, 330, 392, 440, 494, 523, 494, 440, 392, 330, 294],
-      tempoMs: 390
     },
     {
       id: 'yamko-rambe',
       title: 'Yamko Rambe Yamko',
       origin: 'Papua • Festive Ensemble',
-      instruments: 'Tifa & Highland Flute',
-      src: '',
+      instruments: 'Papua Folk Ensemble',
+      src: 'assets/east-indonesia/audio/yamko-rambe-yamko.m4a',
       motif: [440, 523, 587, 523, 440, 392, 440, 523, 587, 659, 587, 523, 440, 392, 330, 392],
       tempoMs: 345
+    },
+    {
+      id: 'hela-rotane',
+      title: 'Hela Rotane',
+      origin: 'Ambon • Maluku',
+      instruments: 'Maluku Maritime Ensemble',
+      src: 'assets/east-indonesia/audio/hela-rotane.m4a',
+      motif: [392, 392, 440, 392, 330, 294, 330, 392, 440, 494, 523, 494, 440, 392, 330, 294],
+      tempoMs: 390
+    },
+    {
+      id: 'sajojo',
+      title: 'Sajojo',
+      origin: 'Papua • Celebratory Dance',
+      instruments: 'Papua Percussion & Folk',
+      src: 'assets/east-indonesia/audio/sajojo.m4a',
+      motif: [440, 523, 587, 523, 440, 392, 440, 523, 587, 659, 587, 523, 440, 392, 330, 392],
+      tempoMs: 360
     }
   ],
   dishes: {

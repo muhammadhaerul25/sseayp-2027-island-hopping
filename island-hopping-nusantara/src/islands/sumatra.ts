@@ -51,40 +51,40 @@ export const SUMATRA_ISLAND: IslandConfig = {
   },
   playlist: [
     {
-      id: 'ayam-den-lapeh',
-      title: 'Ayam Den Lapeh',
-      origin: 'Minangkabau • West Sumatra',
-      instruments: 'Saluang & Talempong',
-      src: '',
+      id: 'bungong-jeumpa',
+      title: 'Bungong Jeumpa',
+      origin: 'Aceh • North Sumatra Tip',
+      instruments: 'Traditional Folk Ensemble',
+      src: 'assets/sumatra/audio/bungong-jeumpa.m4a',
       motif: [392, 440, 494, 587, 523, 494, 440, 392, 440, 494, 587, 659, 587, 494, 440, 392],
       tempoMs: 420
     },
     {
-      id: 'kampuang-nan-jauh',
-      title: 'Kampuang Nan Jauh di Mato',
-      origin: 'Minangkabau • West Sumatra',
-      instruments: 'Minang Saluang & Gendang',
-      src: '',
+      id: 'sigulempong',
+      title: 'Sigulempong',
+      origin: 'Batak • North Sumatra',
+      instruments: 'North Sumatra Folk Ensemble',
+      src: 'assets/sumatra/audio/sigulempong.m4a',
       motif: [330, 392, 440, 523, 494, 440, 392, 330, 294, 330, 392, 440, 392, 330, 294, 330],
-      tempoMs: 500
+      tempoMs: 460
     },
     {
-      id: 'dek-sangke',
-      title: 'Dek Sangke',
-      origin: 'Palembang • South Sumatra',
-      instruments: 'Palembang Folk Arrangement',
-      src: '',
+      id: 'soleram',
+      title: 'Soleram',
+      origin: 'Melayu • Riau Sumatra',
+      instruments: 'Melayu Folk Ensemble',
+      src: 'assets/sumatra/audio/soleram.m4a',
       motif: [440, 494, 587, 659, 587, 494, 440, 392, 440, 523, 587, 494, 440, 392, 330, 392],
-      tempoMs: 390
+      tempoMs: 410
     },
     {
-      id: 'lancang-kuning',
-      title: 'Lancang Kuning',
-      origin: 'Melayu • Riau Coast',
-      instruments: 'Melayu Gambus & Saluang',
-      src: '',
+      id: 'pang-lipangdang',
+      title: 'Pang Lipangdang',
+      origin: 'Lampung • South Sumatra',
+      instruments: 'Lampung Traditional Arrangement',
+      src: 'assets/sumatra/audio/pang-lipangdang.m4a',
       motif: [294, 330, 392, 440, 523, 440, 392, 330, 392, 440, 494, 440, 392, 330, 294, 330],
-      tempoMs: 470
+      tempoMs: 440
     }
   ],
   dishes: {

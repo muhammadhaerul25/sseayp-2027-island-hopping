@@ -5,53 +5,45 @@ const SEGMENT_DURATION_SEC = 60;
 const BASE_VOLUME = 0.24;
 
 /**
- * Pan-Indonesian instrumental playlist for Stage 0 (Nusantara Archipelago Hub).
+ * Pan-Indonesian instrumental & folk playlist for Stage 0 (Nusantara Archipelago Hub).
  * Specific island folk songs activate automatically once the player enters an island.
+ * Regional audio tracks sourced from WikiDendang (Wikimedia Indonesia) & Wikimedia Commons (CC BY-SA 4.0 / CC BY 4.0).
  */
 const NUSANTARA_HUB_PLAYLIST: RegionalTrack[] = [
   {
-    id: 'harmoni-nusantara',
-    title: 'Harmoni Nusantara',
+    id: 'gending-nyawiji',
+    title: 'Gending Nyawiji',
     origin: 'Nusantara Archipelago',
-    instruments: 'Gamelan Pelog, Suling & Angklung',
-    src: '',
+    instruments: 'Traditional Gamelan Ensemble',
+    src: 'assets/shared/audio/gending-nyawiji.m4a',
     tempoMs: 410,
-    // Pelog-inspired warm pentatonic overture across octaves
     motif: [
       293.66, 329.63, 392.0, 440.0, 523.25, 440.0, 392.0, 329.63,
-      392.0, 440.0, 523.25, 587.33, 523.25, 440.0, 392.0, 293.66,
-      329.63, 392.0, 440.0, 587.33, 659.25, 587.33, 523.25, 440.0,
-      392.0, 329.63, 293.66, 329.63, 392.0, 440.0, 392.0, 293.66
+      392.0, 440.0, 523.25, 587.33, 523.25, 440.0, 392.0, 293.66
     ]
   },
   {
-    id: 'zamrud-khatulistiwa',
-    title: 'Zamrud Khatulistiwa',
-    origin: 'Nusantara Archipelago',
-    instruments: 'Sasando, Kecapi & Suling Bambu',
-    src: '',
+    id: 'janger-bali',
+    title: 'Janger Nusantara',
+    origin: 'Bali • Nusantara Archipelago',
+    instruments: 'Traditional Folk Ensemble',
+    src: 'assets/shared/audio/janger-bali.m4a',
     tempoMs: 390,
-    // Flowing plucked Sasando & Kecapi archipelago ballad
     motif: [
       329.63, 392.0, 493.88, 587.33, 523.25, 493.88, 392.0, 329.63,
-      293.66, 392.0, 440.0, 523.25, 493.88, 440.0, 392.0, 329.63,
-      392.0, 493.88, 587.33, 659.25, 587.33, 493.88, 440.0, 392.0,
-      329.63, 392.0, 440.0, 493.88, 392.0, 329.63, 293.66, 329.63
+      293.66, 392.0, 440.0, 523.25, 493.88, 440.0, 392.0, 329.63
     ]
   },
   {
-    id: 'pelayaran-nusantara',
-    title: 'Pelayaran Nusantara',
-    origin: 'Nusantara Archipelago',
-    instruments: 'Talempong, Kempul & Kendang',
-    src: '',
+    id: 'kicir-kicir',
+    title: 'Kicir-Kicir',
+    origin: 'Jakarta • Nusantara Hub',
+    instruments: 'Betawi Folk Ensemble',
+    src: 'assets/shared/audio/kicir-kicir.m4a',
     tempoMs: 365,
-    // Uplifting maritime archipelago ensemble
     motif: [
       261.63, 329.63, 392.0, 523.25, 440.0, 392.0, 329.63, 392.0,
-      293.66, 349.23, 440.0, 587.33, 523.25, 440.0, 392.0, 329.63,
-      392.0, 440.0, 523.25, 659.25, 587.33, 523.25, 440.0, 392.0,
-      329.63, 392.0, 440.0, 392.0, 329.63, 293.66, 261.63, 329.63
+      293.66, 349.23, 440.0, 587.33, 523.25, 440.0, 392.0, 329.63
     ]
   }
 ];
@@ -70,6 +62,7 @@ class RegionalMusicEngine {
   private unlocked = false;
   private audio: HTMLAudioElement | null = null;
   private loadedSrc = '';
+  private playGeneration = 0;
   private switchingSegment = false;
   private synthTimer: number | null = null;
   private synthStep = 0;
@@ -121,7 +114,7 @@ class RegionalMusicEngine {
     if (el && !el.paused && el.volume > 0.03) {
       const startVol = el.volume;
       let step = 0;
-      const steps = 7;
+      const steps = 4;
       this.fadeTimer = window.setInterval(() => {
         step++;
         if (!el || step >= steps) {
@@ -137,11 +130,12 @@ class RegionalMusicEngine {
           if (sfx.enabled && (this.playing || this.unlocked)) {
             this.playing = true;
             this.loadAndPlayCurrent(restartTime);
+            this.emit();
           }
         } else {
           el.volume = Math.max(0.01, startVol * (1 - step / steps));
         }
-      }, 42);
+      }, 35);
       return;
     }
     if (el) {
@@ -432,6 +426,7 @@ class RegionalMusicEngine {
   private loadAndPlayCurrent(restartTime = true): void {
     const track = this.getCurrentTrack();
     this.stopSynth();
+    const gen = ++this.playGeneration;
 
     // If track uses procedural regional arrangement (empty src), play directly with ZERO 404 network error!
     if (!track.src) {
@@ -444,6 +439,7 @@ class RegionalMusicEngine {
     if (this.loadedSrc !== track.src) {
       el.src = track.src;
       this.loadedSrc = track.src;
+      el.load();
     }
     if (restartTime) {
       try {
@@ -452,7 +448,11 @@ class RegionalMusicEngine {
     }
     el.volume = BASE_VOLUME;
     this.switchingSegment = false;
-    el.play().catch(() => {
+    el.play().catch((err: unknown) => {
+      // Ignore AbortError caused by rapid island/track switches
+      if (gen !== this.playGeneration) return;
+      const name = err && typeof err === 'object' && 'name' in err ? String((err as { name: string }).name) : '';
+      if (name === 'AbortError') return;
       if (this.playing && sfx.enabled) {
         this.startSynthArrangement();
       }
