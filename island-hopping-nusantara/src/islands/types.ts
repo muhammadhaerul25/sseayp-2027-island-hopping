@@ -121,6 +121,8 @@ export interface IslandConfig {
   mapPath: string;
   avatarBasePath: string; // e.g. 'assets/sulawesi/avatars'
   avatarKeyPrefix: string; // e.g. 'sulawesi' -> loads 'sulawesi-chef-guide', etc.
+  hostName: string; // e.g. 'Suri', 'Ricky', 'Avillia', 'Haerul', 'Jesica'
+  hostOrigin: string; // e.g. 'Bengkulu', 'Banten', 'Central Kalimantan', 'West Sulawesi', 'Papua'
   drawSulawesiProvinces?: boolean;
   defaultDishId: DishId;
   dishes: Record<DishId, DishConfig>;

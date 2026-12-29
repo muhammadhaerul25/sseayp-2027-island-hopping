@@ -13,6 +13,8 @@ export const JAVA_ISLAND: IslandConfig = {
   mapPath: 'assets/java/java-map-clean.png',
   avatarBasePath: 'assets/java/avatars',
   avatarKeyPrefix: 'java',
+  hostName: 'Ricky',
+  hostOrigin: 'Banten',
   drawSulawesiProvinces: false,
   defaultDishId: 'cuanki',
   heritage: {

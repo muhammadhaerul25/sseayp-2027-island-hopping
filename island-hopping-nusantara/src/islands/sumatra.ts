@@ -13,6 +13,8 @@ export const SUMATRA_ISLAND: IslandConfig = {
   mapPath: 'assets/sumatra/sumatra-map-clean.png',
   avatarBasePath: 'assets/sumatra/avatars',
   avatarKeyPrefix: 'sumatra',
+  hostName: 'Suri',
+  hostOrigin: 'Bengkulu',
   drawSulawesiProvinces: false,
   defaultDishId: 'rendang',
   heritage: {

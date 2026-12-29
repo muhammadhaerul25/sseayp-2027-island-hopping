@@ -13,6 +13,8 @@ export const KALIMANTAN_ISLAND: IslandConfig = {
   mapPath: 'assets/kalimantan/kalimantan-map-clean.png',
   avatarBasePath: 'assets/kalimantan/avatars',
   avatarKeyPrefix: 'kalimantan',
+  hostName: 'Avillia',
+  hostOrigin: 'Central Kalimantan',
   drawSulawesiProvinces: false,
   defaultDishId: 'amplang',
   heritage: {

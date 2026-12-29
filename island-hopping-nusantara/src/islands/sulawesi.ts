@@ -13,6 +13,8 @@ export const SULAWESI_ISLAND: IslandConfig = {
   mapPath: 'assets/sulawesi/sulawesi-map-clean.png',
   avatarBasePath: 'assets/sulawesi/avatars',
   avatarKeyPrefix: 'sulawesi',
+  hostName: 'Haerul',
+  hostOrigin: 'West Sulawesi',
   drawSulawesiProvinces: true,
   defaultDishId: 'coto',
   heritage: {

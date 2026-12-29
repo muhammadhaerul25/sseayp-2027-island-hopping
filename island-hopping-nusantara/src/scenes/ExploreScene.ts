@@ -613,13 +613,14 @@ export class ExploreScene extends Phaser.Scene {
             <span class="badge b-gold">SSEAYP 2027 - Peer Learning Seminar</span>
             <img
               src="${island.avatarBasePath}/host-${this.hostPose}.png"
-              alt="${island.name} Culinary Host"
+              alt="${island.hostName} — ${island.name} Culinary Host"
               class="host-welcome-figure"
               id="welcomeHostImg"
-              title="Tap me to wave & react!"
+              title="Tap ${island.hostName} to wave & react!"
             />
+            <div class="host-nameplate">${island.hostName} <span class="host-origin-sep">• ${island.hostOrigin}</span></div>
             <div class="host-welcome-bubble" id="welcomeHostBubble">
-              ${uiIcon('sparkle', 13)} Welcome to Dis(h)cover Indonesia — ${island.name}! Let's explore our heritage dishes.
+              ${uiIcon('sparkle', 13)} Hi, I’m <strong>${island.hostName}</strong>! Welcome to Dis(h)cover Indonesia — ${island.name}! Let's explore our heritage dishes.
             </div>
             <div style="display:flex; flex-direction:column; align-items:center; gap:2px;">
               <h2 style="font-family:var(--font-display); font-size:26px; color:var(--spice-brown); line-height:1.1;">
@@ -655,9 +656,9 @@ export class ExploreScene extends Phaser.Scene {
           const seq: Array<'welcome' | 'wave' | 'thumbs' | 'point'> = ['welcome', 'wave', 'thumbs', 'point'];
           const dishNames = dishValues.map((x) => x.name).join(', ');
           const msgs = [
-            `${uiIcon('sparkle', 13)} Welcome to Dis(h)cover Indonesia — ${island.name}! Let’s explore our heritage dishes.`,
-            `${uiIcon('compass', 13)} Hello SSEAYP delegates! Press Tap to Start to begin your culinary journey!`,
-            `${uiIcon('chef', 13)} Ready to cook ${dishNames}?`,
+            `${uiIcon('sparkle', 13)} Hi, I’m <strong>${island.hostName}</strong>! Welcome to Dis(h)cover Indonesia — ${island.name}!`,
+            `${uiIcon('compass', 13)} Hello SSEAYP delegates! Press Tap to Start to begin your culinary journey with ${island.hostName}!`,
+            `${uiIcon('chef', 13)} Ready to cook ${dishNames} together?`,
             `${uiIcon('touch', 13)} Hit the green button below to unlock the ${island.name} Culinary Map!`
           ];
           this.hostQuoteIdx = (this.hostQuoteIdx + 1) % seq.length;
@@ -728,12 +729,13 @@ export class ExploreScene extends Phaser.Scene {
           <div class="explore-welcome-card" style="padding:22px 22px;">
             <img
               src="${island.avatarBasePath}/host-${this.hostPose}.png"
-              alt="${island.name} Culinary Guide"
+              alt="${island.hostName} — ${island.name} Culinary Guide"
               class="host-welcome-figure"
-              style="height:142px;"
+              style="height:136px;"
               id="promptHostImg"
-              title="Tap me for a tip!"
+              title="Tap ${island.hostName} for a tip!"
             />
+            <div class="host-nameplate">${island.hostName} <span class="host-origin-sep">• ${island.hostOrigin}</span></div>
             <h3 style="font-family:var(--font-display); font-size:21px; color:var(--spice-brown);">
               Choose Your First ${island.name} Dish
             </h3>
@@ -936,7 +938,7 @@ export class ExploreScene extends Phaser.Scene {
           </button>
           <div style="min-width:0; flex:1;">
             <div style="font-size:9.5px; font-weight:800; color:var(--emerald); text-transform:uppercase; letter-spacing:0.4px;">
-              ${uiIcon('mic', 11)} ${island.name} Culinary Host • Tap Avatar!
+              ${uiIcon('mic', 11)} ${island.hostName} • ${island.name} Host • Tap Avatar!
             </div>
             <div id="exploreHostSpeech" style="font-size:11.6px; font-weight:700; color:var(--spice-brown); line-height:1.3;">
               Great pick! ${d.name} hails from ${d.origin}. Tap ingredient labels or Flora/Fauna badges on the map!

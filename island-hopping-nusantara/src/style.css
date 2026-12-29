@@ -1966,6 +1966,56 @@ body[data-stage="3"] .ambient-world.vibe-3 {
   color: var(--text-muted);
 }
 
+.island-card-host-wrap {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  flex-shrink: 0;
+}
+
+.island-card-host-name {
+  font-size: 9px;
+  font-weight: 800;
+  color: #123B5D;
+  background: #F5EBD6;
+  border: 1px solid #DFCFAF;
+  border-radius: 999px;
+  padding: 1px 7px;
+  line-height: 1.25;
+  white-space: nowrap;
+  letter-spacing: 0.2px;
+}
+
+.host-nameplate {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: #123B5D;
+  color: #FFFDF7;
+  font-size: 10.5px;
+  font-weight: 800;
+  padding: 3px 11px;
+  border-radius: 999px;
+  border: 1.5px solid #D9A441;
+  letter-spacing: 0.3px;
+  box-shadow: 0 3px 8px rgba(18, 59, 93, 0.16);
+  margin-top: -4px;
+}
+
+.host-nameplate .host-origin-sep {
+  color: #F7C957;
+  font-weight: 700;
+  font-size: 9.5px;
+}
+
+.reward-host-finale-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
 .island-card-avatar {
   height: 46px;
   width: auto;

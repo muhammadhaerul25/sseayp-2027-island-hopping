@@ -81,7 +81,10 @@ export class IslandSelectScene extends Phaser.Scene {
             </span>
             ${
               isl.avatarBasePath
-                ? `<img src="${isl.avatarBasePath}/host-welcome.png" alt="${isl.name} Mascot" class="island-card-avatar" />`
+                ? `<span class="island-card-host-wrap">
+                    <img src="${isl.avatarBasePath}/host-welcome.png" alt="${isl.hostName} — ${isl.name} Host" class="island-card-avatar" />
+                    <span class="island-card-host-name">${isl.hostName}</span>
+                  </span>`
                 : `<span class="island-card-avatar-placeholder">${uiIcon('compass', 22)}</span>`
             }
           </div>
@@ -175,9 +178,9 @@ export class IslandSelectScene extends Phaser.Scene {
           <div class="passport-island-box" style="border-left: 4px solid ${isl.accentHex};">
             <div class="passport-island-head">
               <div style="display:flex; align-items:center; gap:8px;">
-                <img src="${isl.avatarBasePath}/host-welcome.png" alt="${isl.name}" class="passport-mini-avatar" />
+                <img src="${isl.avatarBasePath}/host-welcome.png" alt="${isl.hostName}" class="passport-mini-avatar" />
                 <div>
-                  <div class="passport-island-name">${isl.name}</div>
+                  <div class="passport-island-name">${isl.name} <span style="font-size:10.5px; font-weight:700; color:#175743;">• Host: ${isl.hostName}</span></div>
                   <div class="passport-island-sub">${isLive ? `${doneSet.size}/${Object.keys(isl.dishes).length} Stamps Collected` : 'Coming Soon Chapter'}</div>
                 </div>
               </div>

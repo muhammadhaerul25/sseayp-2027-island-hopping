@@ -150,24 +150,24 @@ export class HudController {
         ? {
             badge: 'Chapter 1 of 3',
             img: `${island.avatarBasePath}/host-welcome.png`,
-            alt: `${island.name} Cultural Host`,
+            alt: `${island.hostName} — ${island.name} Cultural Host`,
             title: `Explore ${island.name}`,
-            sub: `Discover ${island.name} culinary delights`
+            sub: `Hosted by ${island.hostName} (${island.hostOrigin})`
           }
         : target === 2
         ? {
             badge: 'Chapter 2 of 3',
             img: `${island.avatarBasePath}/chef-cook.png`,
-            alt: `${island.name} Warung Chef`,
-            title: 'Enter the Kitchen',
+            alt: `Chef ${island.hostName} — ${island.name}`,
+            title: `Chef ${island.hostName}’s Kitchen`,
             sub: `Gather ingredients & cook ${d.name}`
           }
         : {
             badge: 'Chapter 3 of 3',
             img: `${island.avatarBasePath}/host-gift.png`,
-            alt: `${island.name} Culinary Host`,
+            alt: `${island.hostName} — ${island.name} Culinary Host`,
             title: 'Tasting Lounge',
-            sub: `Time to taste the ${d.name} you just cooked!`
+            sub: `Taste the ${d.name} you cooked with ${island.hostName}!`
           };
 
     if (curtain) {

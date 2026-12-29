@@ -117,13 +117,16 @@ export class RewardScene extends Phaser.Scene {
             <span class="badge b-green">${uiIcon('sparkle', 12)} Garuda 50 • ${island.name} Tasting Table</span>
           </div>
           <div class="reward-finale-hero">
-            <img
-              src="${island.avatarBasePath}/host-gift-cheer.png"
-              alt="${island.name} Culinary Host"
-              class="reward-host-finale-img"
-              id="finaleHostImg"
-              title="Tap me to celebrate!"
-            />
+            <div class="reward-host-finale-col">
+              <img
+                src="${island.avatarBasePath}/host-gift-cheer.png"
+                alt="${island.hostName} — ${island.name} Culinary Host"
+                class="reward-host-finale-img"
+                id="finaleHostImg"
+                title="Tap ${island.hostName} to celebrate!"
+              />
+              <div class="host-nameplate">${island.hostName} <span class="host-origin-sep">• ${island.hostOrigin}</span></div>
+            </div>
             <div style="text-align:left; max-width:410px;">
               <h2 style="font-family:var(--font-display); font-size:27px; color:var(--spice-brown); line-height:1.12; margin-bottom:6px;">
                 Selamat Menikmati! Time to Taste!
@@ -134,7 +137,7 @@ export class RewardScene extends Phaser.Scene {
                   : `<div class="star-stamp">Rank ${score.rank} • ${score.totalScore}/100 • ${starLabel}</div>`
               }
               <p style="font-size:12.5px; color:var(--text-main); line-height:1.42; margin-top:6px;">
-                You cooked it—now try the real flavor! Show this screen to your ${island.name} host to taste what you just made:
+                You cooked it—now try the real flavor! Show this screen to <strong>${island.hostName}</strong> (${island.name} host) to taste what you just made:
               </p>
             </div>
           </div>
@@ -257,7 +260,7 @@ export class RewardScene extends Phaser.Scene {
             </button>
             <div style="min-width:0; flex:1;">
               <div style="font-size:9.5px; font-weight:800; color:var(--emerald); text-transform:uppercase; letter-spacing:0.4px;">
-                ${uiIcon('chef', 11)} Your ${island.name} Host • Tap Avatar!
+                ${uiIcon('chef', 11)} ${island.hostName} • Your ${island.name} Host • Tap Avatar!
               </div>
               <div id="rewardHostSpeech" style="font-size:12px; font-weight:700; color:var(--spice-brown); line-height:1.35;">
                 Your <strong>${d.name}</strong> looks delicious! Tap “Let’s Taste It!” below and try the real flavor right here at our booth.

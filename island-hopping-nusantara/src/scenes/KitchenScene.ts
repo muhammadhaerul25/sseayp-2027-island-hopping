@@ -278,8 +278,9 @@ export class KitchenScene extends Phaser.Scene {
       // Bubble pointer tail toward Chef
       g.fillTriangle(bubbleX + 2, 98, bubbleX - 12, 108, bubbleX + 2, 118);
 
+      const chefHostName = store.getIsland().hostName;
       this.add
-        .text(bubbleX + 14, 68, `ORDER • ${this.dish.name.toUpperCase()}`, {
+        .text(bubbleX + 14, 68, `CHEF ${chefHostName.toUpperCase()} • ${this.dish.name.toUpperCase()}`, {
           fontFamily: 'Montserrat, sans-serif',
           fontSize: '10px',
           fontStyle: 'bold',
@@ -288,7 +289,7 @@ export class KitchenScene extends Phaser.Scene {
         .setDepth(5);
 
       this.chefDialogTxt = this.add
-        .text(bubbleX + 14, 86, `Welcome to the ${store.getIsland().name} Kitchen!`, {
+        .text(bubbleX + 14, 86, `Hi, I’m ${chefHostName}! Welcome to the ${store.getIsland().name} Kitchen!`, {
           fontFamily: 'Montserrat, sans-serif',
           fontSize: '11.8px',
           fontStyle: 'bold',
@@ -298,14 +299,32 @@ export class KitchenScene extends Phaser.Scene {
         .setResolution(2)
         .setDepth(5);
 
-      this.chefSprite = this.add.image(leftX + 54, 111, `${store.getIsland().avatarKeyPrefix}-chef-guide`).setDepth(4);
-      this.chefSprite.setScale(112 / (this.chefSprite.height || 240));
+      this.chefSprite = this.add.image(leftX + 54, 104, `${store.getIsland().avatarKeyPrefix}-chef-guide`).setDepth(4);
+      this.chefSprite.setScale(106 / (this.chefSprite.height || 240));
       this.lastChefMood = 'chef-guide';
+
+      // Crisp Character Nameplate Pill under Chef Avatar
+      const tagW = Math.max(66, chefHostName.length * 7.4 + 22);
+      const tagBg = this.add.graphics().setDepth(6);
+      tagBg.fillStyle(0x123b5d, 0.96);
+      tagBg.lineStyle(1.5, 0xd9a441, 1);
+      tagBg.fillRoundedRect(leftX + 54 - tagW / 2, 146, tagW, 19, 9.5);
+      tagBg.strokeRoundedRect(leftX + 54 - tagW / 2, 146, tagW, 19, 9.5);
+      this.add
+        .text(leftX + 54, 155.5, chefHostName, {
+          fontFamily: 'Montserrat, sans-serif',
+          fontSize: '10px',
+          fontStyle: 'bold',
+          color: '#FFFDF7'
+        })
+        .setResolution(2)
+        .setOrigin(0.5)
+        .setDepth(7);
 
       // Continuous subtle idle breathing / sway so the Chef feels alive
       this.tweens.add({
         targets: this.chefSprite,
-        y: { from: 111, to: 108 },
+        y: { from: 104, to: 101 },
         angle: { from: -1.4, to: 1.4 },
         duration: 1450,
         yoyo: true,

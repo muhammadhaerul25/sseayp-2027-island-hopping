@@ -13,6 +13,8 @@ export const EAST_INDONESIA_ISLAND: IslandConfig = {
   mapPath: 'assets/east-indonesia/east-map-clean.png',
   avatarBasePath: 'assets/east-indonesia/avatars',
   avatarKeyPrefix: 'east-indonesia',
+  hostName: 'Jesica',
+  hostOrigin: 'Papua',
   drawSulawesiProvinces: false,
   defaultDishId: 'jagungtiti',
   heritage: {

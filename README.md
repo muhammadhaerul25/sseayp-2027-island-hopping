@@ -10,11 +10,11 @@ sseayp-2027-island-hopping/
 │   ├── electron/                      # Offline Windows kiosk wrapper (main.cjs + icon.ico)
 │   ├── public/assets/
 │   │   ├── shared/                    # Indonesia archipelago map, 3D cookware, Garuda 50 brand & 30 spice icons
-│   │   ├── sumatra/                   # Sumatra map, 2 dishes, Pixar 3D Suri & Ainal avatars, Songket/Flora/Fauna
-│   │   ├── java/                      # Java map, 3 dishes, Pixar 3D Fiki & Ricky avatars, Batik/Flora/Fauna
-│   │   ├── kalimantan/                # Kalimantan map, 3 dishes, Pixar 3D Avillia & Hafizha avatars, Dayak/Flora/Fauna
+│   │   ├── sumatra/                   # Sumatra map, 2 dishes, Pixar 3D Suri avatars, Songket/Flora/Fauna
+│   │   ├── java/                      # Java map, 3 dishes, Pixar 3D Ricky avatars, Batik/Flora/Fauna
+│   │   ├── kalimantan/                # Kalimantan map, 3 dishes, Pixar 3D Avillia avatars, Dayak/Flora/Fauna
 │   │   ├── sulawesi/                  # Sulawesi map, 5 dishes, Pixar 3D Haerul avatars, Lipa Saqbe/Flora/Fauna & 4 folk .m4a tracks
-│   │   └── east-indonesia/            # NTT, Maluku & Papua map, 5 dishes, Pixar 3D Jesica & Putu Elsy avatars, Batik/Flora/Fauna
+│   │   └── east-indonesia/            # NTT, Maluku & Papua map, 5 dishes, Pixar 3D Jesica avatars, Batik/Flora/Fauna
 │   ├── src/
 │   │   ├── audio/                     # RegionalMusic.ts (auto-rotating folk + WebAudio ensemble) & SoundManager.ts
 │   │   ├── islands/                   # Modular 5-island configs (types, index, sumatra, java, kalimantan, sulawesi, east-indonesia)
@@ -36,13 +36,13 @@ sseayp-2027-island-hopping/
 
 ## 5-Island Culinary Lineup (18 Heritage Dishes — 100% Live)
 
-| Island | Hosts (Pixar 3D Baju Adat) | Signature Dishes |
+| Island | Host (Pixar 3D Baju Adat) | Signature Dishes |
 |---|---|---|
-| **Sumatra** | Suri & Ainal | Rendang, Kerupuk Tulang Ikan Tenggiri |
-| **Jawa** | Fiki & Ricky | Bakso Cuanki, Jamu, Keripik Pisang |
-| **Kalimantan** | Avillia & Hafizha | Amplang (Rasa Kepiting), Mantau Kepiting, Teh Bajakah |
-| **Sulawesi** | Muhammad Haerul | Coto Makassar, Sarabba, Kacang Disko, Coklat Macoa, Abon Ikan |
-| **Nusa Tenggara, Maluku & Papua** | Jesica & Putu Elsy | Jagung Titi, Kue Rambut, Gula-Gula Asam, Sagu Cookies, Keripik Keladi |
+| **Sumatra** | Suri *(Bengkulu)* | Rendang, Kerupuk Tulang Ikan Tenggiri |
+| **Jawa** | Ricky *(Banten)* | Bakso Cuanki, Jamu, Keripik Pisang |
+| **Kalimantan** | Avillia *(Central Kalimantan)* | Amplang (Rasa Kepiting), Mantau Kepiting, Teh Bajakah |
+| **Sulawesi** | Haerul *(West Sulawesi)* | Coto Makassar, Sarabba, Kacang Disko, Coklat Macoa, Abon Ikan |
+| **Nusa Tenggara, Maluku & Papua** | Jesica *(Papua)* | Jagung Titi, Kue Rambut, Gula-Gula Asam, Sagu Cookies, Keripik Keladi |
 
 ## Quick Commands
 
