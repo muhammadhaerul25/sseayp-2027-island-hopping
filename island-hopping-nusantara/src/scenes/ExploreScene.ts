@@ -206,7 +206,7 @@ export class ExploreScene extends Phaser.Scene {
           fontSize: '8.5px',
           fontStyle: 'bold',
           color: '#FFF8E1',
-          stroke: '#0F3D2E',
+          stroke: '#0E2F4B',
           strokeThickness: 2.5,
           align: 'center'
         })
