@@ -129,7 +129,6 @@ export class IslandSelectScene extends Phaser.Scene {
         </div>
 
         <div class="archipelago-stage" id="archStage">
-          <div class="arch-guide-ribbon">${uiIcon('sparkle', 12)} Select any glowing <strong>PLAY</strong> island on the map or cards below to start your culinary journey</div>
           <div class="archipelago-map-frame" id="archMapFrame">
             <img src="assets/shared/indonesia-map.png" alt="Indonesia Archipelago Culinary Heritage Map" class="archipelago-map-img" />
             ${pinsHtml}

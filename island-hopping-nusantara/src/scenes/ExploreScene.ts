@@ -391,38 +391,7 @@ export class ExploreScene extends Phaser.Scene {
     });
   }
 
-  private buildHeritageStripHtml(): string {
-    const island = store.getIsland();
-    const h = island.heritage;
-    if (!h) return '';
-    return `
-      <div class="island-heritage-strip">
-        <button type="button" class="heritage-chip wastra" data-open-heritage="wastra" title="Discover ${h.wastraName}">
-          <img src="${h.ribbonPath}" alt="${h.wastraName}" class="heritage-chip-ribbon" />
-          <span>${h.wastraName}</span>
-        </button>
-        ${h.hotspots
-          .map(
-            (b) => `
-          <button type="button" class="heritage-chip ${b.kind}" data-open-heritage="${b.id}" title="Discover ${b.name} (${b.latinName})">
-            <img src="${b.imagePath}" alt="${b.name}" class="heritage-chip-icon" />
-            <span>${b.name}</span>
-          </button>
-        `
-          )
-          .join('')}
-      </div>
-    `;
-  }
-
-  private bindHeritageStrip(overlay: HTMLElement): void {
-    overlay.querySelectorAll<HTMLButtonElement>('[data-open-heritage]').forEach((btn) => {
-      btn.onclick = () => {
-        sfx.tabSwitch();
-        this.activeHeritageId = btn.dataset.openHeritage || 'wastra';
-        this.renderHeritageModal();
-      };
-    });
+  private syncOpenHeritageModal(): void {
     if (this.activeHeritageId) this.renderHeritageModal();
   }
 
@@ -612,18 +581,14 @@ export class ExploreScene extends Phaser.Scene {
         <div class="explore-drawer">
           <div class="explore-welcome-card" ${island.heritage ? `style="background-image:linear-gradient(rgba(255,253,247,0.93), rgba(255,253,247,0.94)), url('${island.heritage.watermarkPath}'); background-size:cover; background-position:center;"` : ''}>
             ${island.heritage ? `<img src="${island.heritage.ribbonPath}" alt="${island.heritage.wastraName}" class="welcome-wastra-ribbon" />` : ''}
-            <span class="badge b-gold">SSEAYP 2027 - Peer Learning Seminar</span>
             <img
               src="${island.avatarBasePath}/host-${this.hostPose}.png"
               alt="${island.hostName} — ${island.name} Culinary Host"
               class="host-welcome-figure"
               id="welcomeHostImg"
-              title="Tap ${island.hostName} to wave & react!"
+              title="Tap ${island.hostName} to wave!"
             />
             <div class="host-nameplate">${island.hostName} <span class="host-origin-sep">• ${island.hostOrigin}</span></div>
-            <div class="host-welcome-bubble" id="welcomeHostBubble">
-              ${uiIcon('sparkle', 13)} Hi, I’m <strong>${island.hostName}</strong>! Welcome to Dis(h)cover Indonesia — ${island.name}! Let's explore our heritage dishes.
-            </div>
             <div style="display:flex; flex-direction:column; align-items:center; gap:2px;">
               <h2 style="font-family:var(--font-display); font-size:26px; color:var(--spice-brown); line-height:1.1;">
                 Dis(h)cover Indonesia
@@ -632,44 +597,31 @@ export class ExploreScene extends Phaser.Scene {
                 ${island.name}
               </span>
             </div>
-            <p style="font-size:12.5px; line-height:1.45; color:var(--text-muted); max-width:460px;">
-              Discover the origins, stories, and authentic spices across ${island.name}, then step into our interactive kitchen to cook them!
+            <p style="font-size:12.8px; line-height:1.45; color:var(--text-muted); max-width:420px;">
+              Explore signature dishes from ${island.name} and cook them step-by-step.
             </p>
-            <div style="display:flex; flex-wrap:wrap; gap:6px; justify-content:center; max-width:460px;">
+            <div style="display:flex; flex-wrap:wrap; gap:6px; justify-content:center; max-width:440px;">
               ${dishValues.map((item) => `<span class="ing-chip">${item.name}</span>`).join('')}
             </div>
-            ${this.buildHeritageStripHtml()}
             <button class="primary-btn emerald tap-start-cta" id="tapStartExploreBtn">
               ${uiIcon('touch', 16)} Tap to Start Exploring
             </button>
-            <span style="font-size:11px; font-weight:700; color:var(--emerald);">
-              ${uiIcon('clock', 12)} The 3-minute Explore timer starts automatically once you begin
-            </span>
           </div>
         </div>
         <div class="passport-modal-backdrop" id="islandHeritageModal" aria-hidden="true"></div>
       `;
 
       const wHost = document.getElementById('welcomeHostImg') as HTMLImageElement | null;
-      const wBubble = document.getElementById('welcomeHostBubble');
       if (wHost) {
         wHost.addEventListener('click', () => {
           sfx.avatarCheer();
           const seq: Array<'welcome' | 'wave' | 'thumbs' | 'point'> = ['welcome', 'wave', 'thumbs', 'point'];
-          const dishNames = dishValues.map((x) => x.name).join(', ');
-          const msgs = [
-            `${uiIcon('sparkle', 13)} Hi, I’m <strong>${island.hostName}</strong>! Welcome to Dis(h)cover Indonesia — ${island.name}!`,
-            `${uiIcon('compass', 13)} Hello SSEAYP delegates! Press Tap to Start to begin your culinary journey with ${island.hostName}!`,
-            `${uiIcon('chef', 13)} Ready to cook ${dishNames} together?`,
-            `${uiIcon('touch', 13)} Hit the green button below to unlock the ${island.name} Culinary Map!`
-          ];
           this.hostQuoteIdx = (this.hostQuoteIdx + 1) % seq.length;
           this.hostPose = seq[this.hostQuoteIdx];
           wHost.src = `${island.avatarBasePath}/host-${this.hostPose}.png`;
           wHost.classList.remove('pop');
           void wHost.offsetWidth;
           wHost.classList.add('pop');
-          if (wBubble) wBubble.innerHTML = msgs[this.hostQuoteIdx];
         });
       }
 
@@ -686,7 +638,7 @@ export class ExploreScene extends Phaser.Scene {
           window.dispatchEvent(new CustomEvent('nusantara:navigate', { detail: { stage: 0 } }));
         };
       });
-      this.bindHeritageStrip(overlay);
+      this.syncOpenHeritageModal();
       return;
     }
 
@@ -728,23 +680,22 @@ export class ExploreScene extends Phaser.Scene {
               .join('')}
           </div>
 
-          <div class="explore-welcome-card" style="padding:22px 22px;">
+          <div class="explore-welcome-card" style="padding:24px 22px;">
             <img
               src="${island.avatarBasePath}/host-${this.hostPose}.png"
               alt="${island.hostName} — ${island.name} Culinary Guide"
               class="host-welcome-figure"
-              style="height:136px;"
+              style="height:140px;"
               id="promptHostImg"
               title="Tap ${island.hostName} for a tip!"
             />
             <div class="host-nameplate">${island.hostName} <span class="host-origin-sep">• ${island.hostOrigin}</span></div>
             <h3 style="font-family:var(--font-display); font-size:21px; color:var(--spice-brown);">
-              Choose Your First ${island.name} Dish
+              Choose a ${island.name} Dish
             </h3>
-            <p id="promptHostText" style="font-size:12.5px; line-height:1.45; color:var(--text-muted); max-width:420px;">
-              No dish selected yet! Click any <strong>dish photo or Flora/Fauna badge on the ${island.name} Map (left)</strong> or pick one of the <strong>cards above</strong>.
+            <p id="promptHostText" style="font-size:12.8px; line-height:1.45; color:var(--text-muted); max-width:390px;">
+              Select a dish on the map or pick a card above to view its ingredients and story.
             </p>
-            ${this.buildHeritageStripHtml()}
           </div>
         </div>
         <div class="passport-modal-backdrop" id="islandHeritageModal" aria-hidden="true"></div>
@@ -763,7 +714,7 @@ export class ExploreScene extends Phaser.Scene {
           if (pTxt) {
             const firstTwo = dishValues.slice(0, 2).map((x) => `<strong>${x.name}</strong>`).join(' or ');
             pTxt.innerHTML =
-              `${uiIcon('sparkle', 13)} Tip: Try clicking ${firstTwo} right on the ${island.name} map to zoom in!`;
+              `${uiIcon('sparkle', 13)} Try clicking ${firstTwo} right on the map!`;
           }
         });
       }
@@ -784,7 +735,7 @@ export class ExploreScene extends Phaser.Scene {
           window.dispatchEvent(new CustomEvent('nusantara:navigate', { detail: { stage: 0 } }));
         };
       });
-      this.bindHeritageStrip(overlay);
+      this.syncOpenHeritageModal();
       return;
     }
 
@@ -900,11 +851,8 @@ export class ExploreScene extends Phaser.Scene {
                   </div>
                 </div>
 
-                <div class="anatomy-detail-box anatomy-detail-row" id="anatomyDetailBox">
-                  <span><strong>${uiIcon('camera', 12)} Authentic Real Dish:</strong> Served fresh as <em>${d.name}</em> (${d.origin}).</span>
-                  <button type="button" class="detail-switch-link" data-dish-view="illustration" data-sfx="custom">
-                    ${uiIcon('sparkle', 11)} Interactive Anatomy →
-                  </button>
+                <div class="anatomy-detail-box" id="anatomyDetailBox">
+                  <strong>${uiIcon('camera', 12)} Real Dish:</strong> Authentic <em>${d.name}</em> from ${d.origin}.
                 </div>`
               : `<div class="dish-anatomy-stage ${this.zoomedCalloutId ? 'is-zoomed' : ''}" id="dishAnatomyStage">
                   <svg class="anatomy-lines-svg" id="anatomyLinesSvg"></svg>
@@ -949,24 +897,14 @@ export class ExploreScene extends Phaser.Scene {
                   </button>
                 </div>
 
-                <div class="anatomy-detail-box anatomy-detail-row" id="anatomyDetailBox">
-                  <span><strong>${uiIcon('zoomIn', 12)} ${activeCallout?.label}:</strong> ${activeCallout?.desc}</span>
-                  ${
-                    hasRealPhoto
-                      ? `<button type="button" class="detail-switch-link" data-dish-view="photo" data-sfx="custom">
-                          ${uiIcon('camera', 11)} See Real Dish →
-                        </button>`
-                      : ''
-                  }
+                <div class="anatomy-detail-box" id="anatomyDetailBox">
+                  <strong>${uiIcon('zoomIn', 12)} ${activeCallout?.label}:</strong> ${activeCallout?.desc}
                 </div>`
           }
 
           <div style="display:flex; flex-direction:column; gap:5px; flex-shrink:0;">
             <div class="ing-chip-list">
               ${okIngredients.map((i) => `<span class="ing-chip">${i.name}</span>`).join('')}
-            </div>
-            <div class="theme-wisdom-pill">
-              ${uiIcon('sparkle', 12)} <span><strong>Culinary Wisdom:</strong> ${d.themeLink}</span>
             </div>
             <div class="feedback-box ${d.hasWarningAllergen ? 'error' : 'success'}" style="padding:5px 10px; font-size:11px;">
               ${uiIcon(d.hasWarningAllergen ? 'alert' : 'check', 12)} ${d.allergen}
@@ -979,24 +917,17 @@ export class ExploreScene extends Phaser.Scene {
         </button>
 
         <div class="explore-host-dock" id="exploreHostDock">
-          <button type="button" class="host-avatar-btn" id="exploreHostAvatarBtn" title="Tap me for animations & culinary facts!">
-            <img src="${island.avatarBasePath}/host-${this.hostPose}.png" alt="${island.name} Host" class="host-avatar-anim" id="exploreHostAvatarImg" />
+          <button type="button" class="host-avatar-btn" id="exploreHostAvatarBtn" title="Tap ${island.hostName} for a culinary note!">
+            <img src="${island.avatarBasePath}/host-${this.hostPose}.png" alt="${island.hostName}" class="host-avatar-anim" id="exploreHostAvatarImg" />
           </button>
           <div style="min-width:0; flex:1;">
             <div style="font-size:9.5px; font-weight:800; color:var(--emerald); text-transform:uppercase; letter-spacing:0.4px;">
-              ${uiIcon('mic', 11)} ${island.hostName} • ${island.name} Host • Tap Avatar!
+              ${uiIcon('mic', 11)} ${island.hostName} • ${island.name} Host
             </div>
             <div id="exploreHostSpeech" style="font-size:11.6px; font-weight:700; color:var(--spice-brown); line-height:1.3;">
-              Great pick! ${d.name} hails from ${d.origin}. Tap ingredient labels or Flora/Fauna badges on the map!
+              ${d.name} hails from ${d.origin}. Tap the dish labels to inspect key ingredients, then let’s cook!
             </div>
           </div>
-          ${
-            island.heritage
-              ? `<button type="button" class="host-heritage-btn" data-open-heritage="wastra" title="Explore ${island.name} Batik, Flora & Fauna">
-                  🌿 Heritage
-                </button>`
-              : ''
-          }
         </div>
       </div>
       <div class="passport-modal-backdrop" id="islandHeritageModal" aria-hidden="true"></div>
@@ -1073,24 +1004,7 @@ export class ExploreScene extends Phaser.Scene {
       });
       const detail = document.getElementById('anatomyDetailBox');
       if (detail) {
-        detail.innerHTML = `<span><strong>${uiIcon('zoomIn', 12)} ${found.label}:</strong> ${found.desc}</span>${
-          hasRealPhoto
-            ? `<button type="button" class="detail-switch-link" data-dish-view="photo" data-sfx="custom">${uiIcon('camera', 11)} See Real Dish →</button>`
-            : ''
-        }`;
-        detail.querySelectorAll<HTMLButtonElement>('[data-dish-view]').forEach((btn) => {
-          btn.onclick = (ev) => {
-            ev.stopPropagation();
-            const mode = btn.dataset.dishView as 'illustration' | 'photo';
-            if (mode && mode !== this.dishViewMode) {
-              sfx.tabSwitch();
-              this.dishViewMode = mode;
-              this.zoomedCalloutId = null;
-              this.photoZoomed = false;
-              this.renderDomPanel();
-            }
-          };
-        });
+        detail.innerHTML = `<strong>${uiIcon('zoomIn', 12)} ${found.label}:</strong> ${found.desc}`;
       }
 
       if (toggleZoom) {
@@ -1249,7 +1163,7 @@ export class ExploreScene extends Phaser.Scene {
         window.dispatchEvent(new CustomEvent('nusantara:navigate', { detail: { stage: 0 } }));
       };
     });
-    this.bindHeritageStrip(overlay);
+    this.syncOpenHeritageModal();
   }
 
   private startLineTrackingLoop(durationMs = 580): void {
