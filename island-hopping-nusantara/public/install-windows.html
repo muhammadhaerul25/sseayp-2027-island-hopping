@@ -3,45 +3,73 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Install Windows Offline App — Dis(h)cover Indonesia: Island Hopping Nusantara</title>
+  <title>Windows Offline App Guide — Dis(h)cover Indonesia: Island Hopping Nusantara</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23123B5D'/%3E%3Cpath d='M16 36c0 9 7.2 15 16 15s16-6 16-15H16z' fill='%23D71920'/%3E%3Cpath d='M20 38c3 5 10 8 18 6' stroke='%23D9A441' stroke-width='4' fill='none' stroke-linecap='round'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Playfair+Display:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --navy-dark: #0B2740;
-      --navy: #123B5D;
-      --emerald: #175743;
-      --emerald-dark: #0F3D2E;
-      --crimson: #D71920;
-      --terracotta: #B8522E;
-      --gold: #D9A441;
-      --gold-light: #F7C957;
-      --cream: #F8F5EE;
-      --card: #FFFDF7;
-      --border: #E2D3B7;
-      --text: #2A2018;
-      --muted: #5F5044;
+      --navy-950: #081D31;
+      --navy-900: #0F2E4B;
+      --navy-800: #164066;
+      --emerald-700: #155945;
+      --emerald-600: #1D7359;
+      --crimson-600: #D71920;
+      --crimson-700: #B71219;
+      --gold-500: #D49B35;
+      --gold-400: #F4C453;
+      --gold-100: #FDF5E2;
+      --surface-bg: #FBF9F4;
+      --surface-card: #FFFFFF;
+      --surface-soft: #F6F1E6;
+      --border: #E8DFCE;
+      --border-strong: #D9CCB3;
+      --text-primary: #1A2430;
+      --text-secondary: #53606E;
+      --text-muted: #76828F;
+      --shadow-sm: 0 2px 10px rgba(15, 46, 75, 0.04);
+      --shadow-md: 0 12px 32px rgba(15, 46, 75, 0.07);
+      --shadow-lg: 0 24px 56px rgba(15, 46, 75, 0.12);
+      --radius-lg: 24px;
+      --radius-md: 16px;
+      --radius-sm: 12px;
     }
+
     * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+
     body {
-      font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
-      background: radial-gradient(circle at top right, #EEF4F9 0%, var(--cream) 48%, #F3E9D4 100%);
-      color: var(--text);
-      line-height: 1.55;
+      font-family: 'Plus Jakarta Sans', 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background:
+        radial-gradient(ellipse 90% 50% at 85% -5%, rgba(212, 155, 53, 0.13) 0%, transparent 60%),
+        radial-gradient(ellipse 70% 45% at 10% 10%, rgba(22, 64, 102, 0.07) 0%, transparent 60%),
+        var(--surface-bg);
+      color: var(--text-primary);
+      line-height: 1.6;
       min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
     }
+
+    /* ── STICKY HEADER ── */
     .topbar {
-      background: linear-gradient(135deg, var(--navy-dark) 0%, var(--navy) 70%, #174973 100%);
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(11, 35, 58, 0.92);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid rgba(244, 196, 83, 0.24);
       color: #FFFFFF;
+    }
+    .topbar-inner {
+      max-width: 1120px;
+      margin: 0 auto;
       padding: 12px 24px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 14px;
-      flex-wrap: wrap;
-      box-shadow: 0 6px 20px rgba(11, 39, 64, 0.22);
-      position: sticky;
-      top: 0;
-      z-index: 20;
+      gap: 16px;
     }
     .brand {
       display: flex;
@@ -54,24 +82,32 @@
       background: #FFFFFF;
       border-radius: 10px;
       padding: 4px 8px;
-      display: flex;
+      display: inline-flex;
       align-items: center;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.16);
     }
-    .brand-logo img { height: 28px; width: auto; display: block; }
-    .brand-text span {
-      display: block;
+    .brand-logo img { height: 26px; width: auto; display: block; }
+    .brand-meta { display: flex; flex-direction: column; line-height: 1.15; }
+    .brand-eyebrow {
       font-size: 10px;
       font-weight: 800;
-      letter-spacing: 0.9px;
-      color: var(--gold-light);
+      letter-spacing: 1px;
+      color: var(--gold-400);
       text-transform: uppercase;
     }
-    .brand-text strong {
-      font-size: 15px;
-      font-weight: 800;
-      letter-spacing: 0.2px;
+    .brand-title {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: #FFFFFF;
+      margin-top: 2px;
     }
-    .top-actions { display: flex; gap: 10px; align-items: center; }
+    .top-nav {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* ── BUTTONS ── */
     .btn {
       display: inline-flex;
       align-items: center;
@@ -79,540 +115,1113 @@
       gap: 8px;
       padding: 10px 18px;
       border-radius: 999px;
+      font-family: inherit;
       font-weight: 700;
       font-size: 13.5px;
       text-decoration: none;
       cursor: pointer;
-      border: 1.5px solid transparent;
-      transition: transform 0.16s ease, box-shadow 0.16s ease, filter 0.16s ease;
+      border: 1px solid transparent;
+      transition: transform 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease, border-color 0.18s ease;
+      white-space: nowrap;
     }
-    .btn:hover { transform: translateY(-1px); }
+    .btn svg { flex-shrink: 0; }
+    .btn:hover { transform: translateY(-1.5px); }
+    .btn:active { transform: translateY(0); }
+
     .btn-ghost {
-      background: rgba(255, 255, 255, 0.12);
+      background: rgba(255, 255, 255, 0.08);
       color: #FFFFFF;
-      border-color: rgba(255, 255, 255, 0.28);
+      border-color: rgba(255, 255, 255, 0.2);
     }
-    .btn-ghost:hover { background: rgba(255, 255, 255, 0.22); }
+    .btn-ghost:hover {
+      background: rgba(255, 255, 255, 0.16);
+      border-color: rgba(255, 255, 255, 0.35);
+    }
     .btn-primary {
-      background: linear-gradient(180deg, #E32027 0%, var(--crimson) 100%);
+      background: linear-gradient(180deg, #E32229 0%, var(--crimson-600) 100%);
       color: #FFFFFF;
-      box-shadow: 0 5px 16px rgba(215, 25, 32, 0.34);
+      box-shadow: 0 6px 20px rgba(215, 25, 32, 0.3);
     }
-    .btn-primary:hover { filter: brightness(1.06); box-shadow: 0 8px 22px rgba(215, 25, 32, 0.44); }
-    .btn-emerald {
-      background: linear-gradient(180deg, #1E6D55 0%, var(--emerald) 100%);
-      color: #FFFFFF;
-      box-shadow: 0 5px 16px rgba(23, 87, 67, 0.28);
+    .btn-primary:hover {
+      background: linear-gradient(180deg, #EC2C33 0%, var(--crimson-700) 100%);
+      box-shadow: 0 10px 26px rgba(215, 25, 32, 0.4);
     }
-    .btn-outline {
-      background: var(--card);
-      color: var(--navy);
-      border-color: var(--border);
+    .btn-lg {
+      padding: 13px 24px;
+      font-size: 14.5px;
+    }
+    .btn-pill-tag {
+      background: rgba(255, 255, 255, 0.18);
+      border-radius: 999px;
+      padding: 2px 8px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+    }
+    .btn-secondary {
+      background: var(--surface-card);
+      color: var(--navy-900);
+      border-color: var(--border-strong);
+      box-shadow: var(--shadow-sm);
+    }
+    .btn-secondary:hover {
+      background: var(--surface-soft);
+      border-color: var(--navy-800);
     }
 
+    /* ── MAIN CONTAINER ── */
     .container {
-      max-width: 980px;
+      max-width: 1120px;
       margin: 0 auto;
-      padding: 32px 20px 64px;
+      padding: 40px 24px 72px;
       display: flex;
       flex-direction: column;
-      gap: 24px;
+      gap: 32px;
     }
 
+    /* ── HERO SECTION ── */
     .hero {
-      background: var(--card);
-      border: 2px solid var(--border);
-      border-top: 5px solid var(--navy);
-      border-radius: 22px;
-      padding: 30px 32px;
-      box-shadow: 0 14px 36px rgba(18, 59, 93, 0.08);
       display: grid;
-      grid-template-columns: 1.35fr 0.85fr;
-      gap: 24px;
+      grid-template-columns: 1.08fr 0.92fr;
+      gap: 40px;
       align-items: center;
+      background: var(--surface-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 40px 42px;
+      box-shadow: var(--shadow-md);
+      position: relative;
+      overflow: hidden;
     }
-    .eyebrow {
+    .hero::before {
+      content: "";
+      position: absolute;
+      inset: 0 0 auto 0;
+      height: 4px;
+      background: linear-gradient(90deg, var(--navy-900) 0%, var(--gold-500) 50%, var(--crimson-600) 100%);
+    }
+    .hero-badge {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      background: #FEF3D0;
-      color: #8A5800;
-      border: 1px solid #E5B94C;
-      font-size: 11px;
-      font-weight: 800;
-      letter-spacing: 0.6px;
-      text-transform: uppercase;
-      padding: 4px 12px;
+      gap: 8px;
+      padding: 6px 13px;
       border-radius: 999px;
-      margin-bottom: 12px;
+      background: var(--gold-100);
+      border: 1px solid rgba(212, 155, 53, 0.45);
+      color: #7D5308;
+      font-size: 11.5px;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      margin-bottom: 18px;
     }
     .hero h1 {
-      font-family: Georgia, 'Playfair Display', serif;
-      font-size: clamp(25px, 3.2vw, 34px);
-      color: var(--navy);
-      line-height: 1.18;
-      margin-bottom: 10px;
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: clamp(28px, 3.6vw, 42px);
+      font-weight: 800;
+      color: var(--navy-900);
+      line-height: 1.14;
+      letter-spacing: -0.02em;
+      margin-bottom: 14px;
     }
-    .hero p {
-      color: var(--muted);
-      font-size: 14.5px;
-      margin-bottom: 20px;
+    .hero-lead {
+      font-size: 15.5px;
+      color: var(--text-secondary);
+      max-width: 52ch;
+      margin-bottom: 26px;
     }
-    .hero-cta {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      align-items: center;
-    }
-    .hero-meta {
-      margin-top: 12px;
-      font-size: 12px;
-      color: var(--muted);
+    .hero-actions {
       display: flex;
       flex-wrap: wrap;
       gap: 12px;
+      align-items: center;
+      margin-bottom: 22px;
     }
-    .hero-meta span {
+    .hero-trust {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 18px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+    }
+    .trust-item {
       display: inline-flex;
       align-items: center;
-      gap: 5px;
+      gap: 7px;
+      font-size: 12.5px;
       font-weight: 600;
+      color: var(--text-secondary);
     }
-    .hero-preview {
-      background: linear-gradient(145deg, #F6ECD6 0%, #EFE1C2 100%);
-      border: 1.5px solid #DECAA7;
+    .trust-item svg { color: var(--emerald-600); }
+
+    /* ── WINDOWS APP MOCKUP ── */
+    .window-showcase {
+      position: relative;
+    }
+    .win-frame {
+      background: #10253A;
       border-radius: 16px;
-      padding: 14px;
-      text-align: center;
+      overflow: hidden;
+      border: 1px solid rgba(15, 46, 75, 0.25);
+      box-shadow: var(--shadow-lg);
     }
-    .hero-preview img {
-      width: 100%;
-      border-radius: 10px;
-      display: block;
-      margin-bottom: 10px;
-      box-shadow: 0 8px 20px rgba(42, 32, 24, 0.14);
-    }
-    .hero-preview-caption {
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--navy);
-    }
-
-    .specs-grid {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 12px;
-    }
-    .spec-card {
-      background: var(--card);
-      border: 1.5px solid var(--border);
-      border-radius: 14px;
-      padding: 14px 16px;
-    }
-    .spec-label {
-      font-size: 10.5px;
-      font-weight: 800;
-      text-transform: uppercase;
-      letter-spacing: 0.6px;
-      color: var(--terracotta);
-      margin-bottom: 3px;
-    }
-    .spec-val {
-      font-size: 14.5px;
-      font-weight: 800;
-      color: var(--navy);
-    }
-    .spec-sub {
-      font-size: 11.5px;
-      color: var(--muted);
-      margin-top: 2px;
-    }
-
-    .section-card {
-      background: var(--card);
-      border: 1.5px solid var(--border);
-      border-radius: 20px;
-      padding: 26px 28px;
-      box-shadow: 0 10px 26px rgba(18, 59, 93, 0.06);
-    }
-    .section-title {
-      font-family: Georgia, 'Playfair Display', serif;
-      font-size: 23px;
-      color: var(--navy);
-      margin-bottom: 6px;
-    }
-    .section-sub {
-      font-size: 13.5px;
-      color: var(--muted);
-      margin-bottom: 20px;
-    }
-
-    .steps-list {
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
-    }
-    .step-item {
-      display: grid;
-      grid-template-columns: 44px 1fr;
-      gap: 14px;
-      align-items: flex-start;
-      background: #FAF5E8;
-      border: 1.5px solid #E5D4B3;
-      border-radius: 15px;
-      padding: 16px 18px;
-    }
-    .step-num {
-      width: 44px;
-      height: 44px;
-      border-radius: 50%;
-      background: var(--navy);
-      color: var(--gold-light);
-      font-weight: 900;
-      font-size: 18px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      border: 2px solid var(--gold);
-      flex-shrink: 0;
-    }
-    .step-content h3 {
-      font-size: 16px;
-      font-weight: 800;
-      color: var(--navy);
-      margin-bottom: 4px;
-    }
-    .step-content p {
-      font-size: 13.5px;
-      color: var(--text);
-      margin-bottom: 8px;
-    }
-    .step-content p:last-child { margin-bottom: 0; }
-
-    .smartscreen-mock {
-      background: #0067B8;
-      color: #FFFFFF;
-      border-radius: 12px;
-      padding: 16px 18px;
-      margin-top: 10px;
-      max-width: 520px;
-      box-shadow: 0 8px 20px rgba(0, 103, 184, 0.28);
-    }
-    .smartscreen-mock strong {
-      display: block;
-      font-size: 15px;
-      margin-bottom: 4px;
-    }
-    .smartscreen-mock p {
-      font-size: 12.2px;
-      color: rgba(255, 255, 255, 0.9);
-      margin-bottom: 10px;
-    }
-    .smartscreen-actions {
-      display: flex;
-      gap: 10px;
-      align-items: center;
-      flex-wrap: wrap;
-    }
-    .ss-link {
-      font-size: 12px;
-      font-weight: 700;
-      text-decoration: underline;
-      color: #FFFDF7;
-      background: rgba(255, 255, 255, 0.16);
-      padding: 4px 10px;
-      border-radius: 6px;
-    }
-    .ss-btn {
-      font-size: 12px;
-      font-weight: 800;
-      background: #FFFFFF;
-      color: #005A9E;
-      padding: 5px 14px;
-      border-radius: 4px;
-    }
-    .ss-arrow {
-      font-weight: 900;
-      color: var(--gold-light);
-    }
-
-    .kbd {
-      display: inline-block;
-      background: #FFFFFF;
-      border: 1.5px solid #CBB994;
-      border-bottom-width: 3px;
-      border-radius: 6px;
-      padding: 1px 7px;
-      font-family: Consolas, monospace;
-      font-size: 12px;
-      font-weight: 800;
-      color: var(--navy);
-    }
-
-    .shortcut-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 10px;
-      margin-top: 8px;
-    }
-    .shortcut-box {
-      background: #FAF5E8;
-      border: 1px solid #E5D4B3;
-      border-radius: 12px;
+    .win-titlebar {
+      background: #0B1D2E;
       padding: 10px 14px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
-      font-size: 13px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .win-title-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 11.5px;
       font-weight: 600;
+      color: rgba(255, 255, 255, 0.85);
+    }
+    .win-app-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 4px;
+      background: linear-gradient(135deg, var(--crimson-600), var(--gold-500));
+      display: inline-block;
+    }
+    .win-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: rgba(255, 255, 255, 0.55);
+      font-size: 11px;
+      line-height: 1;
+    }
+    .win-body {
+      background: linear-gradient(180deg, #FBF8F1 0%, #F2E9D5 100%);
+      padding: 16px 16px 14px;
+    }
+    .win-body img {
+      width: 100%;
+      display: block;
+      border-radius: 10px;
+      box-shadow: 0 6px 18px rgba(15, 46, 75, 0.12);
+    }
+    .win-statusbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid rgba(15, 46, 75, 0.1);
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--navy-900);
+    }
+    .offline-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: #E4F4EE;
+      color: var(--emerald-700);
+      font-size: 11px;
+      font-weight: 800;
+    }
+    .offline-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--emerald-600);
     }
 
-    .faq-grid {
+    /* ── SPECS STRIP ── */
+    .specs-grid {
       display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-columns: repeat(4, minmax(0, 1fr));
       gap: 14px;
     }
-    .faq-box {
-      background: #FAF5E8;
-      border: 1px solid #E5D4B3;
-      border-radius: 14px;
-      padding: 15px 16px;
+    .spec-card {
+      background: var(--surface-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 18px 20px;
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.18s ease, border-color 0.18s ease;
     }
-    .faq-box h4 {
-      font-size: 14px;
+    .spec-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--border-strong);
+    }
+    .spec-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      background: var(--surface-soft);
+      color: var(--navy-900);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .spec-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--text-muted);
+    }
+    .spec-val {
+      font-size: 15px;
       font-weight: 800;
-      color: var(--emerald-dark);
-      margin-bottom: 5px;
+      color: var(--navy-900);
+      margin-top: 2px;
     }
-    .faq-box p {
-      font-size: 12.8px;
-      color: var(--muted);
+    .spec-sub {
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-top: 2px;
     }
 
-    code, pre {
-      font-family: Consolas, 'Courier New', monospace;
+    /* ── SECTION WRAPPER ── */
+    .section-card {
+      background: var(--surface-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 34px 36px;
+      box-shadow: var(--shadow-sm);
     }
-    .code-block {
-      background: #0F2336;
-      color: #E8F1F8;
+    .section-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 28px;
+    }
+    .section-kicker {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--gold-500);
+      margin-bottom: 6px;
+    }
+    .section-title {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: clamp(22px, 2.4vw, 28px);
+      font-weight: 700;
+      color: var(--navy-900);
+      line-height: 1.2;
+    }
+    .section-sub {
+      font-size: 14px;
+      color: var(--text-secondary);
+      margin-top: 6px;
+    }
+    .time-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--navy-900);
+    }
+
+    /* ── TIMELINE STEPS ── */
+    .timeline {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+    .timeline::before {
+      content: "";
+      position: absolute;
+      left: 21px;
+      top: 24px;
+      bottom: 24px;
+      width: 2px;
+      background: linear-gradient(180deg, var(--navy-900) 0%, var(--gold-500) 55%, var(--border) 100%);
+      opacity: 0.25;
+    }
+    .step-row {
+      display: grid;
+      grid-template-columns: 44px 1fr;
+      gap: 20px;
+      align-items: start;
+      position: relative;
+    }
+    .step-badge {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: var(--navy-900);
+      color: #FFFFFF;
+      font-weight: 800;
+      font-size: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 0 5px var(--surface-card), 0 6px 16px rgba(15, 46, 75, 0.2);
+      z-index: 1;
+    }
+    .step-card {
+      background: var(--surface-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 20px 24px;
+    }
+    .step-card h3 {
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--navy-900);
+      margin-bottom: 6px;
+    }
+    .step-card p {
+      font-size: 14px;
+      color: var(--text-secondary);
+      margin-bottom: 10px;
+    }
+    .step-card p:last-child { margin-bottom: 0; }
+    .step-card a {
+      color: var(--navy-800);
+      font-weight: 700;
+      text-underline-offset: 3px;
+    }
+
+    .file-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--surface-card);
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      padding: 8px 14px;
+      margin: 4px 0 12px;
+      font-family: 'JetBrains Mono', Consolas, monospace;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--navy-900);
+      box-shadow: var(--shadow-sm);
+    }
+    .file-pill svg { color: var(--crimson-600); }
+
+    .tip-note {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      background: #EFF7F4;
+      border: 1px solid #C8E5DA;
       border-radius: 12px;
-      padding: 14px 16px;
+      padding: 11px 14px;
+      font-size: 13px;
+      color: #164838;
+      margin-top: 8px;
+    }
+    .tip-note svg { flex-shrink: 0; margin-top: 2px; color: var(--emerald-600); }
+
+    /* ── AUTHENTIC WINDOWS SMARTSCREEN CARD ── */
+    .smartscreen-dialog {
+      background: linear-gradient(135deg, #0078D4 0%, #005A9E 100%);
+      color: #FFFFFF;
+      border-radius: 14px;
+      padding: 20px 22px;
+      margin: 12px 0;
+      max-width: 560px;
+      box-shadow: 0 14px 30px rgba(0, 90, 158, 0.25);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+    }
+    .ss-head {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 6px;
+    }
+    .ss-head strong {
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+    .ss-desc {
+      font-size: 12.8px;
+      color: rgba(255, 255, 255, 0.9) !important;
+      margin-bottom: 14px !important;
+    }
+    .ss-flow {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .ss-step-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      font-weight: 700;
+    }
+    .ss-step-chip.more-info {
+      background: rgba(255, 255, 255, 0.16);
+      color: #FFFFFF;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+    .ss-step-chip.run-anyway {
+      background: #FFFFFF;
+      color: #005A9E;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.16);
+    }
+    .ss-pin {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: var(--gold-400);
+      color: var(--navy-950);
+      font-size: 11px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      text-decoration: none;
+    }
+
+    /* ── TWO-COLUMN BENTO: SHORTCUTS + FAQ ── */
+    .bento-grid {
+      display: grid;
+      grid-template-columns: 0.92fr 1.08fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    .kbd {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 28px;
+      padding: 3px 8px;
+      background: #FFFFFF;
+      border: 1px solid var(--border-strong);
+      border-bottom-width: 2.5px;
+      border-radius: 7px;
+      font-family: 'JetBrains Mono', Consolas, monospace;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--navy-900);
+    }
+    .shortcut-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .shortcut-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 11px 14px;
+      background: var(--surface-bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+    .kbd-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    /* ── FAQ ACCORDION ── */
+    .faq-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .faq-item {
+      background: var(--surface-bg);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      transition: border-color 0.18s ease;
+    }
+    .faq-item[open] {
+      border-color: var(--border-strong);
+      background: #FFFFFF;
+    }
+    .faq-item summary {
+      list-style: none;
+      cursor: pointer;
+      padding: 15px 18px;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--navy-900);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .faq-item summary::-webkit-details-marker { display: none; }
+    .faq-chevron {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--surface-soft);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--navy-900);
+      transition: transform 0.2s ease;
+      flex-shrink: 0;
+    }
+    .faq-item[open] .faq-chevron { transform: rotate(180deg); }
+    .faq-body {
+      padding: 0 18px 16px;
+      font-size: 13.5px;
+      color: var(--text-secondary);
+      line-height: 1.6;
+    }
+    .faq-body code {
+      font-family: 'JetBrains Mono', Consolas, monospace;
+      font-size: 12px;
+      background: var(--surface-soft);
+      padding: 1px 6px;
+      border-radius: 5px;
+      color: var(--navy-900);
+    }
+
+    /* ── COLLAPSIBLE DEVELOPER BUILD SECTION ── */
+    .dev-accordion {
+      background: var(--surface-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+    }
+    .dev-accordion summary {
+      list-style: none;
+      cursor: pointer;
+      padding: 20px 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+    .dev-accordion summary::-webkit-details-marker { display: none; }
+    .dev-summary-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .dev-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 11px;
+      background: #EDF3F8;
+      color: var(--navy-900);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .dev-title {
+      font-size: 15.5px;
+      font-weight: 800;
+      color: var(--navy-900);
+    }
+    .dev-sub {
+      font-size: 12.8px;
+      color: var(--text-secondary);
+    }
+    .dev-content {
+      padding: 0 28px 24px;
+      border-top: 1px solid var(--border);
+    }
+    .code-wrap {
+      position: relative;
+      margin-top: 16px;
+    }
+    .copy-btn {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      background: rgba(255, 255, 255, 0.1);
+      color: #E8F1F8;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 8px;
+      padding: 5px 11px;
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+    .copy-btn:hover { background: rgba(255, 255, 255, 0.2); }
+    .code-block {
+      background: var(--navy-950);
+      color: #E6F0FA;
+      border-radius: 14px;
+      padding: 18px 20px;
+      font-family: 'JetBrains Mono', Consolas, monospace;
       font-size: 12.5px;
       overflow-x: auto;
-      line-height: 1.65;
-      margin-top: 10px;
+      line-height: 1.7;
     }
-    .code-comment { color: #8AB4D8; }
+    .code-comment { color: #7EA9CF; }
 
+    /* ── FOOTER ── */
     footer {
-      text-align: center;
-      font-size: 12.5px;
-      color: var(--muted);
-      padding-top: 6px;
+      border-top: 1px solid var(--border);
+      padding-top: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 14px;
+      font-size: 12.8px;
+      color: var(--text-muted);
     }
+    .footer-links {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+    }
+    .footer-links a {
+      color: var(--navy-800);
+      font-weight: 600;
+      text-decoration: none;
+    }
+    .footer-links a:hover { text-decoration: underline; }
 
-    @media (max-width: 780px) {
-      .hero { grid-template-columns: 1fr; padding: 22px 20px; }
+    /* ── RESPONSIVE ── */
+    @media (max-width: 920px) {
+      .hero {
+        grid-template-columns: 1fr;
+        padding: 28px 24px;
+        gap: 28px;
+      }
       .specs-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      .shortcut-grid, .faq-grid { grid-template-columns: 1fr; }
+      .bento-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 600px) {
+      .topbar-inner { padding: 10px 16px; }
+      .brand-title { font-size: 13px; }
+      .top-nav .btn-ghost { display: none; }
+      .container { padding: 24px 16px 56px; gap: 22px; }
+      .section-card { padding: 24px 18px; }
+      .specs-grid { grid-template-columns: 1fr; }
+      .timeline::before { display: none; }
+      .step-row { grid-template-columns: 1fr; gap: 10px; }
+      .step-badge { width: 34px; height: 34px; font-size: 14px; }
+      .step-card { padding: 16px 16px; }
+      .dev-accordion summary { padding: 16px 18px; }
+      .dev-content { padding: 0 18px 18px; }
     }
   </style>
 </head>
 <body>
   <header class="topbar">
-    <a href="./" class="brand">
-      <span class="brand-logo">
-        <img src="assets/shared/brand/garuda50-mark.png" alt="Garuda 50 Logo" />
-      </span>
-      <div class="brand-text">
-        <span>GARUDA 50 • 50th SSEAYP 2027</span>
-        <strong>Dis(h)cover Indonesia — Windows Offline App</strong>
-      </div>
-    </a>
-    <div class="top-actions">
-      <a href="./" class="btn btn-ghost">← Play Web Version</a>
-      <a href="https://github.com/muhammadhaerul25/sseayp-2027-island-hopping/releases/latest/download/Island-Hopping-Nusantara-Offline.exe" class="btn btn-primary" download>
-        ⬇ Download .exe (Windows)
+    <div class="topbar-inner">
+      <a href="./" class="brand">
+        <span class="brand-logo">
+          <img src="assets/shared/brand/garuda50-mark.png" alt="Garuda 50 Logo" />
+        </span>
+        <div class="brand-meta">
+          <span class="brand-eyebrow">Garuda 50 &bull; 50th SSEAYP 2027</span>
+          <span class="brand-title">Dis(h)cover Indonesia</span>
+        </div>
       </a>
+      <nav class="top-nav" aria-label="Primary actions">
+        <a href="./" class="btn btn-ghost">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+          Web Version
+        </a>
+        <a href="https://github.com/muhammadhaerul25/sseayp-2027-island-hopping/releases/latest/download/Island-Hopping-Nusantara-Offline.exe" class="btn btn-primary" download>
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          Download .exe
+        </a>
+      </nav>
     </div>
   </header>
 
   <main class="container">
+    <!-- HERO -->
     <section class="hero">
       <div>
-        <div class="eyebrow">💻 100% Offline Booth Edition • Windows 10 / 11</div>
-        <h1>Install &amp; Run Dis(h)cover Indonesia on Windows</h1>
-        <p>
-          Designed for <strong>zero-internet environments</strong> and exhibition booths.
-          Everything — all 5 islands, 18 authentic Indonesian dishes (illustrated + real photos), interactive cooking kitchen, and traditional music — is bundled in one portable Windows app.
+        <div class="hero-badge">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 5.55 10.95 4.4v7.15H3V5.55zm0 12.9 7.95 1.15v-7.1H3v5.95zm8.95 1.29L21 21v-8.5h-9.05v7.24zm0-15.48v7.29H21V3l-9.05 1.26z"/></svg>
+          Windows 10 / 11 &bull; Offline Desktop Edition
+        </div>
+        <h1>Run Dis(h)cover Indonesia Offline on Windows</h1>
+        <p class="hero-lead">
+          Designed for <strong>zero-internet environments</strong> and exhibition booths. All 5 islands, 18 authentic Indonesian dishes (illustrated &amp; real photos), interactive kitchen, and regional music are bundled into one portable desktop app.
         </p>
-        <div class="hero-cta">
-          <a href="https://github.com/muhammadhaerul25/sseayp-2027-island-hopping/releases/latest/download/Island-Hopping-Nusantara-Offline.exe" class="btn btn-primary" download>
-            ⬇ Download Island-Hopping-Nusantara-Offline.exe
+
+        <div class="hero-actions">
+          <a href="https://github.com/muhammadhaerul25/sseayp-2027-island-hopping/releases/latest/download/Island-Hopping-Nusantara-Offline.exe" class="btn btn-primary btn-lg" download>
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Download Windows App
+            <span class="btn-pill-tag">120 MB</span>
           </a>
-          <a href="./" class="btn btn-emerald">
-            🌐 Try Online in Browser
+          <a href="./" class="btn btn-secondary btn-lg">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+            Play in Browser
           </a>
         </div>
-        <div class="hero-meta">
-          <span>✓ Portable Single File (~120 MB)</span>
-          <span>✓ No Admin Rights Needed</span>
-          <span>✓ Works 100% Offline</span>
+
+        <div class="hero-trust">
+          <span class="trust-item">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+            Single portable .exe
+          </span>
+          <span class="trust-item">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+            No admin rights needed
+          </span>
+          <span class="trust-item">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+            100% offline bundled
+          </span>
         </div>
       </div>
 
-      <div class="hero-preview">
-        <img src="assets/shared/indonesia-map.png" alt="Island Hopping Nusantara 5-Island Map" />
-        <div class="hero-preview-caption">5 Islands • 18 Heritage Dishes • Dual View (Animated &amp; Real Photo)</div>
+      <div class="window-showcase">
+        <div class="win-frame">
+          <div class="win-titlebar">
+            <div class="win-title-left">
+              <span class="win-app-dot"></span>
+              Island Hopping Nusantara — Offline Edition
+            </div>
+            <div class="win-controls" aria-hidden="true">
+              <span>&#x2013;</span>
+              <span>&#x25A1;</span>
+              <span>&#x2715;</span>
+            </div>
+          </div>
+          <div class="win-body">
+            <img src="assets/shared/indonesia-map.png" alt="Island Hopping Nusantara 5-Island Interactive Map Preview" />
+            <div class="win-statusbar">
+              <span>5 Islands &bull; 18 Heritage Dishes</span>
+              <span class="offline-pill">
+                <span class="offline-dot"></span>
+                Offline Ready
+              </span>
+            </div>
+          </div>
+        </div>
       </div>
     </section>
 
+    <!-- QUICK SPECS -->
     <section class="specs-grid" aria-label="System Requirements">
       <div class="spec-card">
-        <div class="spec-label">Operating System</div>
-        <div class="spec-val">Windows 10 / 11</div>
-        <div class="spec-sub">64-bit (x64)</div>
+        <div class="spec-icon">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor"><path d="M3 5.55 10.95 4.4v7.15H3V5.55zm0 12.9 7.95 1.15v-7.1H3v5.95zm8.95 1.29L21 21v-8.5h-9.05v7.24zm0-15.48v7.29H21V3l-9.05 1.26z"/></svg>
+        </div>
+        <div>
+          <div class="spec-label">Platform</div>
+          <div class="spec-val">Windows 10 / 11</div>
+          <div class="spec-sub">64-bit (x64)</div>
+        </div>
       </div>
+
       <div class="spec-card">
-        <div class="spec-label">Internet Access</div>
-        <div class="spec-val">Not Required</div>
-        <div class="spec-sub">100% Offline Bundled</div>
+        <div class="spec-icon">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><line x1="1" y1="1" x2="23" y2="23"/><path d="M16.72 11.06A10.94 10.94 0 0 1 19 12.55"/><path d="M5 12.55a10.94 10.94 0 0 1 5.17-2.39"/><path d="M10.71 5.05A16 16 0 0 1 22.58 9"/><path d="M1.42 9a15.91 15.91 0 0 1 4.7-2.88"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg>
+        </div>
+        <div>
+          <div class="spec-label">Internet</div>
+          <div class="spec-val">Not Required</div>
+          <div class="spec-sub">All assets embedded</div>
+        </div>
       </div>
+
       <div class="spec-card">
-        <div class="spec-label">Installation Type</div>
-        <div class="spec-val">Portable .exe</div>
-        <div class="spec-sub">Just download &amp; double-click</div>
+        <div class="spec-icon">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
+        </div>
+        <div>
+          <div class="spec-label">Install Type</div>
+          <div class="spec-val">Portable .exe</div>
+          <div class="spec-sub">Double-click to run</div>
+        </div>
       </div>
+
       <div class="spec-card">
-        <div class="spec-label">Recommended Screen</div>
-        <div class="spec-val">1366×768 or Full HD</div>
-        <div class="spec-sub">Press F11 for Booth Kiosk</div>
+        <div class="spec-icon">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+        </div>
+        <div>
+          <div class="spec-label">Display</div>
+          <div class="spec-val">1366&times;768 / Full HD</div>
+          <div class="spec-sub">Press F11 for Kiosk</div>
+        </div>
       </div>
     </section>
 
+    <!-- STEP-BY-STEP GUIDE -->
     <section class="section-card">
-      <h2 class="section-title">Step-by-Step Windows Installation Guide</h2>
-      <p class="section-sub">Takes under 1 minute — no installer wizard, no dependencies, and no internet needed once downloaded.</p>
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Quick Setup Walkthrough</div>
+          <h2 class="section-title">How to Install &amp; Run on Windows</h2>
+          <p class="section-sub">No installer wizard, no external dependencies, and no internet connection needed after download.</p>
+        </div>
+        <span class="time-badge">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          Setup time: ~1 minute
+        </span>
+      </div>
 
-      <div class="steps-list">
-        <div class="step-item">
-          <div class="step-num">1</div>
-          <div class="step-content">
-            <h3>Download the Portable Windows App</h3>
+      <div class="timeline">
+        <!-- Step 1 -->
+        <div class="step-row">
+          <div class="step-badge">1</div>
+          <div class="step-card">
+            <h3>Download the Portable Executable</h3>
             <p>
-              Click the red <strong>Download .exe</strong> button above (or visit the
-              <a href="https://github.com/muhammadhaerul25/sseayp-2027-island-hopping/releases/latest" target="_blank" rel="noopener" style="color:#123B5D; font-weight:700;">GitHub Releases page</a>)
-              to save <code>Island-Hopping-Nusantara-Offline.exe</code>.
+              Click <strong>Download Windows App</strong> above (or open the
+              <a href="https://github.com/muhammadhaerul25/sseayp-2027-island-hopping/releases/latest" target="_blank" rel="noopener">GitHub Releases page</a>)
+              to save the standalone file onto your laptop:
             </p>
-            <p>
-              <strong>Tip:</strong> Move the downloaded file to a clean folder such as <code>Desktop</code> or <code>Documents\Island-Hopping\</code> so it is easy to find during your booth session. You can also copy this single <code>.exe</code> onto a USB flash drive as a backup!
-            </p>
+            <div class="file-pill">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+              Island-Hopping-Nusantara-Offline.exe
+            </div>
+            <div class="tip-note">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+              <span><strong>Booth Tip:</strong> Place the file directly on your <strong>Desktop</strong> for quick access, and keep a spare copy on a USB flash drive in case you switch laptops.</span>
+            </div>
           </div>
         </div>
 
-        <div class="step-item">
-          <div class="step-num">2</div>
-          <div class="step-content">
-            <h3>Allow First Launch in Windows SmartScreen</h3>
+        <!-- Step 2 -->
+        <div class="step-row">
+          <div class="step-badge">2</div>
+          <div class="step-card">
+            <h3>Approve First Launch in Windows SmartScreen</h3>
             <p>
-              Double-click <code>Island-Hopping-Nusantara-Offline.exe</code>. Because this is an independent student/delegation exhibition app without a paid Microsoft corporate certificate, Windows may show a blue <strong>"Windows protected your PC"</strong> dialog the very first time:
+              Double-click the file to open it. Because this is an independent delegation exhibition app without a commercial code-signing certificate, Windows may show a blue protection dialog on the first launch:
             </p>
-            <div class="smartscreen-mock" aria-label="Windows SmartScreen Steps">
-              <strong>Windows protected your PC</strong>
-              <p>Microsoft Defender SmartScreen prevented an unrecognized app from starting.</p>
-              <div class="smartscreen-actions">
-                <span class="ss-link">1. Click "More info"</span>
-                <span class="ss-arrow">→</span>
-                <span class="ss-btn">2. Click "Run anyway"</span>
+            <div class="smartscreen-dialog" aria-label="Windows SmartScreen approval steps">
+              <div class="ss-head">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                <strong>Windows protected your PC</strong>
+              </div>
+              <p class="ss-desc">Microsoft Defender SmartScreen prevented an unrecognized app from starting.</p>
+              <div class="ss-flow">
+                <span class="ss-step-chip more-info">
+                  <span class="ss-pin">1</span>
+                  Click "More info"
+                </span>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#F4C453" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+                <span class="ss-step-chip run-anyway">
+                  <span class="ss-pin">2</span>
+                  Click "Run anyway"
+                </span>
               </div>
             </div>
-            <p style="margin-top:10px;">
-              You only need to approve this once — subsequent launches on the same laptop will open cleanly.
-            </p>
+            <p>You only need to do this once per laptop — future launches will open immediately.</p>
           </div>
         </div>
 
-        <div class="step-item">
-          <div class="step-num">3</div>
-          <div class="step-content">
-            <h3>Wait a Few Seconds &amp; Enter Fullscreen Booth Mode</h3>
+        <!-- Step 3 -->
+        <div class="step-row">
+          <div class="step-badge">3</div>
+          <div class="step-card">
+            <h3>Switch to Fullscreen Booth Kiosk Mode</h3>
             <p>
-              On launch, the portable package automatically unpacks its bundled offline engine (takes ~3–5 seconds), then opens the <strong>Dis(h)cover Indonesia: Island Hopping Nusantara</strong> home screen.
+              Allow <strong>3–5 seconds</strong> on startup while the portable app initializes its offline engine. Once the 5-island Nusantara map appears, press <span class="kbd">F11</span> (or click the Fullscreen button in the top-right bar) for a clean, edge-to-edge booth display.
             </p>
-            <p>
-              Press <span class="kbd">F11</span> (or click the Fullscreen icon in the top-right bar) to switch into clean, distraction-free <strong>Exhibition Kiosk Mode</strong>. Connect speakers or turn up laptop volume to enjoy the traditional Indonesian instrumental playlist!
-            </p>
+            <p>Turn on laptop audio or connect a portable speaker so visitors can enjoy the curated traditional Indonesian instrumental playlist.</p>
           </div>
         </div>
 
-        <div class="step-item">
-          <div class="step-num">4</div>
-          <div class="step-content">
-            <h3>Reset Between Booth Visitors</h3>
+        <!-- Step 4 -->
+        <div class="step-row">
+          <div class="step-badge">4</div>
+          <div class="step-card">
+            <h3>Reset Cleanly Between Visitors</h3>
             <p>
-              After a visitor finishes cooking and tasting, simply click <strong>Restart</strong> in the top-right corner (or <strong>Next Participant</strong> on the Stage 3 Tasting Finale screen) to cleanly reset the timer and progress for the next guest.
+              When a participant finishes the Tasting Lounge finale, click <strong>Next Participant</strong> (or <strong>Restart</strong> in the top-right bar) to instantly reset progress and timers for the next guest.
             </p>
           </div>
         </div>
       </div>
     </section>
 
-    <section class="section-card">
-      <h2 class="section-title">Booth Keyboard Shortcuts</h2>
-      <p class="section-sub">Helpful quick controls for facilitators running the laptop booth.</p>
-      <div class="shortcut-grid">
-        <div class="shortcut-box"><span>Toggle Fullscreen Kiosk Mode</span><span><span class="kbd">F11</span> or <span class="kbd">F</span></span></div>
-        <div class="shortcut-box"><span>Mute / Unmute Sound &amp; Music</span><span><span class="kbd">M</span></span></div>
-        <div class="shortcut-box"><span>Step Back (Kitchen → Map → Home)</span><span><span class="kbd">Esc</span></span></div>
-        <div class="shortcut-box"><span>Kitchen Action (Ignite / Pound / Pour)</span><span><span class="kbd">Space</span> / <span class="kbd">Enter</span></span></div>
-        <div class="shortcut-box"><span>Adjust Stove Flame Up / Down</span><span><span class="kbd">↑</span> / <span class="kbd">↓</span></span></div>
-        <div class="shortcut-box"><span>Drain / Polish Swipe in Kitchen</span><span><span class="kbd">←</span> / <span class="kbd">→</span></span></div>
-      </div>
-    </section>
+    <!-- TWO-COLUMN BENTO: SHORTCUTS + FAQ -->
+    <div class="bento-grid">
+      <section class="section-card">
+        <div class="section-head" style="margin-bottom:20px;">
+          <div>
+            <div class="section-kicker">Facilitator Controls</div>
+            <h2 class="section-title">Keyboard Shortcuts</h2>
+          </div>
+        </div>
+        <div class="shortcut-list">
+          <div class="shortcut-row">
+            <span>Fullscreen Kiosk Mode</span>
+            <span class="kbd-group"><span class="kbd">F11</span> or <span class="kbd">F</span></span>
+          </div>
+          <div class="shortcut-row">
+            <span>Mute / Unmute Audio</span>
+            <span class="kbd-group"><span class="kbd">M</span></span>
+          </div>
+          <div class="shortcut-row">
+            <span>Step Back (Kitchen &rarr; Map &rarr; Home)</span>
+            <span class="kbd-group"><span class="kbd">Esc</span></span>
+          </div>
+          <div class="shortcut-row">
+            <span>Kitchen Action (Ignite / Pound / Pour)</span>
+            <span class="kbd-group"><span class="kbd">Space</span> / <span class="kbd">Enter</span></span>
+          </div>
+          <div class="shortcut-row">
+            <span>Adjust Stove Heat</span>
+            <span class="kbd-group"><span class="kbd">&uarr;</span> <span class="kbd">&darr;</span></span>
+          </div>
+          <div class="shortcut-row">
+            <span>Drain / Polish Swipe</span>
+            <span class="kbd-group"><span class="kbd">&larr;</span> <span class="kbd">&rarr;</span></span>
+          </div>
+        </div>
+      </section>
 
-    <section class="section-card">
-      <h2 class="section-title">Troubleshooting &amp; FAQ</h2>
-      <p class="section-sub">Quick answers for common Windows setup questions.</p>
-      <div class="faq-grid">
-        <div class="faq-box">
-          <h4>Does it need Wi-Fi onboard the ship?</h4>
-          <p>No! Every map, real food photograph, illustration, font, sound effect, and regional instrumental track is bundled locally inside the app.</p>
+      <section class="section-card">
+        <div class="section-head" style="margin-bottom:20px;">
+          <div>
+            <div class="section-kicker">Common Questions</div>
+            <h2 class="section-title">Troubleshooting &amp; FAQ</h2>
+          </div>
         </div>
-        <div class="faq-box">
-          <h4>Why does it take ~3–5 seconds to open?</h4>
-          <p>Because it is a single-file portable <code>.exe</code> that unpacks cleanly into a temporary folder with zero permanent installation. Keep it open during your entire booth session for instant response!</p>
-        </div>
-        <div class="faq-box">
-          <h4>What if I double-click the .exe twice by mistake?</h4>
-          <p>Built-in single-instance protection automatically brings your existing window to the front so music never overlaps.</p>
-        </div>
-        <div class="faq-box">
-          <h4>Can I also use it on Mac, iPad, or Chromebook?</h4>
-          <p>Yes! Just open the live website version directly in Chrome, Safari, or Edge — it has the exact same 5-island interactive experience.</p>
-        </div>
-      </div>
-    </section>
+        <div class="faq-list">
+          <details class="faq-item" open>
+            <summary>
+              Does it require Wi-Fi or mobile internet?
+              <span class="faq-chevron">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+              </span>
+            </summary>
+            <div class="faq-body">
+              No. Every island map, illustrated dish, real food photo, sound effect, and regional instrumental track is packaged locally inside the executable.
+            </div>
+          </details>
 
-    <section class="section-card">
-      <h2 class="section-title">Optional: Build Locally from Source (Developers)</h2>
-      <p class="section-sub">Want to customize recipes or build the Windows desktop executable yourself? Requires Node.js 20+.</p>
-      <pre class="code-block"><span class="code-comment"># 1. Clone the repository</span>
+          <details class="faq-item">
+            <summary>
+              Why does the app take ~3–5 seconds to open?
+              <span class="faq-chevron">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+              </span>
+            </summary>
+            <div class="faq-body">
+              Because it is a single-file portable <code>.exe</code> that extracts cleanly into a temporary folder without modifying Windows. Keep it open during your booth session for instant transitions.
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary>
+              What if I accidentally double-click the .exe twice?
+              <span class="faq-chevron">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+              </span>
+            </summary>
+            <div class="faq-body">
+              Built-in single-instance protection automatically focuses your existing app window instead of launching a second copy, so background music never overlaps.
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary>
+              Can I run it on macOS, iPad, or Chromebook?
+              <span class="faq-chevron">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+              </span>
+            </summary>
+            <div class="faq-body">
+              Yes — simply open the <a href="./" style="color:var(--navy-800); font-weight:700;">Web Version</a> in Chrome, Safari, or Edge for the exact same 5-island interactive experience.
+            </div>
+          </details>
+        </div>
+      </section>
+    </div>
+
+    <!-- COLLAPSIBLE DEVELOPER BUILD -->
+    <details class="dev-accordion">
+      <summary>
+        <div class="dev-summary-left">
+          <div class="dev-icon">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+          </div>
+          <div>
+            <div class="dev-title">Build Locally from Source (Optional for Developers)</div>
+            <div class="dev-sub">Requires Node.js 20+ &bull; Customize content or package your own Windows .exe</div>
+          </div>
+        </div>
+        <span class="faq-chevron">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+        </span>
+      </summary>
+      <div class="dev-content">
+        <div class="code-wrap">
+          <button type="button" class="copy-btn" id="copyCodeBtn">Copy</button>
+          <pre class="code-block" id="devCode"><span class="code-comment"># 1. Clone the repository</span>
 git clone https://github.com/muhammadhaerul25/sseayp-2027-island-hopping.git
 cd sseayp-2027-island-hopping/island-hopping-nusantara
 
-<span class="code-comment"># 2. Install dependencies &amp; run locally</span>
+<span class="code-comment"># 2. Install dependencies &amp; start local dev server</span>
 npm install
 npm run dev
 
 <span class="code-comment"># 3. Build the standalone Windows Offline .exe</span>
 npm run build:desktop
 <span class="code-comment"># Output: dist-desktop/Island-Hopping-Nusantara-Offline.exe</span></pre>
-    </section>
+        </div>
+      </div>
+    </details>
 
     <footer>
-      Garuda 50 CIPY • 50th SSEAYP 2027 Peer Learning Seminar (IPLS3) — <strong>Dis(h)cover Indonesia: Island Hopping Nusantara</strong>
+      <div>
+        <strong>Garuda 50 CIPY</strong> &bull; 50th SSEAYP 2027 Peer Learning Seminar (IPLS3) &mdash; Dis(h)cover Indonesia
+      </div>
+      <div class="footer-links">
+        <a href="./">Play Web App</a>
+        <a href="https://github.com/muhammadhaerul25/sseayp-2027-island-hopping/releases/latest" target="_blank" rel="noopener">GitHub Releases</a>
+      </div>
     </footer>
   </main>
+
+  <script>
+    const copyBtn = document.getElementById('copyCodeBtn');
+    const devCode = document.getElementById('devCode');
+    if (copyBtn && devCode) {
+      copyBtn.addEventListener('click', async () => {
+        const text = devCode.innerText;
+        try {
+          await navigator.clipboard.writeText(text);
+          copyBtn.textContent = 'Copied!';
+          setTimeout(() => { copyBtn.textContent = 'Copy'; }, 1800);
+        } catch {
+          copyBtn.textContent = 'Select & Copy';
+          setTimeout(() => { copyBtn.textContent = 'Copy'; }, 1800);
+        }
+      });
+    }
+  </script>
 </body>
 </html>
