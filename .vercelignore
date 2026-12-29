@@ -1,5 +1,7 @@
 node_modules
-island-hopping-sulawesi/node_modules
+island-hopping-nusantara/node_modules
+island-hopping-nusantara/dist-desktop
+docs/reference/*.zip
 *.zip
 .git
 .github

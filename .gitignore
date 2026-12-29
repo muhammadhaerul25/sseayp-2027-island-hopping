@@ -15,3 +15,8 @@ node_modules/
 **/node_modules/
 **/dist/
 *.tsbuildinfo
+
+# Electron desktop build artifacts (local portable .exe)
+island-hopping-nusantara/dist-desktop/
+island-hopping-nusantara/dist/
+island-hopping-nusantara/node_modules/

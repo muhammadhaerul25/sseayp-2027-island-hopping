@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<title>Dis(h)cover Indonesia — Jawa A5 Booth Poster</title>
+<style>
+  :root {
+    --cream: #FAF3E3;
+    --card: #FFFDF7;
+    --navy: #123B5D;
+    --accent: #B67B28;
+    --emerald: #175743;
+    --gold: #D98E04;
+    --terra: #B8522E;
+    --brown: #4B2E1E;
+    --muted: #5C4E41;
+    --border: #E2D4B8;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  @page { size: 148mm 210mm; margin: 0; }
+  body {
+    background: #DDD6C7;
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    color: #2A2018;
+    display: flex; justify-content: center; padding: 0;
+    -webkit-print-color-adjust: exact; print-color-adjust: exact;
+  }
+  .poster {
+    width: 148mm; height: 210mm;
+    background: var(--cream);
+    position: relative; overflow: hidden;
+    padding: 5.5mm 6.2mm 5mm 6.2mm;
+    display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .poster::before {
+    content: ""; position: absolute; inset: 2.8mm;
+    border: 0.45mm solid rgba(18,59,93,0.28); border-radius: 3mm; pointer-events: none;
+  }
+  .wastra-bar {
+    position: absolute; top: 0; left: 0; right: 0; height: 3.2mm;
+    background: url('../../island-hopping-nusantara/public/assets/java/heritage/wastra-ribbon.png') center/cover repeat-x;
+    opacity: 0.92;
+  }
+  .header {
+    position: relative; z-index: 2;
+    display: flex; justify-content: space-between; align-items: center;
+    padding-bottom: 1.8mm; border-bottom: 0.35mm solid var(--border);
+  }
+  .brand-row { display: flex; align-items: center; gap: 2.2mm; }
+  .brand-row img { height: 7.5mm; width: auto; }
+  .eyebrow {
+    font-size: 6pt; font-weight: 800; letter-spacing: 0.7px; text-transform: uppercase;
+    color: var(--navy);
+  }
+  .title {
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: 16.5pt; font-weight: 800; color: var(--brown); line-height: 1.05;
+  }
+  .island-pill {
+    background: var(--accent); color: #FFFDF7;
+    font-size: 7.2pt; font-weight: 800; letter-spacing: 0.5px; text-transform: uppercase;
+    padding: 1.4mm 3.2mm; border-radius: 999px;
+  }
+  .hero-box {
+    position: relative; z-index: 2;
+    display: grid; grid-template-columns: 1.12fr 0.88fr; gap: 2.8mm;
+    background: var(--card); border: 0.35mm solid var(--border);
+    border-radius: 3mm; padding: 2.4mm 3mm; margin-top: 2mm;
+    align-items: center;
+  }
+  .map-wrap {
+    background: #F6ECD6; border-radius: 2.2mm; padding: 1.8mm;
+    text-align: center; border: 0.25mm solid #E3D3B3;
+  }
+  .map-wrap img { max-height: 31mm; max-width: 100%; object-fit: contain; display: block; margin: 0 auto; }
+  .map-cap { font-size: 5.8pt; font-weight: 700; color: var(--muted); margin-top: 0.8mm; }
+  .host-col { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 1mm; }
+  .host-col img { height: 28mm; width: auto; object-fit: contain; }
+  .host-tag { font-size: 6.2pt; font-weight: 800; color: var(--emerald); }
+  .wastra-tag { font-size: 5.8pt; font-weight: 700; color: var(--muted); }
+  .bio-strip {
+    position: relative; z-index: 2;
+    display: flex; gap: 2mm; justify-content: center; flex-wrap: wrap;
+    margin-top: 1.6mm;
+  }
+  .bio-chip {
+    display: inline-flex; align-items: center; gap: 1.4mm;
+    background: var(--card); border: 0.3mm solid var(--border);
+    border-radius: 999px; padding: 0.7mm 2.4mm 0.7mm 1.2mm;
+    font-size: 5.8pt; font-weight: 700; color: var(--brown);
+  }
+  .bio-chip img { height: 4.8mm; width: 4.8mm; object-fit: contain; border-radius: 50%; }
+  .section-lbl {
+    position: relative; z-index: 2;
+    font-size: 6.8pt; font-weight: 800; letter-spacing: 0.8px; text-transform: uppercase;
+    color: var(--accent); margin: 2mm 0 1.2mm 0;
+  }
+  .dishes-grid {
+    position: relative; z-index: 2;
+    display: grid; grid-template-columns: 1fr; gap: 2.2mm;
+    flex: 1; align-content: start;
+  }
+  .dish-card {
+    background: var(--card); border: 0.35mm solid var(--border);
+    border-left: 1.1mm solid var(--accent);
+    border-radius: 2.4mm; padding: 2.2mm 2.6mm;
+    display: flex; gap: 2.5mm; align-items: center;
+  }
+  .dish-card.compact { padding: 1.7mm 2.1mm; gap: 1.9mm; }
+  .dish-card.span-2 { grid-column: 1 / -1; }
+  .dish-thumb {
+    width: 21mm; height: 21mm;
+    flex-shrink: 0; background: #FAF3E3; border-radius: 2mm;
+    display: flex; align-items: center; justify-content: center; padding: 1mm;
+  }
+  .dish-thumb img { max-width: 100%; max-height: 100%; object-fit: contain; }
+  .dish-info { min-width: 0; flex: 1; }
+  .dish-head { display: flex; justify-content: space-between; align-items: center; gap: 1.5mm; }
+  .dish-name { font-family: Georgia, serif; font-size: 10.8pt; font-weight: 800; color: var(--brown); }
+  .cat-pill {
+    font-size: 5.2pt; font-weight: 800; text-transform: uppercase;
+    padding: 0.5mm 1.8mm; border-radius: 999px; white-space: nowrap; color: #FFFDF7;
+  }
+  .cat-pill.terra { background: var(--terra); }
+  .cat-pill.gold { background: var(--gold); color: #382000; }
+  .cat-pill.green { background: var(--emerald); }
+  .dish-meta { font-size: 6.4pt; font-weight: 700; color: var(--muted); margin: 0.4mm 0; }
+  .dish-story { font-size: 6.9pt; line-height: 1.3; color: #2A2018; }
+  .dish-wisdom {
+    font-size: 6.2pt; line-height: 1.25; color: var(--emerald);
+    margin-top: 0.8mm; background: #EDF5F1; padding: 0.7mm 1.5mm; border-radius: 1.2mm;
+  }
+  .footer {
+    position: relative; z-index: 2;
+    margin-top: 2mm; padding-top: 1.6mm; border-top: 0.35mm solid var(--border);
+    display: flex; flex-direction: column; gap: 1mm;
+  }
+  .allergen-bar {
+    background: #FDF4E6; border: 0.3mm solid #E6C78A; border-radius: 1.8mm;
+    padding: 1.2mm 2.2mm; font-size: 5.5pt; line-height: 1.3; color: #4A3114;
+  }
+  .foot-meta {
+    display: flex; justify-content: space-between; font-size: 5.8pt; font-weight: 800; color: var(--navy);
+  }
+</style>
+</head>
+<body>
+  <div class="poster">
+    <div class="wastra-bar"></div>
+    <header class="header">
+      <div class="brand-row">
+        <img src="../../island-hopping-nusantara/public/assets/shared/brand/garuda50-mark.png" alt="Garuda 50"/>
+        <div>
+          <div class="eyebrow">GARUDA 50 • 50th SSEAYP 2027 • IPLS3 GASTRODIPLOMACY</div>
+          <div class="title">Dis(h)cover Indonesia: Jawa</div>
+        </div>
+      </div>
+      <span class="island-pill">Jawa</span>
+    </header>
+
+    <section class="hero-box">
+      <div class="map-wrap">
+        <img src="../../island-hopping-nusantara/public/assets/java/java-map-clean.png" alt="Jawa Map"/>
+        <div class="map-cap">West, Central & East Java</div>
+      </div>
+      <div class="host-col">
+        <img src="../../island-hopping-nusantara/public/assets/java/avatars/host-welcome.png" alt="Jawa Hosts"/>
+        <div class="host-tag">Hosts: Fiki (East Java) & Ricky (Banten)</div>
+        <div class="wastra-tag">Heritage Textile: Batik Banten</div>
+      </div>
+    </section>
+
+    <div class="bio-strip"><div class="bio-chip"><img src="../../island-hopping-nusantara/public/assets/java/heritage/flora-edelweiss.png" alt="Edelweiss Jawa (Anaphalis javanica)"/><span>Edelweiss Jawa (Anaphalis javanica)</span></div><div class="bio-chip"><img src="../../island-hopping-nusantara/public/assets/java/heritage/fauna-badak.png" alt="Badak Jawa (Rhinoceros sondaicus)"/><span>Badak Jawa (Rhinoceros sondaicus)</span></div></div>
+
+    <div class="section-lbl">Signature Culinary Heritage (3 Dishes)</div>
+    <section class="dishes-grid">
+        <div class="dish-card  ">
+          <div class="dish-thumb"><img src="../../island-hopping-nusantara/public/assets/java/bakso-cuanki.png" alt="Bakso Cuanki"/></div>
+          <div class="dish-info">
+            <div class="dish-head">
+              <span class="dish-name">Bakso Cuanki</span>
+              <span class="cat-pill terra">Main Dish</span>
+            </div>
+            <div class="dish-meta">Bandung, West Java • <em>Savory • Clear Broth • Crispy Wonton</em></div>
+            <p class="dish-story">Bandung highland street-food favorite pairing bouncy meatballs, crispy pangsit, siomay & tofu in crystal-clear garlic-celery broth.</p>
+            <div class="dish-wisdom"><strong>Wisdom:</strong> Community Street-Food Heritage: Supports Sundanese micro-artisans using fresh local ingredients and zero heavy cream.</div>
+          </div>
+        </div>
+        
+        <div class="dish-card  ">
+          <div class="dish-thumb"><img src="../../island-hopping-nusantara/public/assets/java/jamu.png" alt="Jamu (Kunyit Asam)"/></div>
+          <div class="dish-info">
+            <div class="dish-head">
+              <span class="dish-name">Jamu (Kunyit Asam)</span>
+              <span class="cat-pill gold">Traditional Drink</span>
+            </div>
+            <div class="dish-meta">Yogyakarta & Solo, Central Java • <em>Earthy • Tangy • Herbal Wellness</em></div>
+            <p class="dish-story">UNESCO Intangible Cultural Heritage herbal tonic brewing fresh turmeric, tangy tamarind, ginger & Gula Jawa.</p>
+            <div class="dish-wisdom"><strong>Wisdom:</strong> UNESCO Living Wellness Heritage: Empowers traditional women herbalists (Mbok Jamu) and natural preventive health.</div>
+          </div>
+        </div>
+        
+        <div class="dish-card  ">
+          <div class="dish-thumb"><img src="../../island-hopping-nusantara/public/assets/java/keripik-pisang.png" alt="Keripik Pisang"/></div>
+          <div class="dish-info">
+            <div class="dish-head">
+              <span class="dish-name">Keripik Pisang</span>
+              <span class="cat-pill green">Crunchy Snack</span>
+            </div>
+            <div class="dish-meta">Malang, East Java • <em>Crispy • Lightly Sweet • Golden</em></div>
+            <p class="dish-story">Wafer-thin green-ripe Kepok bananas lightly kissed with cane & palm sugar-salt glaze and fried golden crisp.</p>
+            <div class="dish-wisdom"><strong>Wisdom:</strong> Reducing Post-Harvest Loss: Transforms abundant village banana harvests into shelf-stable artisan snacks.</div>
+          </div>
+        </div>
+        </section>
+
+    <footer class="footer">
+      <div class="allergen-bar"><strong>Dietary &amp; Allergen Guide:</strong> <strong>Bakso Cuanki:</strong> Contains Fish, Wheat/Gluten & Soy • Halal (Beef) &nbsp;|&nbsp; <strong>Jamu (Kunyit Asam):</strong> 100% Plant-Based • Nut-Free • Gluten-Free • Halal &nbsp;|&nbsp; <strong>Keripik Pisang:</strong> 100% Plant-Based • Nut-Free • Gluten-Free • Halal</div>
+      <div class="foot-meta">
+        <span>Island Hopping Nusantara • Interactive Virtual Kitchen &amp; Tasting Booth</span>
+        <span>Indonesia Participating Youth (CIPY) • 2027</span>
+      </div>
+    </footer>
+  </div>
+</body>
+</html>

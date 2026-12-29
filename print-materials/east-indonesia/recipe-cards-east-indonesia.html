@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<title>Dis(h)cover Nusa Tenggara, Maluku & Papua — Printable Recipe Cards (A4 2x2 Cut Sheet)</title>
+<style>
+  :root {
+    --cream: #FAF3E3;
+    --card: #FFFDF7;
+    --navy: #123B5D;
+    --accent: #823568;
+    --emerald: #175743;
+    --gold: #D98E04;
+    --terra: #B8522E;
+    --brown: #4B2E1E;
+    --muted: #5C4E41;
+    --border: #DFCFAF;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  @page { size: A4 portrait; margin: 0; }
+  body {
+    background: #DFD8CA;
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    color: #2A2018;
+    -webkit-print-color-adjust: exact; print-color-adjust: exact;
+  }
+  .a4-sheet {
+    width: 210mm; height: 297mm;
+    background: #FFFFFF;
+    padding: 6.5mm;
+    display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr;
+    gap: 4mm;
+    page-break-after: always;
+  }
+  .a4-sheet:last-child { page-break-after: auto; }
+  .recipe-card {
+    background: var(--cream);
+    border: 0.4mm dashed #B8A382;
+    border-radius: 3mm;
+    padding: 4.5mm 4.6mm 3.8mm 4.6mm;
+    display: flex; flex-direction: column; justify-content: space-between;
+    position: relative; overflow: hidden;
+  }
+  .rc-wastra {
+    position: absolute; top: 0; left: 0; right: 0; height: 2.5mm;
+    background: url('../../island-hopping-nusantara/public/assets/east-indonesia/heritage/wastra-ribbon.png') center/cover repeat-x;
+  }
+  .rc-top {
+    display: flex; justify-content: space-between; align-items: center; gap: 2mm;
+    border-bottom: 0.35mm solid var(--border); padding-bottom: 2mm;
+  }
+  .rc-eyebrow {
+    display: inline-block; font-size: 5.5pt; font-weight: 800; text-transform: uppercase;
+    letter-spacing: 0.7px; padding: 0.7mm 2.2mm; border-radius: 999px; color: #FFFDF7;
+    margin-bottom: 1mm;
+  }
+  .rc-eyebrow.terra { background: var(--terra); }
+  .rc-eyebrow.gold { background: var(--gold); color: #382000; }
+  .rc-eyebrow.green { background: var(--emerald); }
+  .rc-title { font-family: Georgia, serif; font-size: 13pt; font-weight: 800; color: var(--brown); line-height: 1.08; }
+  .rc-origin { font-size: 6.4pt; font-weight: 700; color: var(--muted); margin-top: 0.5mm; }
+  .rc-thumb { width: 19mm; height: 19mm; object-fit: contain; flex-shrink: 0; }
+  .rc-body { display: flex; flex-direction: column; gap: 2mm; margin: 1.8mm 0; flex: 1; }
+  .rc-sec h4 {
+    font-size: 6.4pt; font-weight: 800; text-transform: uppercase; letter-spacing: 0.6px;
+    color: var(--accent); margin-bottom: 0.8mm;
+  }
+  .ing-list {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 0.5mm 2.5mm;
+    padding-left: 3.2mm; font-size: 6.5pt; line-height: 1.3;
+  }
+  .step-list {
+    padding-left: 3.6mm; font-size: 6.5pt; line-height: 1.32;
+    display: flex; flex-direction: column; gap: 0.8mm;
+  }
+  .rc-wisdom {
+    background: #EDF5F1; border-left: 0.9mm solid var(--emerald);
+    padding: 1.2mm 2mm; border-radius: 1.2mm;
+    font-size: 6.2pt; line-height: 1.28; color: #124232;
+  }
+  .rc-foot { display: flex; flex-direction: column; gap: 1.2mm; }
+  .rc-allergen {
+    font-size: 6pt; font-weight: 800; padding: 1mm 2mm; border-radius: 1.4mm; text-align: center;
+  }
+  .rc-allergen.warn { background: #FBE9E2; color: #8F2D12; border: 0.25mm solid #E5B4A3; }
+  .rc-allergen.safe { background: #E6F4EC; color: #124B36; border: 0.25mm solid #B4DCC6; }
+  .rc-exchange {
+    background: var(--card); border: 0.3mm solid var(--border); border-radius: 1.6mm;
+    padding: 1.3mm 2mm; font-size: 6.3pt; line-height: 1.3; color: #3D2B1A;
+  }
+  .rc-brand { font-size: 5.5pt; font-weight: 800; color: var(--navy); text-align: center; letter-spacing: 0.5px; }
+  .bonus-inner {
+    height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
+  }
+</style>
+</head>
+<body>
+  <section class="a4-sheet">
+            <article class="recipe-card">
+              <div class="rc-wastra"></div>
+              <div class="rc-top">
+                <div class="rc-top-text">
+                  <span class="rc-eyebrow gold">Nusa Tenggara, Maluku & Papua • Heritage Grain Snack</span>
+                  <h2 class="rc-title">Jagung Titi</h2>
+                  <div class="rc-origin">Flores Timur, East Nusa Tenggara • <em>Toasty • Nutty • Stone-Flattened Crunch</em></div>
+                </div>
+                <img src="../../island-hopping-nusantara/public/assets/east-indonesia/jagung-titi.png" alt="Jagung Titi" class="rc-thumb"/>
+              </div>
+
+              <div class="rc-body">
+                <div class="rc-sec">
+                  <h4>Key Authentic Ingredients</h4>
+                  <ul class="ing-list"><li>Heirloom Flores Flint Corn</li><li>Coastal Sea Salt</li><li>Garlic Pinch (Optional)</li></ul>
+                </div>
+                <div class="rc-sec">
+                  <h4>4-Step Traditional Method</h4>
+                  <ol class="step-list"><li>Dry-roast heirloom flint corn in clay belanga on HIGH heat with zero oil until blistered.</li><li>Ease to MED heat to keep kernels piping hot right before pounding.</li><li>Pound kernels flat immediately on volcanic batu titi stone with rhythmic strokes.</li><li>Winnow chaff, toss lightly with coastal sea salt & pack crisp.</li></ol>
+                </div>
+                <div class="rc-wisdom"><strong>Gastrodiplomacy Wisdom:</strong> Climate-Resilient Dryland Food: Preserves drought-tolerant heirloom corn & zero-oil grain craft.</div>
+              </div>
+
+              <div class="rc-foot">
+                <div class="rc-allergen safe">100% Plant-Based • Oil-Free • Gluten-Free • Halal</div>
+                <div class="rc-exchange"><strong>Ask a Friend:</strong> “What traditional roasted grain or corn snack exists in your country?”</div>
+                <div class="rc-brand">GARUDA 50 • 50th SSEAYP 2027 • Dis(h)cover Indonesia</div>
+              </div>
+            </article>
+            
+            <article class="recipe-card">
+              <div class="rc-wastra"></div>
+              <div class="rc-top">
+                <div class="rc-top-text">
+                  <span class="rc-eyebrow terra">Nusa Tenggara, Maluku & Papua • Traditional Pastry</span>
+                  <h2 class="rc-title">Kue Rambut (Jawada)</h2>
+                  <div class="rc-origin">Alor & Flores, East Nusa Tenggara • <em>Crispy • Caramelized Palm Sugar • Lacy</em></div>
+                </div>
+                <img src="../../island-hopping-nusantara/public/assets/east-indonesia/kue-rambut.png" alt="Kue Rambut (Jawada)" class="rc-thumb"/>
+              </div>
+
+              <div class="rc-body">
+                <div class="rc-sec">
+                  <h4>Key Authentic Ingredients</h4>
+                  <ul class="ing-list"><li>Rice Flour (Tepung Beras)</li><li>Gula Lontar / Palm Sugar</li><li>Coconut Milk</li><li>Sea Salt Pinch</li></ul>
+                </div>
+                <div class="rc-sec">
+                  <h4>4-Step Traditional Method</h4>
+                  <ol class="step-list"><li>Whisk rice flour, melted gula lontar, coconut milk & salt until completely lump-free.</li><li>Drizzle batter circles through a perforated coconut shell into MED-HIGH oil.</li><li>Ease to MED heat so caramel threads fry amber-crisp without scorching.</li><li>Fold warm into ceremonial triangles, drain gently & cool crisp.</li></ol>
+                </div>
+                <div class="rc-wisdom"><strong>Gastrodiplomacy Wisdom:</strong> Hospitality & Zero-Plastic Craft: Welcomes guests in Alor using ingenious hand-drilled coconut-shell tools.</div>
+              </div>
+
+              <div class="rc-foot">
+                <div class="rc-allergen safe">Naturally Gluten-Free (Rice Flour) • Nut-Free • Halal</div>
+                <div class="rc-exchange"><strong>Ask a Friend:</strong> “What festive traditional pastry welcomes guests in your hometown?”</div>
+                <div class="rc-brand">GARUDA 50 • 50th SSEAYP 2027 • Dis(h)cover Indonesia</div>
+              </div>
+            </article>
+            
+            <article class="recipe-card">
+              <div class="rc-wastra"></div>
+              <div class="rc-top">
+                <div class="rc-top-text">
+                  <span class="rc-eyebrow terra">Nusa Tenggara, Maluku & Papua • Heritage Confection</span>
+                  <h2 class="rc-title">Gula-Gula Asam</h2>
+                  <div class="rc-origin">Kupang & Timor, East Nusa Tenggara • <em>Sweet-Tangy • Chewy • Sugar-Dusted</em></div>
+                </div>
+                <img src="../../island-hopping-nusantara/public/assets/east-indonesia/gula-gula-asam.png" alt="Gula-Gula Asam" class="rc-thumb"/>
+              </div>
+
+              <div class="rc-body">
+                <div class="rc-sec">
+                  <h4>Key Authentic Ingredients</h4>
+                  <ul class="ing-list"><li>Ripe Seeded Timor Tamarind Pulp</li><li>Gula Lontar / Palm Sugar</li><li>Fine Cane Sugar</li><li>Sea Salt & Ginger Hint</li></ul>
+                </div>
+                <div class="rc-sec">
+                  <h4>4-Step Traditional Method</h4>
+                  <ol class="step-list"><li>Mash seeded ripe tamarind pulp with a pinch of salt into smooth tangy paste.</li><li>Dissolve palm sugar on MED heat, then drop to LOW and stir until glossy & non-stick (kalis).</li><li>Cool slightly and shape into bite-sized chewy gems.</li><li>Roll generously in sparkling cane sugar crystals & pack.</li></ol>
+                </div>
+                <div class="rc-wisdom"><strong>Gastrodiplomacy Wisdom:</strong> Zero-Additive Fruit Preservation: Turns dry-season tamarind harvests into naturally preserved travel sweets.</div>
+              </div>
+
+              <div class="rc-foot">
+                <div class="rc-allergen safe">100% Plant-Based • Nut-Free • Gluten-Free • Halal</div>
+                <div class="rc-exchange"><strong>Ask a Friend:</strong> “What nostalgic childhood candy from your country balances sweet and sour?”</div>
+                <div class="rc-brand">GARUDA 50 • 50th SSEAYP 2027 • Dis(h)cover Indonesia</div>
+              </div>
+            </article>
+            
+            <article class="recipe-card">
+              <div class="rc-wastra"></div>
+              <div class="rc-top">
+                <div class="rc-top-text">
+                  <span class="rc-eyebrow green">Nusa Tenggara, Maluku & Papua • Spice Islands Cookie</span>
+                  <h2 class="rc-title">Sagu Cookies (Bagea Kenari)</h2>
+                  <div class="rc-origin">Ambon & Ternate, Maluku • <em>Melt-in-Mouth • Nutmeg & Cinnamon • Nutty</em></div>
+                </div>
+                <img src="../../island-hopping-nusantara/public/assets/east-indonesia/sagu-cookies.png" alt="Sagu Cookies (Bagea Kenari)" class="rc-thumb"/>
+              </div>
+
+              <div class="rc-body">
+                <div class="rc-sec">
+                  <h4>Key Authentic Ingredients</h4>
+                  <ul class="ing-list"><li>Pure Maluku/Papua Sago Flour</li><li>Roasted Kenari Nuts</li><li>Maluku Nutmeg & Cinnamon</li><li>Butter, Sugar & Egg Binder</li></ul>
+                </div>
+                <div class="rc-sec">
+                  <h4>4-Step Traditional Method</h4>
+                  <ol class="step-list"><li>Fold sago flour, grated nutmeg, cinnamon, chopped kenari, butter & egg into fragrant dough.</li><li>Dry-toast gently on MED to keep crumbs airy, then bake on LOW until crackled golden.</li><li>Shape into classic Bagea rounds & press kenari sliver on top.</li><li>Cool completely so cookies snap crisp outside and melt on the tongue.</li></ol>
+                </div>
+                <div class="rc-wisdom"><strong>Gastrodiplomacy Wisdom:</strong> Sustainable Sago Sovereignty: Celebrates regenerative, low-carbon indigenous sago forests of Maluku & Papua.</div>
+              </div>
+
+              <div class="rc-foot">
+                <div class="rc-allergen warn">Contains Tree Nuts (Kenari) & Egg • Wheat-Free • Halal</div>
+                <div class="rc-exchange"><strong>Ask a Friend:</strong> “What heritage cookie or spiced biscuit is iconic in your country?”</div>
+                <div class="rc-brand">GARUDA 50 • 50th SSEAYP 2027 • Dis(h)cover Indonesia</div>
+              </div>
+            </article>
+            </section><section class="a4-sheet">
+            <article class="recipe-card">
+              <div class="rc-wastra"></div>
+              <div class="rc-top">
+                <div class="rc-top-text">
+                  <span class="rc-eyebrow green">Nusa Tenggara, Maluku & Papua • Crunchy Highland Snack</span>
+                  <h2 class="rc-title">Keripik Keladi</h2>
+                  <div class="rc-origin">Sorong & Jayapura, Papua • <em>Ultra-Crisp • Savory Garlic • Earthy Taro</em></div>
+                </div>
+                <img src="../../island-hopping-nusantara/public/assets/east-indonesia/keripik-keladi.png" alt="Keripik Keladi" class="rc-thumb"/>
+              </div>
+
+              <div class="rc-body">
+                <div class="rc-sec">
+                  <h4>Key Authentic Ingredients</h4>
+                  <ul class="ing-list"><li>Fresh Papua Keladi (Taro) Slices</li><li>Crushed Garlic</li><li>Sea Salt Brine</li><li>Optional Red Chili Balado</li></ul>
+                </div>
+                <div class="rc-sec">
+                  <h4>4-Step Traditional Method</h4>
+                  <ol class="step-list"><li>Shave fresh highland keladi wafer-thin (preserving natural purple flecks).</li><li>Swirl-rinse in garlic-salt brine to remove natural sap & drain thoroughly.</li><li>Flash-crisp on HIGH heat, then drop to MED until pale-golden & dry-snapping.</li><li>Drain oil briskly in strainer basket & seal crisp.</li></ol>
+                </div>
+                <div class="rc-wisdom"><strong>Gastrodiplomacy Wisdom:</strong> Highland Women Entrepreneurs: Empowers Papuan farming communities via high-value indigenous taro snacks.</div>
+              </div>
+
+              <div class="rc-foot">
+                <div class="rc-allergen safe">100% Plant-Based • Nut-Free • Gluten-Free • Halal</div>
+                <div class="rc-exchange"><strong>Ask a Friend:</strong> “What root-vegetable snack is popular where you live?”</div>
+                <div class="rc-brand">GARUDA 50 • 50th SSEAYP 2027 • Dis(h)cover Indonesia</div>
+              </div>
+            </article>
+            
+            <article class="recipe-card bonus-card">
+              <div class="rc-wastra"></div>
+              <div class="bonus-inner">
+                <img src="../../island-hopping-nusantara/public/assets/shared/brand/garuda50-mark.png" alt="Garuda 50" style="height:14mm; margin-bottom:2mm;"/>
+                <span class="rc-eyebrow green">IPLS3 • Nusantara Passport</span>
+                <h2 class="rc-title" style="margin:2mm 0 1mm 0;">Dis(h)cover Nusa Tenggara, Maluku & Papua</h2>
+                <img src="../../island-hopping-nusantara/public/assets/east-indonesia/avatars/host-welcome.png" alt="Nusa Tenggara, Maluku & Papua Hosts" style="height:40mm; object-fit:contain; margin:2mm 0;"/>
+                <p style="font-size:7.6pt; line-height:1.4; color:#3B2C20; max-width:74mm;">
+                  Thank you for cooking &amp; tasting with our <strong>Nusa Tenggara, Maluku & Papua</strong> booth!
+                  Collect all 5 island stamps across Sumatra, Jawa, Kalimantan, Sulawesi &amp; East Indonesia.
+                </p>
+                <div class="rc-exchange" style="width:100%; margin-top:3mm;">
+                  <strong>Your Culinary Note / Stamp Box:</strong><br/>
+                  Favorite flavor from Nusa Tenggara, Maluku & Papua: ___________________________
+                </div>
+                <div class="rc-brand" style="margin-top:3mm;">GARUDA 50 • 50th SSEAYP 2027 • Indonesia Gastrodiplomacy</div>
+              </div>
+            </article>
+            </section>
+</body>
+</html>

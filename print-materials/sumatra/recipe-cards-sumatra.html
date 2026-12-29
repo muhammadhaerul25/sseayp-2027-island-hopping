@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<title>Dis(h)cover Sumatra — Printable Recipe Cards (A4 2x2 Cut Sheet)</title>
+<style>
+  :root {
+    --cream: #FAF3E3;
+    --card: #FFFDF7;
+    --navy: #123B5D;
+    --accent: #B2322D;
+    --emerald: #175743;
+    --gold: #D98E04;
+    --terra: #B8522E;
+    --brown: #4B2E1E;
+    --muted: #5C4E41;
+    --border: #DFCFAF;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  @page { size: A4 portrait; margin: 0; }
+  body {
+    background: #DFD8CA;
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    color: #2A2018;
+    -webkit-print-color-adjust: exact; print-color-adjust: exact;
+  }
+  .a4-sheet {
+    width: 210mm; height: 297mm;
+    background: #FFFFFF;
+    padding: 6.5mm;
+    display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr;
+    gap: 4mm;
+    page-break-after: always;
+  }
+  .a4-sheet:last-child { page-break-after: auto; }
+  .recipe-card {
+    background: var(--cream);
+    border: 0.4mm dashed #B8A382;
+    border-radius: 3mm;
+    padding: 4.5mm 4.6mm 3.8mm 4.6mm;
+    display: flex; flex-direction: column; justify-content: space-between;
+    position: relative; overflow: hidden;
+  }
+  .rc-wastra {
+    position: absolute; top: 0; left: 0; right: 0; height: 2.5mm;
+    background: url('../../island-hopping-nusantara/public/assets/sumatra/heritage/wastra-ribbon.png') center/cover repeat-x;
+  }
+  .rc-top {
+    display: flex; justify-content: space-between; align-items: center; gap: 2mm;
+    border-bottom: 0.35mm solid var(--border); padding-bottom: 2mm;
+  }
+  .rc-eyebrow {
+    display: inline-block; font-size: 5.5pt; font-weight: 800; text-transform: uppercase;
+    letter-spacing: 0.7px; padding: 0.7mm 2.2mm; border-radius: 999px; color: #FFFDF7;
+    margin-bottom: 1mm;
+  }
+  .rc-eyebrow.terra { background: var(--terra); }
+  .rc-eyebrow.gold { background: var(--gold); color: #382000; }
+  .rc-eyebrow.green { background: var(--emerald); }
+  .rc-title { font-family: Georgia, serif; font-size: 13pt; font-weight: 800; color: var(--brown); line-height: 1.08; }
+  .rc-origin { font-size: 6.4pt; font-weight: 700; color: var(--muted); margin-top: 0.5mm; }
+  .rc-thumb { width: 19mm; height: 19mm; object-fit: contain; flex-shrink: 0; }
+  .rc-body { display: flex; flex-direction: column; gap: 2mm; margin: 1.8mm 0; flex: 1; }
+  .rc-sec h4 {
+    font-size: 6.4pt; font-weight: 800; text-transform: uppercase; letter-spacing: 0.6px;
+    color: var(--accent); margin-bottom: 0.8mm;
+  }
+  .ing-list {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 0.5mm 2.5mm;
+    padding-left: 3.2mm; font-size: 6.5pt; line-height: 1.3;
+  }
+  .step-list {
+    padding-left: 3.6mm; font-size: 6.5pt; line-height: 1.32;
+    display: flex; flex-direction: column; gap: 0.8mm;
+  }
+  .rc-wisdom {
+    background: #EDF5F1; border-left: 0.9mm solid var(--emerald);
+    padding: 1.2mm 2mm; border-radius: 1.2mm;
+    font-size: 6.2pt; line-height: 1.28; color: #124232;
+  }
+  .rc-foot { display: flex; flex-direction: column; gap: 1.2mm; }
+  .rc-allergen {
+    font-size: 6pt; font-weight: 800; padding: 1mm 2mm; border-radius: 1.4mm; text-align: center;
+  }
+  .rc-allergen.warn { background: #FBE9E2; color: #8F2D12; border: 0.25mm solid #E5B4A3; }
+  .rc-allergen.safe { background: #E6F4EC; color: #124B36; border: 0.25mm solid #B4DCC6; }
+  .rc-exchange {
+    background: var(--card); border: 0.3mm solid var(--border); border-radius: 1.6mm;
+    padding: 1.3mm 2mm; font-size: 6.3pt; line-height: 1.3; color: #3D2B1A;
+  }
+  .rc-brand { font-size: 5.5pt; font-weight: 800; color: var(--navy); text-align: center; letter-spacing: 0.5px; }
+  .bonus-inner {
+    height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
+  }
+</style>
+</head>
+<body>
+  <section class="a4-sheet">
+            <article class="recipe-card">
+              <div class="rc-wastra"></div>
+              <div class="rc-top">
+                <div class="rc-top-text">
+                  <span class="rc-eyebrow terra">Sumatra • Main Dish</span>
+                  <h2 class="rc-title">Rendang</h2>
+                  <div class="rc-origin">Padang, West Sumatra • <em>Rich • Spiced • Caramelized</em></div>
+                </div>
+                <img src="../../island-hopping-nusantara/public/assets/sumatra/rendang.png" alt="Rendang" class="rc-thumb"/>
+              </div>
+
+              <div class="rc-body">
+                <div class="rc-sec">
+                  <h4>Key Authentic Ingredients</h4>
+                  <ul class="ing-list"><li>Beef & Thick Coconut Milk</li><li>Red Chili, Shallots & Garlic</li><li>Galangal & Fresh Ginger</li><li>Turmeric & Kaffir Lime Leaves</li><li>Candlenut & Minang Spices</li></ul>
+                </div>
+                <div class="rc-sec">
+                  <h4>4-Step Traditional Method</h4>
+                  <ol class="step-list"><li>Grind red chilies, shallots, garlic, galangal, ginger & candlenut on stone batu lado.</li><li>Simmer beef, thick coconut milk & aromatic leaves on HIGH heat (Gulai → Kalio stage).</li><li>Drop to LOW heat and stir patiently (marandang) until coconut oil caramelizes into dark dedak.</li><li>Plate warm with toasted dedak, kaffir lime leaves & ketupat or steamed rice.</li></ol>
+                </div>
+                <div class="rc-wisdom"><strong>Gastrodiplomacy Wisdom:</strong> Natural Preservation & Food Security: Slow caramelization & antimicrobial spices preserve beef for weeks without refrigeration.</div>
+              </div>
+
+              <div class="rc-foot">
+                <div class="rc-allergen warn">Contains Coconut & Candlenut • Halal (Beef)</div>
+                <div class="rc-exchange"><strong>Ask a Friend:</strong> “What traditional preserved or slow-cooked dish exists in your home country?”</div>
+                <div class="rc-brand">GARUDA 50 • 50th SSEAYP 2027 • Dis(h)cover Indonesia</div>
+              </div>
+            </article>
+            
+            <article class="recipe-card">
+              <div class="rc-wastra"></div>
+              <div class="rc-top">
+                <div class="rc-top-text">
+                  <span class="rc-eyebrow green">Sumatra • Crunchy Snack</span>
+                  <h2 class="rc-title">Kerupuk Tulang Ikan Tenggiri</h2>
+                  <div class="rc-origin">Palembang, South Sumatra & Bangka Coast • <em>Crunchy • Ocean Umami • High-Calcium</em></div>
+                </div>
+                <img src="../../island-hopping-nusantara/public/assets/sumatra/kerupuk-tenggiri.png" alt="Kerupuk Tulang Ikan Tenggiri" class="rc-thumb"/>
+              </div>
+
+              <div class="rc-body">
+                <div class="rc-sec">
+                  <h4>Key Authentic Ingredients</h4>
+                  <ul class="ing-list"><li>Pressure-Softened Mackerel Bone Paste</li><li>Tapioca Starch (Cassava)</li><li>Fresh Garlic</li><li>White Pepper & Sea Salt</li><li>Egg & Water Binder</li></ul>
+                </div>
+                <div class="rc-sec">
+                  <h4>4-Step Traditional Method</h4>
+                  <ol class="step-list"><li>Knead mackerel bone paste, tapioca starch, crushed garlic, egg & white pepper into smooth dough.</li><li>Steam dough logs, chill firm, slice wafer-thin & sun-dry completely.</li><li>Flash-puff in hot oil on HIGH, then finish pale-golden on MED heat.</li><li>Drain briskly in strainer basket & seal airtight for maximum airy crunch.</li></ol>
+                </div>
+                <div class="rc-wisdom"><strong>Gastrodiplomacy Wisdom:</strong> Zero-Waste Blue Economy: Upcycles nutrient-rich mackerel bones left over from pempek into calcium-packed artisan snacks.</div>
+              </div>
+
+              <div class="rc-foot">
+                <div class="rc-allergen warn">Contains Fish (Mackerel) & Egg • Halal • Gluten-Free</div>
+                <div class="rc-exchange"><strong>Ask a Friend:</strong> “Does your country have a zero-waste snack that uses every part of an ingredient?”</div>
+                <div class="rc-brand">GARUDA 50 • 50th SSEAYP 2027 • Dis(h)cover Indonesia</div>
+              </div>
+            </article>
+            
+            <article class="recipe-card bonus-card">
+              <div class="rc-wastra"></div>
+              <div class="bonus-inner">
+                <img src="../../island-hopping-nusantara/public/assets/shared/brand/garuda50-mark.png" alt="Garuda 50" style="height:14mm; margin-bottom:2mm;"/>
+                <span class="rc-eyebrow green">IPLS3 • Nusantara Passport</span>
+                <h2 class="rc-title" style="margin:2mm 0 1mm 0;">Dis(h)cover Sumatra</h2>
+                <img src="../../island-hopping-nusantara/public/assets/sumatra/avatars/host-welcome.png" alt="Sumatra Hosts" style="height:40mm; object-fit:contain; margin:2mm 0;"/>
+                <p style="font-size:7.6pt; line-height:1.4; color:#3B2C20; max-width:74mm;">
+                  Thank you for cooking &amp; tasting with our <strong>Sumatra</strong> booth!
+                  Collect all 5 island stamps across Sumatra, Jawa, Kalimantan, Sulawesi &amp; East Indonesia.
+                </p>
+                <div class="rc-exchange" style="width:100%; margin-top:3mm;">
+                  <strong>Your Culinary Note / Stamp Box:</strong><br/>
+                  Favorite flavor from Sumatra: ___________________________
+                </div>
+                <div class="rc-brand" style="margin-top:3mm;">GARUDA 50 • 50th SSEAYP 2027 • Indonesia Gastrodiplomacy</div>
+              </div>
+            </article>
+            </section>
+</body>
+</html>
