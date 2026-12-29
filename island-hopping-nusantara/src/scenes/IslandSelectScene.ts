@@ -59,12 +59,6 @@ export class IslandSelectScene extends Phaser.Scene {
     const overlay = document.getElementById('domOverlay');
     if (!overlay) return;
 
-    const isOfflineApp =
-      window.location.hostname === '127.0.0.1' ||
-      window.location.protocol === 'file:' ||
-      /Electron/i.test(navigator.userAgent);
-    const editionLabel = isOfflineApp ? 'OFFLINE EDITION' : 'INTERACTIVE EDITION';
-
     const pinsHtml = ISLAND_ORDER.map((id) => {
       const isl = ISLANDS[id];
       const isLive = isl.status === 'live';
@@ -163,7 +157,6 @@ export class IslandSelectScene extends Phaser.Scene {
               <img src="assets/shared/brand/garuda50-mark.png" alt="Garuda 50 Logo" />
             </div>
             <div>
-              <span class="badge b-gold">GARUDA 50 • 50th SSEAYP 2027 • ${editionLabel}</span>
               <h2 class="nusantara-title">Dis(h)cover Indonesia: Island Hopping Nusantara</h2>
             </div>
           </div>
