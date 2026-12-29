@@ -66,11 +66,19 @@ export class HudController {
       this.syncMusicUI();
     });
 
-    document.getElementById('bgmNextBtn')?.addEventListener('click', () => {
+    document.getElementById('bgmNextBtn')?.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
       sfx.enabled = true;
       bgm.nextTrack();
       sfx.tabSwitch();
       this.syncMusicUI();
+      const pill = document.getElementById('bgmPill');
+      if (pill) {
+        pill.classList.remove('track-flash');
+        void pill.offsetWidth;
+        pill.classList.add('track-flash');
+      }
     });
 
     const goHomeToIslands = () => {

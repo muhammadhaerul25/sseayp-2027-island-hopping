@@ -436,10 +436,11 @@ class RegionalMusicEngine {
     }
 
     const el = this.ensureAudio();
+    this.switchingSegment = true;
     if (this.loadedSrc !== track.src) {
+      el.pause();
       el.src = track.src;
       this.loadedSrc = track.src;
-      el.load();
     }
     if (restartTime) {
       try {
@@ -447,16 +448,21 @@ class RegionalMusicEngine {
       } catch {}
     }
     el.volume = BASE_VOLUME;
-    this.switchingSegment = false;
-    el.play().catch((err: unknown) => {
-      // Ignore AbortError caused by rapid island/track switches
-      if (gen !== this.playGeneration) return;
-      const name = err && typeof err === 'object' && 'name' in err ? String((err as { name: string }).name) : '';
-      if (name === 'AbortError') return;
-      if (this.playing && sfx.enabled) {
-        this.startSynthArrangement();
-      }
-    });
+    el.play()
+      .then(() => {
+        if (gen === this.playGeneration) {
+          this.switchingSegment = false;
+        }
+      })
+      .catch((err: unknown) => {
+        if (gen !== this.playGeneration) return;
+        this.switchingSegment = false;
+        const name = err && typeof err === 'object' && 'name' in err ? String((err as { name: string }).name) : '';
+        if (name === 'AbortError') return;
+        if (this.playing && sfx.enabled) {
+          this.startSynthArrangement();
+        }
+      });
   }
 
   public startIfAllowed(): void {
@@ -492,6 +498,10 @@ class RegionalMusicEngine {
   }
 
   public nextTrack(): void {
+    if (this.fadeTimer !== null) {
+      window.clearInterval(this.fadeTimer);
+      this.fadeTimer = null;
+    }
     this.unlocked = true;
     this.trackIndex = (this.trackIndex + 1) % this.playlist.length;
     if (sfx.enabled) {
