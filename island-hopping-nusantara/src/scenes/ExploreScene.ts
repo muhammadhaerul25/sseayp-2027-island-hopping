@@ -841,6 +841,7 @@ export class ExploreScene extends Phaser.Scene {
           ${
             activeViewMode === 'photo' && d.realPhotoPath
               ? `<div class="dish-anatomy-stage mode-photo ${this.photoZoomed ? 'is-photo-zoomed' : ''}" id="dishAnatomyStage" title="Tap photo to zoom in or out">
+                  <div class="dish-real-photo-backdrop" style="background-image:url('${d.realPhotoPath}');" aria-hidden="true"></div>
                   <div class="dish-real-photo-wrap">
                     <img src="${d.realPhotoPath}" alt="Authentic ${d.name}" class="dish-real-photo-img" id="dishRealPhotoImg" />
                   </div>
