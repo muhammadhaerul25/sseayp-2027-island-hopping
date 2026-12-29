@@ -4,15 +4,18 @@ import { SECTION_BUDGETS, store } from '../state/GameStore';
 import { sfx } from '../audio/SoundManager';
 import { bgm } from '../audio/RegionalMusic';
 import { uiIcon } from './icons';
+import { MascotWalker } from './MascotWalker';
 
 export class HudController {
   private game: Phaser.Game;
+  private mascotWalker: MascotWalker;
   private timerInterval: number | null = null;
   private warnedTwenty = false;
   private transitioning = false;
 
   constructor(game: Phaser.Game) {
     this.game = game;
+    this.mascotWalker = new MascotWalker();
     this.bindHeaderControls();
     store.subscribe(() => this.syncUI());
     bgm.subscribe(() => this.syncMusicUI());
@@ -269,6 +272,7 @@ export class HudController {
     const frame = document.getElementById('stageFrame');
     if (shell) shell.dataset.stage = String(s.currentStage);
     if (frame) frame.dataset.stage = String(s.currentStage);
+    this.mascotWalker.sync(s.currentStage, store.getIsland().id);
 
     const stepper = document.getElementById('journeyStepper');
     const timerHud = document.getElementById('timerHud');

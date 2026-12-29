@@ -23,7 +23,6 @@ export class ExploreScene extends Phaser.Scene {
   private anatomyObserver?: ResizeObserver;
   private hostPose: 'welcome' | 'point' | 'thumbs' | 'wave' = 'welcome';
   private hostQuoteIdx = 0;
-  private activeHeritageId: string | null = null;
   private dishViewMode: 'illustration' | 'photo' = 'illustration';
   private photoZoomed = false;
 
@@ -122,14 +121,6 @@ export class ExploreScene extends Phaser.Scene {
       this.mapContainer.add(pill);
     });
 
-    // Interactive Endemic Flora & Fauna Map Hotspots (Guardians of Nusantara)
-    island.heritage?.hotspots.forEach((bio, idx) => {
-      const bx = (bio.mapPos.x - 0.5) * this.mapBounds.w;
-      const by = (bio.mapPos.y - 0.5) * this.mapBounds.h;
-      const bioPin = this.createBioHotspot(bio.id, bio.texKey, bio.name, bio.kind, bx, by, idx);
-      this.mapContainer.add(bioPin);
-    });
-
     this.renderDomPanel();
     this.syncMapVisuals(true);
 
@@ -224,175 +215,6 @@ export class ExploreScene extends Phaser.Scene {
         .setAlpha(0.88);
       this.mapContainer.add(lbl);
     });
-  }
-
-  private createBioHotspot(
-    id: string,
-    texKey: string,
-    label: string,
-    kind: 'flora' | 'fauna',
-    x: number,
-    y: number,
-    idx: number
-  ): Phaser.GameObjects.Container {
-    const c = this.add.container(x, y);
-    const accent = kind === 'fauna' ? 0x123b5d : 0x176b52;
-
-    const halo = this.add.circle(0, 0, 17, 0xd9a441, 0.14).setStrokeStyle(1.8, 0xd9a441, 0.85);
-    this.tweens.add({
-      targets: halo,
-      scale: { from: 0.92, to: 1.26 },
-      alpha: { from: 0.88, to: 0.12 },
-      duration: 1650 + idx * 180,
-      repeat: -1,
-      ease: 'Sine.easeOut'
-    });
-
-    const ring = this.add.graphics();
-    ring.fillStyle(0x2a1a0e, 0.2);
-    ring.fillCircle(0, 2, 14.5);
-    ring.fillStyle(0xfffdf7, 0.98);
-    ring.lineStyle(2, accent, 1);
-    ring.fillCircle(0, 0, 14);
-    ring.strokeCircle(0, 0, 14);
-
-    const img = this.add.image(0, 0, texKey);
-    const maxDim = Math.max(img.width, img.height) || 64;
-    img.setScale(21 / maxDim);
-
-    const tagTxt = this.add
-      .text(0, 21, label, {
-        fontFamily: 'Montserrat, sans-serif',
-        fontSize: '8.5px',
-        fontStyle: 'bold',
-        color: '#123B5D',
-        backgroundColor: '#FFF9EA',
-        padding: { x: 5, y: 1.5 }
-      })
-      .setResolution(2)
-      .setOrigin(0.5);
-
-    c.add([halo, ring, img, tagTxt]);
-    c.setSize(36, 36);
-    c.setInteractive({ useHandCursor: true });
-
-    // Subtle floating idle motion so wildlife & botanical hotspots feel alive
-    this.tweens.add({
-      targets: c,
-      y: { from: y, to: y - 3.5 },
-      duration: 1800 + idx * 240,
-      yoyo: true,
-      repeat: -1,
-      ease: 'Sine.easeInOut'
-    });
-
-    c.on('pointerover', () => {
-      this.tweens.add({ targets: c, scale: 1.18, duration: 130 });
-    });
-    c.on('pointerout', () => {
-      this.tweens.add({ targets: c, scale: 1, duration: 130 });
-    });
-    c.on('pointerdown', (pointer: Phaser.Input.Pointer) => {
-      pointer.event?.stopPropagation?.();
-      sfx.tabSwitch();
-      this.activeHeritageId = id;
-      this.renderHeritageModal();
-    });
-    return c;
-  }
-
-  private renderHeritageModal(): void {
-    const modal = document.getElementById('islandHeritageModal');
-    const island = store.getIsland();
-    const heritage = island.heritage;
-    if (!modal || !heritage) return;
-
-    if (!this.activeHeritageId) {
-      modal.classList.remove('open');
-      modal.setAttribute('aria-hidden', 'true');
-      return;
-    }
-
-    const isWastra = this.activeHeritageId === 'wastra';
-    const bio = heritage.hotspots.find((h) => h.id === this.activeHeritageId) || heritage.hotspots[0];
-
-    const tabsHtml = [
-      `<button type="button" class="heritage-tab ${isWastra ? 'active' : ''}" data-htab="wastra">🧵 ${heritage.wastraName}</button>`,
-      ...heritage.hotspots.map(
-        (h) =>
-          `<button type="button" class="heritage-tab ${!isWastra && bio?.id === h.id ? 'active' : ''}" data-htab="${h.id}">${
-            h.kind === 'fauna' ? '🦜' : '🌿'
-          } ${h.name}</button>`
-      )
-    ].join('');
-
-    modal.innerHTML = `
-      <div class="heritage-modal-card" role="dialog" aria-label="${island.name} Cultural & Ecological Heritage">
-        <div class="heritage-modal-head" style="background: linear-gradient(135deg, #0E2F4B 0%, ${island.accentHex} 100%);">
-          <div>
-            <div style="font-size:9.5px; font-weight:800; letter-spacing:0.9px; color:#F7C957; text-transform:uppercase;">
-              GUARDIANS OF NUSANTARA • ${island.name.toUpperCase()}
-            </div>
-            <h3 style="font-family:var(--font-display); font-size:20px; color:#FFFFFF; line-height:1.15;">
-              ${isWastra ? heritage.wastraName : bio.name}
-            </h3>
-          </div>
-          <button type="button" class="passport-close-btn" id="closeHeritageModalBtn" aria-label="Close">✕</button>
-        </div>
-
-        <img src="${heritage.ribbonPath}" alt="${heritage.wastraName}" class="heritage-modal-ribbon" />
-
-        <div class="heritage-tabs-row">${tabsHtml}</div>
-
-        <div class="heritage-modal-body" style="background-image:linear-gradient(rgba(255,253,247,0.88), rgba(255,253,247,0.9)), url('${heritage.watermarkPath}');">
-          ${
-            isWastra
-              ? `<div class="heritage-wastra-showcase">
-                  <img src="${heritage.ribbonPath}" alt="${heritage.wastraName}" class="heritage-wastra-full" />
-                  <img src="${heritage.watermarkPath}" alt="${heritage.wastraName} Motif" class="heritage-wastra-motif" />
-                </div>`
-              : `<div class="heritage-bio-plate">
-                  <img src="${bio.imagePath}" alt="${bio.name}" />
-                </div>`
-          }
-          <div class="heritage-info-col">
-            <span class="badge ${isWastra ? 'b-gold' : bio.kind === 'fauna' ? 'b-terra' : 'b-green'}">
-              ${isWastra ? `Traditional Wastra • ${heritage.wastraOrigin}` : `${bio.kind === 'fauna' ? 'Endemic Fauna' : 'Endemic Flora'} • ${bio.region}`}
-            </span>
-            <div class="heritage-latin">${isWastra ? heritage.wastraName : `${bio.name} — <em>${bio.latinName}</em>`}</div>
-            <p class="heritage-fact">${isWastra ? heritage.wastraFact : bio.fact}</p>
-            <button type="button" class="primary-btn emerald" id="backFromHeritageBtn" style="align-self:flex-start; padding:8px 16px; font-size:12px;">
-              ← Back to ${island.shortName} Map
-            </button>
-          </div>
-        </div>
-      </div>
-    `;
-
-    modal.classList.add('open');
-    modal.setAttribute('aria-hidden', 'false');
-
-    const close = () => {
-      this.activeHeritageId = null;
-      modal.classList.remove('open');
-      modal.setAttribute('aria-hidden', 'true');
-    };
-    document.getElementById('closeHeritageModalBtn')?.addEventListener('click', close);
-    document.getElementById('backFromHeritageBtn')?.addEventListener('click', close);
-    modal.onclick = (e) => {
-      if (e.target === modal) close();
-    };
-    modal.querySelectorAll<HTMLButtonElement>('[data-htab]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        sfx.tabSwitch();
-        this.activeHeritageId = btn.dataset.htab || 'wastra';
-        this.renderHeritageModal();
-      });
-    });
-  }
-
-  private syncOpenHeritageModal(): void {
-    if (this.activeHeritageId) this.renderHeritageModal();
   }
 
   private createPhotoPin(id: DishId, texKey: string, color: number, x: number, y: number): Phaser.GameObjects.Container {
@@ -640,7 +462,6 @@ export class ExploreScene extends Phaser.Scene {
           window.dispatchEvent(new CustomEvent('nusantara:navigate', { detail: { stage: 0 } }));
         };
       });
-      this.syncOpenHeritageModal();
       return;
     }
 
@@ -737,7 +558,6 @@ export class ExploreScene extends Phaser.Scene {
           window.dispatchEvent(new CustomEvent('nusantara:navigate', { detail: { stage: 0 } }));
         };
       });
-      this.syncOpenHeritageModal();
       return;
     }
 
@@ -1161,7 +981,6 @@ export class ExploreScene extends Phaser.Scene {
         window.dispatchEvent(new CustomEvent('nusantara:navigate', { detail: { stage: 0 } }));
       };
     });
-    this.syncOpenHeritageModal();
   }
 
   private startLineTrackingLoop(durationMs = 580): void {
