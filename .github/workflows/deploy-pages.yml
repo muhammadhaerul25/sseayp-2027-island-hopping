@@ -44,4 +44,4 @@ jobs:
           path: "island-hopping-nusantara/dist"
       - name: Deploy to GitHub Pages
         id: deployment
-        uses: deploy-pages@v4
+        uses: actions/deploy-pages@v4
