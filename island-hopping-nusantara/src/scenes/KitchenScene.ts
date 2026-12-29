@@ -4,6 +4,31 @@ import { store } from '../state/GameStore';
 import { sfx } from '../audio/SoundManager';
 import { uiIcon } from '../ui/icons';
 
+interface PourSpec {
+  kind: 'powder' | 'liquid' | 'drizzle' | 'egg' | 'crystals' | 'kernels' | 'chunks';
+  streamColor: number;
+  particles: number[];
+  dissolves?: boolean;
+  tintLiquid?: number;
+}
+
+/** Ingredients whose shelf icon sits inside a small bowl, jar, or basket — they tip & pour loose contents into the big vessel! */
+const CONTAINER_POUR_SPECS: Record<string, PourSpec> = {
+  'ing-flour': { kind: 'powder', streamColor: 0xfffaf0, particles: [0xffffff, 0xf6eedf, 0xede2cc], dissolves: true },
+  'ing-sago': { kind: 'powder', streamColor: 0xf7f1e1, particles: [0xfffdf7, 0xf2e7ce, 0xe8d9b8], dissolves: true },
+  'ing-fishbone': { kind: 'chunks', streamColor: 0xf2dfc8, particles: [0xf2dfc8, 0xe3ccb0, 0xfffdf7], dissolves: true },
+  'ing-eggwater': { kind: 'egg', streamColor: 0xf8c33c, particles: [0xffd24c, 0xfff5d6, 0xf5a623], dissolves: true, tintLiquid: 0xf7e3a3 },
+  'ing-coconutmilk': { kind: 'liquid', streamColor: 0xfffdf7, particles: [0xffffff, 0xf7f2e8, 0xede5d5], dissolves: true, tintLiquid: 0xfaf5e8 },
+  'ing-sugar': { kind: 'crystals', streamColor: 0xf3e4c2, particles: [0xfffdf7, 0xf3dfb2, 0xe3c380], dissolves: true },
+  'ing-seasalt': { kind: 'crystals', streamColor: 0xffffff, particles: [0xffffff, 0xeaf4fa, 0xdce8f0], dissolves: true },
+  'ing-honey': { kind: 'drizzle', streamColor: 0xd98a12, particles: [0xf7c957, 0xd98a12, 0xb86b08], dissolves: true, tintLiquid: 0xe6a632 },
+  'ing-corn': { kind: 'kernels', streamColor: 0xf5c83b, particles: [0xf7d24c, 0xe5a81c, 0xfff0a6], dissolves: false },
+  'ing-peanuts': { kind: 'kernels', streamColor: 0xd99b43, particles: [0xd99b43, 0xb87624, 0xf0c97a], dissolves: false },
+  'ing-crab': { kind: 'chunks', streamColor: 0xe85a34, particles: [0xfff6eb, 0xe85a34, 0xf5c8a8], dissolves: false },
+  'ing-tunafloss': { kind: 'chunks', streamColor: 0xb86228, particles: [0xc9732e, 0x994a18, 0xe6a149], dissolves: false },
+  'ing-baksopaste': { kind: 'chunks', streamColor: 0xc29e7a, particles: [0xc29e7a, 0xd9a86c, 0xfff5df], dissolves: false }
+};
+
 interface PantryTile {
   ing: IngredientDef;
   container: Phaser.GameObjects.Container;
@@ -66,6 +91,8 @@ export class KitchenScene extends Phaser.Scene {
   private flameHalo!: Phaser.GameObjects.Image;
   private flameJets: { outer: Phaser.GameObjects.Triangle; inner: Phaser.GameObjects.Triangle; phase: number }[] = [];
   private swirlGuideRing!: Phaser.GameObjects.Container;
+  private dropMagnetRing!: Phaser.GameObjects.Arc;
+  private isHoveringDropZone = false;
 
   // Mini-game specific state
   private pantryTiles: PantryTile[] = [];
@@ -643,6 +670,10 @@ export class KitchenScene extends Phaser.Scene {
       .setOrigin(0.5);
     this.swirlGuideRing.add([guideGfx, arrowTxt]);
 
+    // Pulsing golden drop-magnet halo when dragging an ingredient near the vessel in Phase 1
+    this.dropMagnetRing = this.add.circle(0, -6, 78, 0xf7c957, 0.12).setStrokeStyle(3, 0xf7c957, 0.92).setVisible(false);
+    this.isHoveringDropZone = false;
+
     this.vesselContainer.setDepth(18);
     this.vesselContainer.add([
       this.stoveSprite,
@@ -659,6 +690,7 @@ export class KitchenScene extends Phaser.Scene {
       this.flamesLayer,
       this.contentsLayer,
       this.pourStreamGfx,
+      this.dropMagnetRing,
       this.swirlGuideRing,
       this.toolContainer
     ]);
@@ -866,13 +898,32 @@ export class KitchenScene extends Phaser.Scene {
         if (this.cookStep !== 1 || this.transitioning) return;
         draggedDist += Math.hypot(dragX - c.x, dragY - c.y);
         c.setPosition(dragX, dragY);
+        const distToBowl = Math.hypot(dragX - this.workbenchCenter.x, dragY - this.workbenchCenter.y);
+        const inZone = distToBowl < 205;
+        if (inZone !== this.isHoveringDropZone) {
+          this.isHoveringDropZone = inZone;
+          this.dropMagnetRing.setVisible(inZone);
+          const baseScale = this.isNarrowLayout ? 0.62 : 1;
+          this.tweens.add({
+            targets: this.vesselContainer,
+            scale: inZone ? baseScale * 1.05 : baseScale,
+            duration: 110,
+            ease: 'Quad.easeOut'
+          });
+        }
       });
 
       c.on('dragend', () => {
         if (this.cookStep !== 1 || this.transitioning) return;
         c.setDepth(15);
+        if (this.isHoveringDropZone) {
+          this.isHoveringDropZone = false;
+          this.dropMagnetRing.setVisible(false);
+          const baseScale = this.isNarrowLayout ? 0.62 : 1;
+          this.tweens.add({ targets: this.vesselContainer, scale: baseScale, duration: 120 });
+        }
         const distToBowl = Math.hypot(c.x - this.workbenchCenter.x, c.y - this.workbenchCenter.y);
-        if (distToBowl < 185 || draggedDist < 12) {
+        if (distToBowl < 205 || draggedDist < 12) {
           this.attemptPickIngredient(ing, tile);
         } else {
           sfx.uiTap();
@@ -916,27 +967,153 @@ export class KitchenScene extends Phaser.Scene {
       this.paintPantryBg(tile.bg, true, false, tw, th);
       tile.container.disableInteractive();
 
-      // Arc fly clone into vessel
-      const flyer = this.add.image(tile.container.x, tile.container.y, ing.texKey).setDepth(48);
-      flyer.setScale(44 / (Math.max(flyer.width, flyer.height) || 64));
       this.tweens.add({ targets: tile.container, x: tile.homeX, y: tile.homeY, scale: 0.96, duration: 180 });
 
-      this.tweens.add({
-        targets: flyer,
-        x: this.workbenchCenter.x + (Math.random() - 0.5) * 44,
-        y: this.workbenchCenter.y - 16,
-        scale: 0.36,
-        rotation: 0.5,
-        duration: 380,
-        ease: 'Cubic.easeInOut',
-        onComplete: () => {
-          flyer.destroy();
-          this.addIngredientChipToVessel(ing);
-          this.tweens.add({ targets: this.vesselContainer, scaleY: 0.93, scaleX: 1.05, duration: 90, yoyo: true });
-          this.spiceEmitter.setParticleTint([0xd98e04, 0x175743, 0xfffdf7]);
-          this.spiceEmitter.explode(10, this.workbenchCenter.x, this.workbenchCenter.y - 12);
-        }
-      });
+      const pourSpec = CONTAINER_POUR_SPECS[ing.texKey];
+      const flyer = this.add.image(tile.container.x, tile.container.y, ing.texKey).setDepth(48);
+      const flyerScale = 46 / (Math.max(flyer.width, flyer.height) || 64);
+      flyer.setScale(flyerScale);
+
+      if (pourSpec) {
+        // Realistic tip-and-pour: small bowl/jar hovers above the big vessel rim, tilts to pour loose contents, then lifts away!
+        const pourX = this.workbenchCenter.x + 38;
+        const pourY = this.workbenchCenter.y - 78;
+        this.tweens.add({
+          targets: flyer,
+          x: pourX,
+          y: pourY,
+          scale: flyerScale * 1.12,
+          duration: 240,
+          ease: 'Cubic.easeOut',
+          onComplete: () => {
+            this.tweens.add({
+              targets: flyer,
+              angle: -66,
+              x: pourX - 10,
+              y: pourY + 4,
+              duration: 170,
+              ease: 'Back.easeOut',
+              onComplete: () => {
+                // Animated falling pour stream / sprinkle directly from the tilted lip into the vessel!
+                const stream = this.add.graphics().setDepth(47);
+                const lipX = pourX - 24;
+                const lipY = pourY + 12;
+                const landX = this.workbenchCenter.x + (Math.random() - 0.5) * 32;
+                const landY = this.workbenchCenter.y - 10;
+
+                if (pourSpec.kind === 'liquid' || pourSpec.kind === 'drizzle' || pourSpec.kind === 'egg') {
+                  sfx.pourTick(0.65);
+                  stream.lineStyle(pourSpec.kind === 'drizzle' ? 6 : 9, pourSpec.streamColor, 0.92);
+                  stream.lineBetween(lipX, lipY, landX, landY);
+                  stream.lineStyle(3, 0xffffff, 0.55);
+                  stream.lineBetween(lipX - 2, lipY, landX - 2, landY);
+                } else {
+                  sfx.pourTick(0.42);
+                  for (let k = 0; k < 14; k++) {
+                    const t = k / 14;
+                    const px = Phaser.Math.Linear(lipX, landX, t) + (Math.random() - 0.5) * (10 + t * 18);
+                    const py = Phaser.Math.Linear(lipY, landY, t) + (Math.random() - 0.5) * 8;
+                    const col = pourSpec.particles[k % pourSpec.particles.length];
+                    stream.fillStyle(col, 0.92);
+                    stream.fillCircle(px, py, pourSpec.kind === 'powder' ? 4.2 : 3.2);
+                  }
+                }
+
+                // Expanding splash / dust ripple inside the vessel + loose ingredient lands!
+                const ripple = this.add
+                  .ellipse(landX, landY + 2, 26, 12, pourSpec.streamColor, 0.22)
+                  .setStrokeStyle(2.5, pourSpec.streamColor, 0.85)
+                  .setDepth(26);
+                this.tweens.add({
+                  targets: ripple,
+                  scaleX: 2.3,
+                  scaleY: 2.0,
+                  alpha: 0,
+                  duration: 340,
+                  ease: 'Cubic.easeOut',
+                  onComplete: () => ripple.destroy()
+                });
+
+                if (pourSpec.tintLiquid != null) {
+                  this.liquidGfx.fillStyle(pourSpec.tintLiquid, 0.26);
+                  this.liquidGfx.fillEllipse(0, -2, 118, 42);
+                }
+
+                this.addIngredientChipToVessel(ing);
+                const baseScale = this.isNarrowLayout ? 0.62 : 1;
+                this.tweens.add({
+                  targets: this.vesselContainer,
+                  scaleY: baseScale * 0.93,
+                  scaleX: baseScale * 1.05,
+                  duration: 95,
+                  yoyo: true
+                });
+                this.spiceEmitter.setParticleTint(pourSpec.particles);
+                this.spiceEmitter.explode(14, landX, landY - 4);
+
+                this.time.delayedCall(150, () => {
+                  this.tweens.add({
+                    targets: stream,
+                    alpha: 0,
+                    duration: 130,
+                    onComplete: () => stream.destroy()
+                  });
+                  // Empty small bowl lifts away and vanishes cleanly (never left inside the big pot!)
+                  this.tweens.add({
+                    targets: flyer,
+                    angle: 0,
+                    y: pourY - 34,
+                    alpha: 0,
+                    scale: flyerScale * 0.65,
+                    duration: 200,
+                    ease: 'Cubic.easeIn',
+                    onComplete: () => flyer.destroy()
+                  });
+                });
+              }
+            });
+          }
+        });
+      } else {
+        // Whole raw ingredient (no bowl): arcs & tumbles directly into the big vessel!
+        this.tweens.add({
+          targets: flyer,
+          x: this.workbenchCenter.x + (Math.random() - 0.5) * 44,
+          y: this.workbenchCenter.y - 16,
+          scale: flyerScale * 0.82,
+          rotation: 0.55,
+          duration: 360,
+          ease: 'Cubic.easeInOut',
+          onComplete: () => {
+            const landX = flyer.x;
+            const landY = flyer.y;
+            flyer.destroy();
+            const ripple = this.add
+              .ellipse(landX, landY + 8, 22, 10, 0xf7c957, 0.16)
+              .setStrokeStyle(2, 0xf7c957, 0.8)
+              .setDepth(26);
+            this.tweens.add({
+              targets: ripple,
+              scaleX: 2.1,
+              scaleY: 1.9,
+              alpha: 0,
+              duration: 300,
+              onComplete: () => ripple.destroy()
+            });
+            this.addIngredientChipToVessel(ing);
+            const baseScale = this.isNarrowLayout ? 0.62 : 1;
+            this.tweens.add({
+              targets: this.vesselContainer,
+              scaleY: baseScale * 0.93,
+              scaleX: baseScale * 1.05,
+              duration: 90,
+              yoyo: true
+            });
+            this.spiceEmitter.setParticleTint([0xd98e04, 0x175743, 0xfffdf7]);
+            this.spiceEmitter.explode(10, landX, landY);
+          }
+        });
+      }
 
       const reqTotal = this.dish.ingredients.filter((i) => i.ok).length;
       this.phaseProgress = Math.round((this.pickedIds.size / reqTotal) * 100);
@@ -951,10 +1128,11 @@ export class KitchenScene extends Phaser.Scene {
       );
 
       if (this.pickedIds.size >= reqTotal) {
+        this.pantryTiles.forEach((t) => t.container.disableInteractive());
         this.setChefReaction('chef-happy', `Awesome! All ${reqTotal} ingredients for ${this.dish.name} are ready!`);
         this.toastText.setText(`★ All ${reqTotal} authentic ingredients ready!`);
         this.toastText.setColor('#0F3D2E');
-        this.completeCurrentPhase();
+        this.time.delayedCall(pourSpec ? 700 : 460, () => this.completeCurrentPhase());
       } else {
         this.setChefReaction(
           this.combo >= 3 ? 'chef-happy' : 'chef-guide',
@@ -989,35 +1167,218 @@ export class KitchenScene extends Phaser.Scene {
     }
   }
 
+  /** Builds a crisp, appetizing LOOSE ingredient graphic (no bowl, jar, or basket!) for container-based spices once poured into the big vessel */
+  private createLooseIngredientGraphic(texKey: string): Phaser.GameObjects.Container | null {
+    if (!CONTAINER_POUR_SPECS[texKey]) return null;
+    const g = this.add.graphics();
+    const wrap = this.add.container(0, 0, [g]);
+
+    if (texKey === 'ing-flour' || texKey === 'ing-sago') {
+      const base = texKey === 'ing-flour' ? 0xfffdf9 : 0xf7efe0;
+      const shade = texKey === 'ing-flour' ? 0xebe3d3 : 0xe5d6ba;
+      g.fillStyle(shade, 0.92);
+      g.fillEllipse(0, 8, 52, 22);
+      g.fillStyle(base, 0.98);
+      g.fillEllipse(-4, 4, 42, 20);
+      g.fillEllipse(8, 5, 32, 16);
+      g.fillCircle(-2, -1, 14);
+      g.fillCircle(7, 1, 11);
+      // Fine dusted powder flecks around mound
+      g.fillStyle(0xffffff, 0.9);
+      [[-24, 10, 2.2], [24, 9, 2], [-16, 15, 1.8], [18, 14, 2.4], [0, -8, 2]].forEach(([x, y, r]) =>
+        g.fillCircle(x, y, r)
+      );
+    } else if (texKey === 'ing-fishbone') {
+      // Creamy minced Spanish mackerel paste dollop (no bowl)
+      g.fillStyle(0xd9c2a8, 0.95);
+      g.fillEllipse(0, 6, 48, 24);
+      g.fillStyle(0xf2e2ce, 0.98);
+      g.fillEllipse(-3, 2, 40, 20);
+      g.fillEllipse(5, -2, 26, 13);
+      g.lineStyle(1.6, 0xc7ad91, 0.75);
+      g.strokeEllipse(-2, 1, 24, 10);
+      g.fillStyle(0xfffdf7, 0.65);
+      g.fillEllipse(-8, -3, 12, 4);
+    } else if (texKey === 'ing-eggwater') {
+      // Glossy translucent egg white puddle + plump 3D golden egg yolk!
+      g.fillStyle(0xfff9ea, 0.78);
+      g.lineStyle(1.5, 0xe8d9b5, 0.7);
+      g.fillEllipse(0, 4, 52, 28);
+      g.strokeEllipse(0, 4, 52, 28);
+      g.fillStyle(0xe69517, 1);
+      g.fillCircle(0, 2, 13);
+      g.fillStyle(0xffbe2e, 1);
+      g.fillCircle(-1, 0.5, 11.5);
+      g.fillStyle(0xfff5c2, 0.9);
+      g.fillEllipse(-4.5, -3.5, 6.5, 3.6);
+    } else if (texKey === 'ing-coconutmilk') {
+      // Silky creamy coconut milk pool + swirl ripples
+      g.fillStyle(0xf2ead9, 0.82);
+      g.fillEllipse(0, 5, 56, 26);
+      g.fillStyle(0xfffdf7, 0.94);
+      g.fillEllipse(-2, 3, 46, 20);
+      g.lineStyle(2, 0xe5d8bd, 0.75);
+      g.beginPath();
+      g.arc(0, 3, 14, 0.3, Math.PI * 1.45);
+      g.strokePath();
+      g.fillStyle(0xffffff, 0.9);
+      g.fillEllipse(-10, -2, 12, 4);
+    } else if (texKey === 'ing-sugar') {
+      // Sparkling golden cane sugar pile + 2 tiny raw sugar cubes
+      g.fillStyle(0xe6cfa0, 0.92);
+      g.fillEllipse(0, 8, 46, 20);
+      g.fillStyle(0xf7ebd0, 0.98);
+      g.fillEllipse(0, 4, 38, 16);
+      // Little sugar cubes
+      g.fillStyle(0xfff9eb, 1);
+      g.lineStyle(1.2, 0xd4b67c, 0.9);
+      g.fillRoundedRect(-12, -8, 11, 10, 2);
+      g.strokeRoundedRect(-12, -8, 11, 10, 2);
+      g.fillRoundedRect(2, -6, 10, 9, 2);
+      g.strokeRoundedRect(2, -6, 10, 9, 2);
+      // Sparkling crystals
+      g.fillStyle(0xffffff, 0.95);
+      [[-18, 8], [16, 7], [-5, 9], [8, 11], [14, -2]].forEach(([x, y]) => g.fillCircle(x, y, 1.8));
+    } else if (texKey === 'ing-seasalt') {
+      // Crisp white sea-salt flakes & crystal diamonds
+      g.fillStyle(0xe5edf2, 0.9);
+      g.fillEllipse(0, 7, 44, 18);
+      g.fillStyle(0xffffff, 0.98);
+      g.lineStyle(1, 0xcbd9e3, 0.85);
+      [[-10, 2, 7], [4, 0, 8], [-2, -5, 7], [12, 5, 6], [-15, 7, 5.5], [1, 7, 6.5]].forEach(([x, y, s]) => {
+        g.fillRoundedRect(x - s / 2, y - s / 2, s, s, 1.5);
+        g.strokeRoundedRect(x - s / 2, y - s / 2, s, s, 1.5);
+      });
+    } else if (texKey === 'ing-honey') {
+      // Glossy amber wild honey swirl pool
+      g.fillStyle(0xb86606, 0.88);
+      g.fillEllipse(0, 5, 48, 24);
+      g.fillStyle(0xe69517, 0.95);
+      g.fillEllipse(-1, 3, 40, 19);
+      g.fillStyle(0xffc947, 0.82);
+      g.fillEllipse(-4, 0, 24, 10);
+      g.fillStyle(0xfff7d6, 0.9);
+      g.fillEllipse(-8, -2, 10, 3.5);
+    } else if (texKey === 'ing-corn') {
+      // Plump scattered golden-yellow corn kernels
+      const kernels: Array<[number, number, number]> = [
+        [-14, 4, 0.2], [-4, -3, -0.15], [7, -2, 0.3], [15, 5, -0.2],
+        [-9, 9, 0.1], [2, 6, -0.25], [11, 10, 0.25], [-18, -1, -0.3], [0, -8, 0.05]
+      ];
+      kernels.forEach(([x, y]) => {
+        g.fillStyle(0xd99b14, 1);
+        g.fillEllipse(x, y + 1.5, 11, 8.5);
+        g.fillStyle(0xfad448, 1);
+        g.fillEllipse(x, y, 10, 7.5);
+        g.fillStyle(0xfff4b8, 0.85);
+        g.fillEllipse(x - 2, y - 1.5, 4, 2.2);
+      });
+    } else if (texKey === 'ing-peanuts') {
+      // Loose roasted golden peanut kernels (no basket!)
+      const nuts: Array<[number, number]> = [
+        [-15, 3], [-5, -4], [7, -3], [16, 4], [-9, 9], [3, 6], [12, 10], [-1, -9]
+      ];
+      nuts.forEach(([x, y]) => {
+        g.fillStyle(0x9e5f1a, 1);
+        g.fillEllipse(x, y + 1.5, 13, 8.5);
+        g.fillStyle(0xd99841, 1);
+        g.fillEllipse(x, y, 12, 7.5);
+        g.fillStyle(0xf2cb82, 0.75);
+        g.fillEllipse(x - 2, y - 1.5, 5, 2.5);
+      });
+    } else if (texKey === 'ing-crab') {
+      // Sweet flaked white crab meat + vibrant red crab claw (no bowl!)
+      g.fillStyle(0xf5e9dc, 0.96);
+      g.fillEllipse(-6, 5, 34, 18);
+      g.fillStyle(0xfffdf9, 0.98);
+      g.fillEllipse(-8, 2, 26, 13);
+      // Bright cooked red crab claw
+      g.fillStyle(0xc93818, 1);
+      g.fillEllipse(10, 2, 22, 15);
+      g.fillStyle(0xe85a34, 1);
+      g.fillEllipse(9, 0, 18, 11);
+      g.fillTriangle(16, -4, 26, -9, 21, 1);
+      g.fillTriangle(16, 4, 25, 8, 21, 1);
+      g.fillStyle(0xffb899, 0.75);
+      g.fillEllipse(6, -2.5, 7, 3);
+    } else if (texKey === 'ing-tunafloss') {
+      // Fluffy golden-mahogany shredded tuna floss mound + kaffir lime leaf (no bowl!)
+      g.fillStyle(0x8f4314, 0.95);
+      g.fillEllipse(0, 7, 48, 22);
+      g.fillStyle(0xc26925, 0.98);
+      g.fillEllipse(0, 2, 42, 20);
+      g.lineStyle(1.4, 0xe8a44a, 0.85);
+      for (let s = -14; s <= 14; s += 5) {
+        g.lineBetween(s - 4, 5, s + 5, -3 + (s % 2) * 2);
+      }
+      g.fillStyle(0x2a854a, 1);
+      g.fillEllipse(4, -7, 13, 6.5);
+    } else if (texKey === 'ing-baksopaste') {
+      // Bouncy bakso meatballs + golden fried tofu wedge (no bowl!)
+      // Tofu cube
+      g.fillStyle(0xd99b38, 1);
+      g.lineStyle(1.5, 0x996216, 0.9);
+      g.fillRoundedRect(4, -5, 19, 17, 4);
+      g.strokeRoundedRect(4, -5, 19, 17, 4);
+      g.fillStyle(0xf7dc9c, 0.85);
+      g.fillRoundedRect(7, -2, 13, 10, 2);
+      // Two bouncy meatballs
+      [[-11, 2, 12], [2, 8, 10.5]].forEach(([x, y, r]) => {
+        g.fillStyle(0x8c7058, 1);
+        g.fillCircle(x, y + 1.5, r);
+        g.fillStyle(0xb5977c, 1);
+        g.fillCircle(x, y, r - 0.8);
+        g.fillStyle(0xdecab6, 0.6);
+        g.fillEllipse(x - 3, y - 3.5, r * 0.65, r * 0.35);
+      });
+    }
+
+    return wrap;
+  }
+
   private addIngredientChipToVessel(ing: IngredientDef): void {
     const idx = this.contentsLayer.length;
-    // Arrange spices across an inviting, well-spaced arc inside the 3D basin (center first, ring around)
+    // Arrange ingredients across an inviting, well-spaced arc inside the 3D basin (center first, ring around)
     const slotPositions: Array<[number, number, number]> = [
       [0, -2, 0.04],
-      [-52, 4, -0.14],
-      [52, 2, 0.14],
-      [-28, -14, -0.08],
-      [30, -15, 0.1],
-      [0, 14, 0.02],
-      [-64, -8, -0.18],
-      [64, -9, 0.18]
+      [-48, 4, -0.14],
+      [48, 2, 0.14],
+      [-26, -13, -0.08],
+      [28, -14, 0.1],
+      [0, 12, 0.02],
+      [-58, -6, -0.16],
+      [58, -7, 0.16]
     ];
     const [sx, sy, rot] = slotPositions[idx % slotPositions.length];
     const bx = sx + (Math.random() - 0.5) * 6;
     const by = sy + (Math.random() - 0.5) * 4;
 
     const itemContainer = this.add.container(bx, by);
+    const pourSpec = CONTAINER_POUR_SPECS[ing.texKey];
     itemContainer.setData('homeY', by);
-    const shadow = this.add.ellipse(0, 16, 46, 15, 0x1e1610, 0.34);
-    const glow = this.add.circle(0, 0, 28, 0xf7c957, 0).setStrokeStyle(2.5, 0xf7c957, 0);
-    const chip = this.add.image(0, -2, ing.texKey);
-    const maxDim = Math.max(chip.width, chip.height) || 64;
-    const baseScale = 54 / maxDim;
-    chip.setScale(baseScale);
-    chip.setRotation(rot);
+    itemContainer.setData('orbitR', Math.hypot(bx, by));
+    itemContainer.setData('orbitA', Math.atan2(by, bx));
+    itemContainer.setData('dissolves', Boolean(pourSpec?.dissolves));
 
-    itemContainer.add([shadow, glow, chip]);
-    itemContainer.setSize(58, 52);
+    const shadow = this.add.ellipse(0, 14, 42, 13, 0x1e1610, 0.28);
+    const glow = this.add.circle(0, 0, 26, 0xf7c957, 0).setStrokeStyle(2.5, 0xf7c957, 0);
+
+    // Use bowl-free loose food graphic for container ingredients; use raw sprite for whole spices!
+    const looseVisual = this.createLooseIngredientGraphic(ing.texKey);
+    let visual: Phaser.GameObjects.Container | Phaser.GameObjects.Image;
+    if (looseVisual) {
+      visual = looseVisual;
+      visual.setRotation(rot * 0.5);
+    } else {
+      const chip = this.add.image(0, -2, ing.texKey);
+      const maxDim = Math.max(chip.width, chip.height) || 64;
+      chip.setScale(50 / maxDim);
+      chip.setRotation(rot);
+      visual = chip;
+    }
+
+    itemContainer.add([shadow, glow, visual]);
+    itemContainer.setSize(56, 48);
     itemContainer.setInteractive({ useHandCursor: true });
 
     // Bouncy landing impact inside the stone/ceramic basin
@@ -1025,15 +1386,15 @@ export class KitchenScene extends Phaser.Scene {
     this.tweens.add({
       targets: itemContainer,
       scale: 1,
-      duration: 380,
+      duration: 360,
       ease: 'Back.easeOut'
     });
 
-    // Subtle continuous living idle float so spices feel fresh & tactile
+    // Subtle continuous living idle float so ingredients feel fresh & tactile
     this.tweens.add({
-      targets: chip,
-      y: { from: -2, to: -5.5 },
-      rotation: { from: rot - 0.05, to: rot + 0.05 },
+      targets: visual,
+      y: { from: visual.y, to: visual.y - 3 },
+      rotation: { from: visual.rotation - 0.04, to: visual.rotation + 0.04 },
       duration: 1450 + (idx % 4) * 210,
       yoyo: true,
       repeat: -1,
@@ -1044,7 +1405,7 @@ export class KitchenScene extends Phaser.Scene {
       if (this.transitioning || this.dishFinished) return;
       this.contentsLayer.bringToTop(itemContainer);
       glow.setStrokeStyle(2.5, 0xf7c957, 0.92).setFillStyle(0xf7c957, 0.16);
-      this.tweens.add({ targets: itemContainer, scale: 1.24, duration: 140, ease: 'Back.easeOut' });
+      this.tweens.add({ targets: itemContainer, scale: 1.22, duration: 140, ease: 'Back.easeOut' });
       this.spawnCallout(`🌿 ${ing.name} (${ing.role})`, this.workbenchCenter.x + bx, this.workbenchCenter.y - 52 + by, '#175743');
     });
 
@@ -1055,21 +1416,20 @@ export class KitchenScene extends Phaser.Scene {
 
     itemContainer.on('pointerdown', (ptr: Phaser.Input.Pointer) => {
       if (this.cookStep !== 1) {
-        // In active cooking steps, also pass tap straight to cook action!
         this.handleArenaPointerDown(ptr);
         return;
       }
       sfx.dragPickup();
       this.tweens.add({
         targets: itemContainer,
-        scale: { from: 1.35, to: 1.15 },
-        angle: { from: -10, to: 10 },
+        scale: { from: 1.32, to: 1.12 },
+        angle: { from: -9, to: 9 },
         duration: 130,
         yoyo: true,
         ease: 'Cubic.easeOut',
         onComplete: () => itemContainer.setAngle(0)
       });
-      this.spiceEmitter.setParticleTint([0xf7c957, 0x175743, 0xfffdf7]);
+      this.spiceEmitter.setParticleTint(pourSpec ? pourSpec.particles : [0xf7c957, 0x175743, 0xfffdf7]);
       this.spiceEmitter.explode(9, this.workbenchCenter.x + bx, this.workbenchCenter.y - 12 + by);
       this.toastText.setText(`🌿 ${ing.name}: ${ing.role} — fresh inside your ${this.dish.step2.vessel}!`);
       this.toastText.setColor('#0F3D2E');
@@ -2152,8 +2512,22 @@ export class KitchenScene extends Phaser.Scene {
     this.swirlGfx.arc(0, sy, 22, -this.swirlRotation * 1.2, -this.swirlRotation * 1.2 + Math.PI * 0.95);
     this.swirlGfx.strokePath();
 
-    // Gently orbit ingredient chips while stirring
-    this.contentsLayer.setRotation(Math.sin(this.swirlRotation) * 0.08);
+    // Physically orbit & progressively emulsify/blend loose ingredients inside the swirling vessel!
+    const blendRatio = this.phaseProgress / 100;
+    this.contentsLayer.list.forEach((child, i) => {
+      const item = child as Phaser.GameObjects.Container;
+      const baseR = (item.getData('orbitR') as number) ?? 26;
+      const baseA = (item.getData('orbitA') as number) ?? i * 1.1;
+      const dissolves = Boolean(item.getData('dissolves'));
+      const ang = baseA + this.swirlRotation * (0.55 + (i % 3) * 0.12);
+      const shrinkR = Math.max(8, baseR * (1 - blendRatio * (dissolves ? 0.45 : 0.18)));
+      item.setPosition(Math.cos(ang) * shrinkR, Math.sin(ang) * (shrinkR * 0.38));
+      item.setRotation(Math.sin(ang) * 0.25);
+      if (dissolves) {
+        item.setAlpha(Math.max(0.18, 0.96 - blendRatio * 0.78));
+        item.setScale(Math.max(0.45, 1 - blendRatio * 0.5));
+      }
+    });
 
     const activeHeat = this.getActiveHeatTarget(cfg);
     let mult = 1.0;
