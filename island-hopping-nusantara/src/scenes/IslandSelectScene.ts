@@ -170,7 +170,6 @@ export class IslandSelectScene extends Phaser.Scene {
 
           <div class="opening-team-dock" aria-label="Opening & Seminar Session Team">
             <div class="opening-team-label">
-              <span>PRE-SESSION</span>
               <strong>Opening &amp; Seminar</strong>
             </div>
             <div class="opening-team-row">
@@ -214,7 +213,7 @@ export class IslandSelectScene extends Phaser.Scene {
           <div class="opening-modal-head">
             <div>
               <div style="font-size:9.5px; font-weight:800; color:#F7C957; letter-spacing:0.9px; text-transform:uppercase;">
-                BEFORE ISLAND HOPPING • PEER LEARNING SEMINAR
+                SSEAYP 2027 • PEER LEARNING SEMINAR
               </div>
               <h3 style="font-family:var(--font-display); font-size:21px; color:#FFFFFF; line-height:1.15;">
                 Opening &amp; Main Seminar Session
