@@ -473,8 +473,11 @@ export class ExploreScene extends Phaser.Scene {
       const ly = py + d.labelOffset.dy;
       const isSel = d.id === active;
 
-      this.linesGfx.lineStyle(isSel ? 2.8 : 1.6, d.colorNum, active === null ? 0.72 : isSel ? 0.95 : 0.42);
-      this.drawDashedLine(this.linesGfx, px, py, lx, ly, 5, 4);
+      // High-contrast cartographic cream halo under-stroke so dashed lines stay legible on both dark landmasses & light ocean
+      this.linesGfx.lineStyle(isSel ? 5.8 : 4.4, 0xfffdf7, active === null ? 0.92 : isSel ? 0.98 : 0.7);
+      this.drawDashedLine(this.linesGfx, px, py, lx, ly, 6, 4);
+      this.linesGfx.lineStyle(isSel ? 2.8 : 2.0, d.colorNum, active === null ? 0.95 : isSel ? 1 : 0.72);
+      this.drawDashedLine(this.linesGfx, px, py, lx, ly, 6, 4);
 
       const marker = this.pinMarkers[d.id];
       const pill = this.pinPills[d.id];
