@@ -33,7 +33,7 @@ export const JAVA_ISLAND: IslandConfig = {
         region: 'Ujung Kulon, Banten',
         imagePath: 'assets/java/heritage/fauna-badak.png',
         texKey: 'bio-java-badak',
-        mapPos: { x: 0.14, y: 0.62 },
+        mapPos: { x: 0.10, y: 0.52 },
         fact: 'One of the rarest large mammals on Earth—protected exclusively in Ujung Kulon National Park at Java’s western tip, symbolizing Indonesia’s global conservation commitment.'
       },
       {
@@ -41,10 +41,10 @@ export const JAVA_ISLAND: IslandConfig = {
         kind: 'flora',
         name: 'Edelweiss Jawa',
         latinName: 'Anaphalis javanica',
-        region: 'West & Central Java Highlands',
+        region: 'Java Volcanic Highlands (Gede–Bromo)',
         imagePath: 'assets/java/heritage/flora-edelweiss.png',
         texKey: 'bio-java-edelweiss',
-        mapPos: { x: 0.39, y: 0.44 },
+        mapPos: { x: 0.84, y: 0.60 },
         fact: 'Known as the “Eternal Flower” (Bunga Abadi) blooming atop Java’s volcanic peaks—above the misty highland valleys where fresh Jamu herbs and Bandung street cuisine thrive.'
       }
     ]
@@ -97,8 +97,8 @@ export const JAVA_ISLAND: IslandConfig = {
       rewardName: 'Bakso Cuanki (Bandung Instant Craft Cup)',
       origin: 'Bandung, West Java',
       pinLabel: '🍜 Bakso Cuanki',
-      dot: { x: 0.25, y: 0.56 },
-      labelOffset: { dx: 0, dy: -66 },
+      dot: { x: 0.25, y: 0.53 },
+      labelOffset: { dx: 4, dy: -66 },
       colorHex: '#B8522E',
       colorNum: 0xb8522e,
       badgeClass: 'b-terra',
@@ -192,7 +192,7 @@ export const JAVA_ISLAND: IslandConfig = {
       rewardName: 'Jamu Kunyit Asam (Herbal Wellness Bottle)',
       origin: 'Yogyakarta & Solo, Central Java',
       pinLabel: '🌿 Jamu',
-      dot: { x: 0.50, y: 0.62 },
+      dot: { x: 0.53, y: 0.59 },
       labelOffset: { dx: 0, dy: 64 },
       colorHex: '#D98E04',
       colorNum: 0xd98e04,
@@ -286,8 +286,8 @@ export const JAVA_ISLAND: IslandConfig = {
       rewardName: 'Keripik Pisang (Crispy Golden Banana Chips)',
       origin: 'Malang, East Java',
       pinLabel: '🍌 Keripik Pisang',
-      dot: { x: 0.72, y: 0.60 },
-      labelOffset: { dx: 0, dy: -64 },
+      dot: { x: 0.72, y: 0.59 },
+      labelOffset: { dx: 0, dy: -66 },
       colorHex: '#175743',
       colorNum: 0x175743,
       badgeClass: 'b-green',

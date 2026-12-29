@@ -33,7 +33,7 @@ export const EAST_INDONESIA_ISLAND: IslandConfig = {
         region: 'East Nusa Tenggara (NTT)',
         imagePath: 'assets/east-indonesia/heritage/flora-flamboyan.png',
         texKey: 'bio-east-flamboyan',
-        mapPos: { x: 0.16, y: 0.77 },
+        mapPos: { x: 0.18, y: 0.75 },
         fact: 'Fiery crimson blossoms that light up Kupang and Flores dryland roads—the sun-drenched home of stone-pounded Jagung Titi, Kue Rambut, and tangy Gula-Gula Asam.'
       },
       {
@@ -44,7 +44,7 @@ export const EAST_INDONESIA_ISLAND: IslandConfig = {
         region: 'North Maluku (Spice Islands)',
         imagePath: 'assets/east-indonesia/heritage/flora-cengkeh-pala.png',
         texKey: 'bio-east-cengkeh-pala',
-        mapPos: { x: 0.36, y: 0.39 },
+        mapPos: { x: 0.47, y: 0.34 },
         fact: 'The legendary native clove and nutmeg trees of Maluku that drew explorers across the oceans—and still infuse our Maluku Sagu Cookies (Bagea Kenari) with warm aromatic perfume!'
       },
       {
@@ -55,7 +55,7 @@ export const EAST_INDONESIA_ISLAND: IslandConfig = {
         region: 'Papua Rainforests',
         imagePath: 'assets/east-indonesia/heritage/flora-anggrek-papua.png',
         texKey: 'bio-east-anggrek-papua',
-        mapPos: { x: 0.84, y: 0.68 },
+        mapPos: { x: 0.85, y: 0.67 },
         fact: 'A striking golden-green twisted orchid native to Papua’s pristine forests—thriving alongside the wild sago groves and highland keladi (taro) gardens of Papua.'
       },
       {
@@ -66,7 +66,7 @@ export const EAST_INDONESIA_ISLAND: IslandConfig = {
         region: 'Komodo & Flores, NTT',
         imagePath: 'assets/east-indonesia/heritage/fauna-komodo.png',
         texKey: 'bio-east-komodo',
-        mapPos: { x: 0.10, y: 0.58 },
+        mapPos: { x: 0.13, y: 0.61 },
         fact: 'The world’s largest living lizard and UNESCO World Heritage guardian of East Nusa Tenggara’s sun-drenched savanna islands—just across the strait from Flores’s Jagung Titi villages.'
       },
       {
@@ -77,7 +77,7 @@ export const EAST_INDONESIA_ISLAND: IslandConfig = {
         region: 'Papua Rainforests',
         imagePath: 'assets/east-indonesia/heritage/fauna-cenderawasih.png',
         texKey: 'bio-east-cenderawasih',
-        mapPos: { x: 0.77, y: 0.33 },
+        mapPos: { x: 0.86, y: 0.41 },
         fact: 'Papua’s legendary “Bird of Paradise,” celebrated in traditional Papuan attire and Batik Papua as a sacred emblem of forest conservation and ancestral harmony.'
       }
     ]
@@ -130,8 +130,8 @@ export const EAST_INDONESIA_ISLAND: IslandConfig = {
       rewardName: 'Jagung Titi (Flores Stone-Pounded Roasted Corn)',
       origin: 'Flores Timur, East Nusa Tenggara',
       pinLabel: '🌽 Jagung Titi',
-      dot: { x: 0.23, y: 0.68 },
-      labelOffset: { dx: -24, dy: -68 },
+      dot: { x: 0.24, y: 0.67 },
+      labelOffset: { dx: -14, dy: -66 },
       colorHex: '#C98A28',
       colorNum: 0xc98a28,
       badgeClass: 'b-gold',
@@ -220,8 +220,8 @@ export const EAST_INDONESIA_ISLAND: IslandConfig = {
       rewardName: 'Kue Rambut / Jawada (Alor Lacy Heritage Pastry)',
       origin: 'Alor & Flores, East Nusa Tenggara',
       pinLabel: '🔺 Kue Rambut',
-      dot: { x: 0.36, y: 0.67 },
-      labelOffset: { dx: 10, dy: -66 },
+      dot: { x: 0.35, y: 0.66 },
+      labelOffset: { dx: 18, dy: -64 },
       colorHex: '#B8522E',
       colorNum: 0xb8522e,
       badgeClass: 'b-terra',
@@ -309,8 +309,8 @@ export const EAST_INDONESIA_ISLAND: IslandConfig = {
       rewardName: 'Gula-Gula Asam (Timor Sweet-Tangy Tamarind Candy)',
       origin: 'Kupang & Timor, East Nusa Tenggara',
       pinLabel: '🍬 Gula-Gula Asam',
-      dot: { x: 0.34, y: 0.75 },
-      labelOffset: { dx: 82, dy: 34 },
+      dot: { x: 0.34, y: 0.74 },
+      labelOffset: { dx: 88, dy: 30 },
       colorHex: '#823568',
       colorNum: 0x823568,
       badgeClass: 'b-terra',
@@ -400,8 +400,8 @@ export const EAST_INDONESIA_ISLAND: IslandConfig = {
       rewardName: 'Sagu Cookies / Bagea Kenari (Maluku & Papua Sago Treat)',
       origin: 'Ambon & Ternate, Maluku',
       pinLabel: '🍪 Sagu Cookies',
-      dot: { x: 0.52, y: 0.50 },
-      labelOffset: { dx: 0, dy: -66 },
+      dot: { x: 0.51, y: 0.49 },
+      labelOffset: { dx: -4, dy: 52 },
       colorHex: '#176B52',
       colorNum: 0x176b52,
       badgeClass: 'b-green',
@@ -491,8 +491,8 @@ export const EAST_INDONESIA_ISLAND: IslandConfig = {
       rewardName: 'Keripik Keladi (Papua Crispy Highland Taro Chips)',
       origin: 'Sorong & Jayapura, Papua',
       pinLabel: '🍠 Keripik Keladi',
-      dot: { x: 0.80, y: 0.53 },
-      labelOffset: { dx: -24, dy: 68 },
+      dot: { x: 0.67, y: 0.49 },
+      labelOffset: { dx: 8, dy: 82 },
       colorHex: '#1A5582',
       colorNum: 0x1a5582,
       badgeClass: 'b-green',

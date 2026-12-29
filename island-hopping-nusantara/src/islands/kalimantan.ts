@@ -30,10 +30,10 @@ export const KALIMANTAN_ISLAND: IslandConfig = {
         kind: 'flora',
         name: 'Anggrek Hitam',
         latinName: 'Coelogyne pandurata',
-        region: 'East Kalimantan',
+        region: 'Kersik Luway, East Kalimantan',
         imagePath: 'assets/kalimantan/heritage/flora-anggrek-hitam.png',
         texKey: 'bio-kalimantan-anggrek',
-        mapPos: { x: 0.81, y: 0.36 },
+        mapPos: { x: 0.55, y: 0.49 },
         fact: 'East Kalimantan’s rare Black Orchid—prized for its luminous emerald petals and dramatic dark-velvet lip, thriving in the same lush Borneo forests that shelter wild Akar Bajakah.'
       },
       {
@@ -44,7 +44,7 @@ export const KALIMANTAN_ISLAND: IslandConfig = {
         region: 'Kalimantan Rainforests',
         imagePath: 'assets/kalimantan/heritage/fauna-enggang.png',
         texKey: 'bio-kalimantan-enggang',
-        mapPos: { x: 0.25, y: 0.72 },
+        mapPos: { x: 0.25, y: 0.68 },
         fact: 'Borneo’s majestic Rhinoceros Hornbill, revered in Dayak heritage as a sacred symbol of unity, leadership, and guardian of the rainforest canopy.'
       }
     ]
@@ -97,8 +97,8 @@ export const KALIMANTAN_ISLAND: IslandConfig = {
       rewardName: 'Amplang Balikpapan (Rasa Kepiting — UMKM Craft Pack)',
       origin: 'Balikpapan & Samarinda, East Kalimantan',
       pinLabel: '🦀 Amplang',
-      dot: { x: 0.72, y: 0.56 },
-      labelOffset: { dx: 76, dy: -32 },
+      dot: { x: 0.74, y: 0.56 },
+      labelOffset: { dx: 76, dy: -34 },
       colorHex: '#C87D20',
       colorNum: 0xc87d20,
       badgeClass: 'b-gold',

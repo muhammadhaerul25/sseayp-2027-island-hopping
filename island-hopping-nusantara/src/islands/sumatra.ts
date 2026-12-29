@@ -33,7 +33,7 @@ export const SUMATRA_ISLAND: IslandConfig = {
         region: 'Bengkulu & Bukit Barisan',
         imagePath: 'assets/sumatra/heritage/flora-rafflesia.png',
         texKey: 'bio-sumatra-rafflesia',
-        mapPos: { x: 0.42, y: 0.74 },
+        mapPos: { x: 0.48, y: 0.72 },
         fact: 'The world’s largest individual flower—blooming up to 1 meter wide inside Sumatra’s lush tropical rainforests, the same fertile volcanic slopes that nurture wild spices.'
       },
       {
@@ -41,10 +41,10 @@ export const SUMATRA_ISLAND: IslandConfig = {
         kind: 'fauna',
         name: 'Harimau Sumatera',
         latinName: 'Panthera tigris sumatrae',
-        region: 'Jambi & Sumatra Forests',
+        region: 'Leuser & Sumatra Forests',
         imagePath: 'assets/sumatra/heritage/fauna-harimau.png',
         texKey: 'bio-sumatra-harimau',
-        mapPos: { x: 0.30, y: 0.34 },
+        mapPos: { x: 0.25, y: 0.24 },
         fact: 'Indonesia’s sole surviving tiger subspecies and proud guardian of Sumatra’s highland forests—inspiring local stewardship of biodiversity and traditional forest-edge farming.'
       }
     ]
@@ -98,7 +98,7 @@ export const SUMATRA_ISLAND: IslandConfig = {
       origin: 'Padang, West Sumatra',
       pinLabel: '🍛 Rendang',
       dot: { x: 0.43, y: 0.56 },
-      labelOffset: { dx: 112, dy: -28 },
+      labelOffset: { dx: 118, dy: -36 },
       colorHex: '#B8522E',
       colorNum: 0xb8522e,
       badgeClass: 'b-terra',
@@ -193,7 +193,7 @@ export const SUMATRA_ISLAND: IslandConfig = {
       origin: 'Palembang, South Sumatra & Bangka Coast',
       pinLabel: '🐟 Kerupuk Tenggiri',
       dot: { x: 0.68, y: 0.72 },
-      labelOffset: { dx: -36, dy: 62 },
+      labelOffset: { dx: 24, dy: 72 },
       colorHex: '#175743',
       colorNum: 0x175743,
       badgeClass: 'b-green',
