@@ -66,7 +66,7 @@ export const EAST_INDONESIA_ISLAND: IslandConfig = {
         region: 'Komodo & Flores, NTT',
         imagePath: 'assets/east-indonesia/heritage/fauna-komodo.png',
         texKey: 'bio-east-komodo',
-        mapPos: { x: 0.13, y: 0.61 },
+        mapPos: { x: 0.125, y: 0.675 },
         fact: 'The world’s largest living lizard and UNESCO World Heritage guardian of East Nusa Tenggara’s sun-drenched savanna islands—just across the strait from Flores’s Jagung Titi villages.'
       },
       {
@@ -77,7 +77,7 @@ export const EAST_INDONESIA_ISLAND: IslandConfig = {
         region: 'Papua Rainforests',
         imagePath: 'assets/east-indonesia/heritage/fauna-cenderawasih.png',
         texKey: 'bio-east-cenderawasih',
-        mapPos: { x: 0.86, y: 0.41 },
+        mapPos: { x: 0.84, y: 0.48 },
         fact: 'Papua’s legendary “Bird of Paradise,” celebrated in traditional Papuan attire and Batik Papua as a sacred emblem of forest conservation and ancestral harmony.'
       }
     ]

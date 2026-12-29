@@ -33,7 +33,7 @@ export const JAVA_ISLAND: IslandConfig = {
         region: 'Ujung Kulon, Banten',
         imagePath: 'assets/java/heritage/fauna-badak.png',
         texKey: 'bio-java-badak',
-        mapPos: { x: 0.10, y: 0.52 },
+        mapPos: { x: 0.085, y: 0.465 },
         fact: 'One of the rarest large mammals on Earth—protected exclusively in Ujung Kulon National Park at Java’s western tip, symbolizing Indonesia’s global conservation commitment.'
       },
       {
@@ -44,7 +44,7 @@ export const JAVA_ISLAND: IslandConfig = {
         region: 'Java Volcanic Highlands (Gede–Bromo)',
         imagePath: 'assets/java/heritage/flora-edelweiss.png',
         texKey: 'bio-java-edelweiss',
-        mapPos: { x: 0.84, y: 0.60 },
+        mapPos: { x: 0.86, y: 0.595 },
         fact: 'Known as the “Eternal Flower” (Bunga Abadi) blooming atop Java’s volcanic peaks—above the misty highland valleys where fresh Jamu herbs and Bandung street cuisine thrive.'
       }
     ]
@@ -97,8 +97,8 @@ export const JAVA_ISLAND: IslandConfig = {
       rewardName: 'Bakso Cuanki (Bandung Instant Craft Cup)',
       origin: 'Bandung, West Java',
       pinLabel: '🍜 Bakso Cuanki',
-      dot: { x: 0.25, y: 0.53 },
-      labelOffset: { dx: 4, dy: -66 },
+      dot: { x: 0.28, y: 0.535 },
+      labelOffset: { dx: -8, dy: -82 },
       colorHex: '#B8522E',
       colorNum: 0xb8522e,
       badgeClass: 'b-terra',
@@ -193,8 +193,8 @@ export const JAVA_ISLAND: IslandConfig = {
       rewardName: 'Jamu Kunyit Asam (Herbal Wellness Bottle)',
       origin: 'Yogyakarta & Solo, Central Java',
       pinLabel: '🌿 Jamu',
-      dot: { x: 0.53, y: 0.59 },
-      labelOffset: { dx: 0, dy: 64 },
+      dot: { x: 0.585, y: 0.545 },
+      labelOffset: { dx: 0, dy: 72 },
       colorHex: '#D98E04',
       colorNum: 0xd98e04,
       badgeClass: 'b-gold',
@@ -288,8 +288,8 @@ export const JAVA_ISLAND: IslandConfig = {
       rewardName: 'Keripik Pisang (Crispy Golden Banana Chips)',
       origin: 'Malang, East Java',
       pinLabel: '🍌 Keripik Pisang',
-      dot: { x: 0.72, y: 0.59 },
-      labelOffset: { dx: 0, dy: -66 },
+      dot: { x: 0.71, y: 0.52 },
+      labelOffset: { dx: -6, dy: -66 },
       colorHex: '#175743',
       colorNum: 0x175743,
       badgeClass: 'b-green',

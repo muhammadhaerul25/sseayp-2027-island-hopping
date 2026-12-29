@@ -33,7 +33,7 @@ export const SUMATRA_ISLAND: IslandConfig = {
         region: 'Bengkulu & Bukit Barisan',
         imagePath: 'assets/sumatra/heritage/flora-rafflesia.png',
         texKey: 'bio-sumatra-rafflesia',
-        mapPos: { x: 0.48, y: 0.72 },
+        mapPos: { x: 0.54, y: 0.69 },
         fact: 'The world’s largest individual flower—blooming up to 1 meter wide inside Sumatra’s lush tropical rainforests, the same fertile volcanic slopes that nurture wild spices.'
       },
       {

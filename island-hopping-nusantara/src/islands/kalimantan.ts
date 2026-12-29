@@ -33,7 +33,7 @@ export const KALIMANTAN_ISLAND: IslandConfig = {
         region: 'Kersik Luway, East Kalimantan',
         imagePath: 'assets/kalimantan/heritage/flora-anggrek-hitam.png',
         texKey: 'bio-kalimantan-anggrek',
-        mapPos: { x: 0.55, y: 0.49 },
+        mapPos: { x: 0.58, y: 0.56 },
         fact: 'East Kalimantan’s rare Black Orchid—prized for its luminous emerald petals and dramatic dark-velvet lip, thriving in the same lush Borneo forests that shelter wild Akar Bajakah.'
       },
       {

@@ -33,7 +33,7 @@ export const SULAWESI_ISLAND: IslandConfig = {
         region: 'West & Central Sulawesi',
         imagePath: 'assets/sulawesi/heritage/fauna-maleo.png',
         texKey: 'bio-sulawesi-maleo',
-        mapPos: { x: 0.56, y: 0.34 },
+        mapPos: { x: 0.63, y: 0.39 },
         fact: 'A remarkable endemic Sulawesi bird that incubates its eggs in warm volcanic sands and sun-heated beaches—making Sulawesi one of the world’s Wallacea biodiversity hotspots.'
       },
       {
@@ -44,7 +44,7 @@ export const SULAWESI_ISLAND: IslandConfig = {
         region: 'South & West Sulawesi',
         imagePath: 'assets/sulawesi/heritage/flora-lontar.png',
         texKey: 'bio-sulawesi-lontar',
-        mapPos: { x: 0.12, y: 0.68 },
+        mapPos: { x: 0.61, y: 0.73 },
         fact: 'Sacred coastal palm whose leaves preserved ancient Bugis-Makassar manuscripts and whose sweet sap yields aromatic palm sugar (gula aren/lontar) for Sarabba and local treats.'
       }
     ]
