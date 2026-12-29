@@ -175,6 +175,50 @@ class SoundManager {
     }
   }
 
+  public sliceChop(combo = 0): void {
+    // Crisp knife-on-wood cutting board "shing-tok!"
+    const pitch = 260 + Math.min(combo, 8) * 18;
+    this.tone(1650 + Math.min(combo, 6) * 80, 0.035, 'triangle', 0.08, 0);
+    this.tone(pitch, 0.065, 'triangle', 0.18, 0.012);
+    this.tone(130, 0.055, 'sine', 0.14, 0.015);
+  }
+
+  public doughKnead(stretch = false): void {
+    // Soft tactile dough press / roll squish
+    this.tone(stretch ? 210 : 165, 0.09, 'sine', 0.14, 0);
+    this.tone(stretch ? 320 : 250, 0.08, 'triangle', 0.09, 0.03);
+  }
+
+  public bubblePop(combo = 0): void {
+    // Playful fragrant herbal essence bubble pop
+    const ctx = this.ensureCtx();
+    if (!ctx) return;
+    try {
+      const now = ctx.currentTime;
+      const base = 460 + Math.min(combo, 8) * 45;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(base, now);
+      osc.frequency.exponentialRampToValueAtTime(base * 2.1, now + 0.075);
+      gain.gain.setValueAtTime(0.14, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.085);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.09);
+    } catch {
+      // ignore
+    }
+  }
+
+  public ovenDing(): void {
+    // Crisp warm bakery oven bell "DING!"
+    this.tone(1318.5, 0.45, 'sine', 0.15, 0);
+    this.tone(2637.0, 0.32, 'sine', 0.07, 0.01);
+    this.tone(1975.5, 0.35, 'triangle', 0.06, 0.04);
+  }
+
   public sizzle(heat0to100 = 55): void {
     const ctx = this.ensureCtx();
     if (!ctx) return;

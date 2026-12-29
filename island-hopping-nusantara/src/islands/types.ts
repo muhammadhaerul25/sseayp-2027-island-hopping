@@ -12,9 +12,9 @@ export interface IngredientDef {
 }
 
 export interface CookingPhaseDef {
-  mode: 'pound' | 'stir' | 'finish';
-  vessel: 'cobek' | 'mortar' | 'bowl' | 'wok' | 'pot' | 'plate' | 'mug' | 'pack' | 'mold';
-  tool: 'pestle' | 'spoon' | 'spatula' | 'whisk' | 'strainer' | 'ladle';
+  mode: 'pound' | 'stir' | 'slice' | 'knead' | 'drizzle' | 'bake' | 'steep' | 'finish';
+  vessel: 'cobek' | 'mortar' | 'bowl' | 'wok' | 'pot' | 'plate' | 'mug' | 'pack' | 'mold' | 'board' | 'oven' | 'stone';
+  tool: 'pestle' | 'spoon' | 'spatula' | 'whisk' | 'strainer' | 'ladle' | 'knife' | 'pin' | 'sieve';
   title: string;
   instruction: string;
   flames?: boolean;
@@ -28,6 +28,10 @@ export interface CookingPhaseDef {
   garnishes?: Array<{ id: string; label: string; color: number }>;
   moldActionLabel?: string;
   moldFinishLabel?: string;
+  /** Optional starting color that smoothly transforms into fillColor as cooking progresses 0% -> 100% */
+  startFillColor?: number;
+  /** Optional authentic culinary milestone labels shown at 0%, 50%, 85% transformation */
+  stageCallouts?: [string, string, string];
   fillColor: number;
   particleColors: number[];
   callouts: string[];

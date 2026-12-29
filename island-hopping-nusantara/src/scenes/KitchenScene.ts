@@ -1,8 +1,104 @@
 import Phaser from 'phaser';
-import { CookingPhaseDef, DishConfig, IngredientDef, ScoreBreakdown } from '../islands/types';
+import { CookingPhaseDef, DishConfig, IngredientDef, IslandId, ScoreBreakdown } from '../islands/types';
 import { store } from '../state/GameStore';
 import { sfx } from '../audio/SoundManager';
 import { uiIcon } from '../ui/icons';
+
+interface RegionalKitchenTheme {
+  kitchenLabel: string;
+  bgTint: number;
+  ambientTint: number;
+  ambientAlpha: number;
+  crateOuter: number;
+  crateBorder: number;
+  crateInner: number;
+  crateTrim: number;
+  accentHex: string;
+  accentNum: number;
+  headerBg: number;
+}
+
+const REGIONAL_KITCHEN_THEMES: Record<IslandId, RegionalKitchenTheme> = {
+  sumatra: {
+    kitchenLabel: 'DAPUR MINANGKABAU • SUMATRA',
+    bgTint: 0xffeadc,
+    ambientTint: 0xb8522e,
+    ambientAlpha: 0.08,
+    crateOuter: 0x6b281c,
+    crateBorder: 0x42140c,
+    crateInner: 0xb86e48,
+    crateTrim: 0xd9a441,
+    accentHex: '#9E2A2B',
+    accentNum: 0x9e2a2b,
+    headerBg: 0xfff8f2
+  },
+  java: {
+    kitchenLabel: 'PAWON NUSANTARA • JAWA',
+    bgTint: 0xfff4d6,
+    ambientTint: 0xc98a28,
+    ambientAlpha: 0.07,
+    crateOuter: 0x8a5a20,
+    crateBorder: 0x57360f,
+    crateInner: 0xd19c58,
+    crateTrim: 0xc98a28,
+    accentHex: '#9C6812',
+    accentNum: 0x9c6812,
+    headerBg: 0xfffbf0
+  },
+  kalimantan: {
+    kitchenLabel: 'DAPUR BORNEO • KALIMANTAN',
+    bgTint: 0xeaf7ef,
+    ambientTint: 0x175743,
+    ambientAlpha: 0.08,
+    crateOuter: 0x1e4d3b,
+    crateBorder: 0x102e22,
+    crateInner: 0x5c8c75,
+    crateTrim: 0xd99b38,
+    accentHex: '#175743',
+    accentNum: 0x175743,
+    headerBg: 0xf4fbf7
+  },
+  sulawesi: {
+    kitchenLabel: 'DAPUR MARITIM • SULAWESI',
+    bgTint: 0xebf4fc,
+    ambientTint: 0x123b5d,
+    ambientAlpha: 0.07,
+    crateOuter: 0x163d5c,
+    crateBorder: 0x0b2338,
+    crateInner: 0x5a84a6,
+    crateTrim: 0xd9a441,
+    accentHex: '#123B5D',
+    accentNum: 0x123b5d,
+    headerBg: 0xf5f9fd
+  },
+  'east-indonesia': {
+    kitchenLabel: 'DAPUR TIMUR • NTT • MALUKU • PAPUA',
+    bgTint: 0xfbeee6,
+    ambientTint: 0x7a2e58,
+    ambientAlpha: 0.08,
+    crateOuter: 0x5c2747,
+    crateBorder: 0x38132a,
+    crateInner: 0x996180,
+    crateTrim: 0xe09f3e,
+    accentHex: '#7A2E58',
+    accentNum: 0x7a2e58,
+    headerBg: 0xfdf7fa
+  }
+};
+
+function lerpHexColor(fromHex: number, toHex: number, t: number): number {
+  const c = Phaser.Math.Clamp(t, 0, 1);
+  const r1 = (fromHex >> 16) & 0xff;
+  const g1 = (fromHex >> 8) & 0xff;
+  const b1 = fromHex & 0xff;
+  const r2 = (toHex >> 16) & 0xff;
+  const g2 = (toHex >> 8) & 0xff;
+  const b2 = toHex & 0xff;
+  const r = Math.round(r1 + (r2 - r1) * c);
+  const g = Math.round(g1 + (g2 - g1) * c);
+  const b = Math.round(b1 + (b2 - b1) * c);
+  return (r << 16) | (g << 8) | b;
+}
 
 interface PourSpec {
   kind: 'powder' | 'liquid' | 'drizzle' | 'egg' | 'crystals' | 'kernels' | 'chunks';
@@ -165,6 +261,35 @@ export class KitchenScene extends Phaser.Scene {
   private swipeAccum = 0;
   private finishHero?: Phaser.GameObjects.Image;
 
+  // Regional Kitchen Mechanics Layer (slice, knead, drizzle, bake, steep)
+  private mechanicLayer!: Phaser.GameObjects.Container;
+  private sliceCount = 0;
+  private sliceLogGfx?: Phaser.GameObjects.Graphics;
+  private sliceGuideLine?: Phaser.GameObjects.Graphics;
+  private sliceGuideX = -46;
+  private sliceGuideDir = 1;
+  private sliceStackLayer?: Phaser.GameObjects.Container;
+  private sliceSwipeStartY: number | null = null;
+
+  private kneadStrokes = 0;
+  private doughContainer?: Phaser.GameObjects.Container;
+  private doughGfx?: Phaser.GameObjects.Graphics;
+  private lastKneadDir: -1 | 1 | 0 = 0;
+
+  private drizzleGfx?: Phaser.GameObjects.Graphics;
+  private drizzleLastPt: { x: number; y: number } | null = null;
+  private drizzleDist = 0;
+  private drizzleStrokes = 0;
+
+  private bakeCookies: Array<{ body: Phaser.GameObjects.Arc; edge: Phaser.GameObjects.Arc; cx: number; cy: number }> = [];
+  private bakeProgressFloat = 0;
+  private bakeRotations = 0;
+
+  private steepBubbles: Array<{ node: Phaser.GameObjects.Container; vx: number; vy: number; life: number }> = [];
+  private steepSpawnTimer = 0;
+  private steepPops = 0;
+  private lastStageMilestone = 0;
+
   // Particle emitters
   private spiceEmitter!: Phaser.GameObjects.Particles.ParticleEmitter;
   private steamEmitter!: Phaser.GameObjects.Particles.ParticleEmitter;
@@ -281,10 +406,17 @@ export class KitchenScene extends Phaser.Scene {
   }
 
   private drawWorkbenchPanels(width: number, height: number, isNarrow: boolean): void {
-    // Full-bleed illustrated Warung Sulawesi kitchen countertop backdrop
+    const island = store.getIsland();
+    const theme = REGIONAL_KITCHEN_THEMES[island.id] || REGIONAL_KITCHEN_THEMES.sulawesi;
+
+    // Full-bleed illustrated kitchen backdrop with subtle regional lighting nuance
     const bgImg = this.add.image(width / 2, height / 2, 'kitchen-bg').setDepth(0);
     const coverScale = Math.max(width / (bgImg.width || 1280), height / (bgImg.height || 720));
     bgImg.setScale(coverScale);
+    bgImg.setTint(theme.bgTint);
+
+    // Subtle regional atmospheric warmth wash so every island's dapur has its own distinct mood
+    this.add.rectangle(width / 2, height / 2, width, height, theme.ambientTint, theme.ambientAlpha).setDepth(1);
 
     const g = this.add.graphics().setDepth(2);
     if (!isNarrow) {
@@ -298,43 +430,44 @@ export class KitchenScene extends Phaser.Scene {
       const bubbleW = leftW - 114;
       g.fillStyle(0x2a1a0e, 0.14);
       g.fillRoundedRect(bubbleX + 3, 62, bubbleW, 92, 16);
-      g.fillStyle(0xfffdf7, 0.97);
-      g.lineStyle(2, 0x123b5d, 1);
+      g.fillStyle(theme.headerBg, 0.97);
+      g.lineStyle(2, theme.accentNum, 1);
       g.fillRoundedRect(bubbleX, 58, bubbleW, 92, 16);
       g.strokeRoundedRect(bubbleX, 58, bubbleW, 92, 16);
       // Bubble pointer tail toward Chef
       g.fillTriangle(bubbleX + 2, 98, bubbleX - 12, 108, bubbleX + 2, 118);
 
-      const chefHostName = store.getIsland().hostName;
+      const chefHostName = island.hostName;
       this.add
-        .text(bubbleX + 14, 68, `CHEF ${chefHostName.toUpperCase()} • ${this.dish.name.toUpperCase()}`, {
+        .text(bubbleX + 14, 67, `${theme.kitchenLabel} • CHEF ${chefHostName.toUpperCase()}`, {
           fontFamily: 'Montserrat, sans-serif',
-          fontSize: '10px',
+          fontSize: '9.5px',
           fontStyle: 'bold',
-          color: '#123B5D'
+          color: theme.accentHex
         })
+        .setResolution(2)
         .setDepth(5);
 
       this.chefDialogTxt = this.add
-        .text(bubbleX + 14, 86, `Hi, I’m ${chefHostName}! Welcome to the ${store.getIsland().name} Kitchen!`, {
+        .text(bubbleX + 14, 85, `Hi, I’m ${chefHostName}! Welcome to the ${island.name} Kitchen!`, {
           fontFamily: 'Montserrat, sans-serif',
-          fontSize: '11.8px',
+          fontSize: '11.6px',
           fontStyle: 'bold',
-          color: '#4B2E1E',
+          color: '#3B2518',
           wordWrap: { width: bubbleW - 26 }
         })
         .setResolution(2)
         .setDepth(5);
 
-      this.chefSprite = this.add.image(leftX + 54, 104, `${store.getIsland().avatarKeyPrefix}-chef-guide`).setDepth(4);
+      this.chefSprite = this.add.image(leftX + 54, 104, `${island.avatarKeyPrefix}-chef-guide`).setDepth(4);
       this.chefSprite.setScale(106 / (this.chefSprite.height || 240));
       this.lastChefMood = 'chef-guide';
 
       // Crisp Character Nameplate Pill under Chef Avatar
       const tagW = Math.max(66, chefHostName.length * 7.4 + 22);
       const tagBg = this.add.graphics().setDepth(6);
-      tagBg.fillStyle(0x123b5d, 0.96);
-      tagBg.lineStyle(1.5, 0xd9a441, 1);
+      tagBg.fillStyle(theme.accentNum, 0.96);
+      tagBg.lineStyle(1.5, theme.crateTrim, 1);
       tagBg.fillRoundedRect(leftX + 54 - tagW / 2, 146, tagW, 19, 9.5);
       tagBg.strokeRoundedRect(leftX + 54 - tagW / 2, 146, tagW, 19, 9.5);
       this.add
@@ -369,35 +502,40 @@ export class KitchenScene extends Phaser.Scene {
         const nextMood: Mood = moods[(curIdx + 1) % moods.length];
         const tips: Record<Mood, string> = {
           'chef-happy': `Keep it up! You’re on track for a 3-star ${this.dish.name}!`,
-          'chef-cook': `Cook with heart to bring out those authentic ${store.getIsland().name} spices!`,
+          'chef-cook': `Cook with heart to bring out those authentic ${island.name} spices!`,
           'chef-guide': `Follow the step bar on the top right to finish ${this.dish.name}.`,
           'chef-oops': 'Careful not to overcook or spill—timing is everything!'
         };
         this.setChefReaction(nextMood, tips[nextMood]);
       });
 
-      // Left Countertop: 3D Teakwood Compartmented Spice Tray ("Kotak Bumbu Kayu")
+      // Left Countertop: Regional Woodwork Compartmented Spice Tray ("Kotak Bumbu Daerah")
       g.fillStyle(0x2a180d, 0.22);
       g.fillRoundedRect(leftX + 4, crateTop + 6, leftW, crateH, 18);
-      g.fillStyle(0x8b5228, 1);
-      g.lineStyle(2.5, 0x593116, 1);
+      g.fillStyle(theme.crateOuter, 1);
+      g.lineStyle(2.5, theme.crateBorder, 1);
       g.fillRoundedRect(leftX, crateTop, leftW, crateH, 18);
       g.strokeRoundedRect(leftX, crateTop, leftW, crateH, 18);
+      // Subtle gold accent hairline along top lip of spice box
+      g.lineStyle(1.5, theme.crateTrim, 0.75);
+      g.lineBetween(leftX + 18, crateTop + 3, leftX + leftW - 18, crateTop + 3);
       // Inner recessed wooden tray floor
-      g.fillStyle(0xc58d58, 0.92);
-      g.lineStyle(1.5, 0x6b3d1b, 1);
+      g.fillStyle(theme.crateInner, 0.92);
+      g.lineStyle(1.5, theme.crateBorder, 1);
       g.fillRoundedRect(leftX + 10, crateTop + 10, leftW - 20, crateH - 42, 12);
       g.strokeRoundedRect(leftX + 10, crateTop + 10, leftW - 20, crateH - 42, 12);
 
-      // Right Countertop: Clean frosted header banner (leaving stone cooking mat open!)
+      // Right Countertop: Clean frosted header banner with regional accent strip
       const rx = width * 0.475;
       const rw = width * 0.505;
       g.fillStyle(0x2a180d, 0.14);
       g.fillRoundedRect(rx + 2, 60, rw, 108, 16);
-      g.fillStyle(0xfffaf0, 0.92);
-      g.lineStyle(2, 0xc89b6e, 1);
+      g.fillStyle(theme.headerBg, 0.94);
+      g.lineStyle(2, theme.crateTrim, 1);
       g.fillRoundedRect(rx, 56, rw, 108, 16);
       g.strokeRoundedRect(rx, 56, rw, 108, 16);
+      g.fillStyle(theme.accentNum, 0.92);
+      g.fillRoundedRect(rx + 14, 56, rw - 28, 4, 2);
     } else {
       g.fillStyle(0xfffaf0, 0.92);
       g.lineStyle(2, 0xc89b6e, 1);
@@ -645,6 +783,7 @@ export class KitchenScene extends Phaser.Scene {
     this.vesselGfx = this.add.graphics();
     this.vesselSprite = this.add.image(0, 4, 'eq-wok').setVisible(false);
     this.liquidGfx = this.add.graphics();
+    this.mechanicLayer = this.add.container(0, 0);
     this.moldGroup = this.add.container(0, 0).setVisible(false);
     this.garnishGroup = this.add.container(0, 0).setVisible(false);
     this.poundReticle = this.add.circle(-32, -8, 17, 0xf7c957, 0.14).setStrokeStyle(2.5, 0xd98e04, 0.92).setVisible(false);
@@ -689,6 +828,7 @@ export class KitchenScene extends Phaser.Scene {
       this.swirlGfx,
       this.flamesLayer,
       this.contentsLayer,
+      this.mechanicLayer,
       this.pourStreamGfx,
       this.dropMagnetRing,
       this.swirlGuideRing,
@@ -1556,6 +1696,28 @@ export class KitchenScene extends Phaser.Scene {
     this.swirlGfx.clear();
     this.pourStreamGfx.clear();
     this.pourPlatingImg = undefined;
+    this.contentsLayer.setVisible(true);
+    this.mechanicLayer.removeAll(true);
+    this.sliceCount = 0;
+    this.sliceLogGfx = undefined;
+    this.sliceGuideLine = undefined;
+    this.sliceStackLayer = undefined;
+    this.sliceSwipeStartY = null;
+    this.kneadStrokes = 0;
+    this.doughContainer = undefined;
+    this.doughGfx = undefined;
+    this.lastKneadDir = 0;
+    this.drizzleGfx = undefined;
+    this.drizzleLastPt = null;
+    this.drizzleDist = 0;
+    this.drizzleStrokes = 0;
+    this.bakeCookies = [];
+    this.bakeProgressFloat = 0;
+    this.bakeRotations = 0;
+    this.steepBubbles = [];
+    this.steepSpawnTimer = 0;
+    this.steepPops = 0;
+    this.lastStageMilestone = 0;
     this.steamEmitter.stop();
     this.bubbleEmitter.stop();
 
@@ -1564,7 +1726,8 @@ export class KitchenScene extends Phaser.Scene {
       this.pantryTiles.forEach((t) => t.container.setVisible(true));
       this.phaseTitleText.setText('Gather Authentic Ingredients');
       this.phaseSubText.setText('Step 1: Drag or tap spices into the bowl — you can move the vessel on the mat too!');
-      this.drawVessel(this.dish.step2.vessel, 0xeadac0, false);
+      const gatherVessel = this.dish.step2.vessel === 'board' ? 'bowl' : this.dish.step2.vessel;
+      this.drawVessel(gatherVessel, 0xeadac0, false);
       this.toolContainer.setVisible(false);
       this.flamesLayer.setVisible(false);
       this.flameHalo.setVisible(false);
@@ -1615,7 +1778,45 @@ export class KitchenScene extends Phaser.Scene {
         this.rhythmScale = 1.75;
         this.poundReticle.setPosition(-32, -8).setScale(1).setVisible(true);
         this.tweens.add({ targets: this.poundReticle, scale: { from: 0.9, to: 1.18 }, duration: 540, yoyo: true, repeat: -1 });
-        this.setChefReaction('chef-cook', 'Aim at the glowing target & pound smoothly when the ring hits green!');
+        this.setChefReaction(
+          'chef-cook',
+          cfg.vessel === 'stone'
+            ? 'Flatten the hot roasted corn on the volcanic Batu Titi stone when the ring hits green!'
+            : 'Aim at the glowing target & pound smoothly when the ring hits green!'
+        );
+      } else if (cfg.mode === 'slice') {
+        this.initSliceBoard(cfg);
+        this.setChefReaction('chef-cook', `Swipe DOWN or tap briskly to slice crisp paper-thin ${this.dish.name} wafers!`);
+      } else if (cfg.mode === 'knead') {
+        this.initKneadBoard(cfg);
+        this.setChefReaction('chef-cook', `Drag LEFT ↔ RIGHT (or tap) to knead & shape smooth ${this.dish.name} dough!`);
+      } else if (cfg.mode === 'drizzle') {
+        this.initDrizzleWok(cfg);
+        const activeHeat = this.getActiveHeatTarget(cfg);
+        this.setChefReaction(
+          cfg.flames && !this.stoveOn ? 'chef-guide' : 'chef-cook',
+          cfg.flames && !this.stoveOn
+            ? `Ignite the burner, dial to ${activeHeat.targetLabel}, then weave golden lacy threads across the hot oil!`
+            : `Trace loops across the wok to weave crispy golden ${this.dish.name} threads!`
+        );
+      } else if (cfg.mode === 'bake') {
+        this.initBakeTray(cfg);
+        const activeHeat = this.getActiveHeatTarget(cfg);
+        this.setChefReaction(
+          cfg.flames && !this.stoveOn ? 'chef-guide' : 'chef-cook',
+          cfg.flames && !this.stoveOn
+            ? `Turn ON the oven heat, set to ${activeHeat.targetLabel}, and watch the cookies rise & turn golden!`
+            : `Hold ${activeHeat.targetLabel} and tap the tray to rotate for an even golden bake!`
+        );
+      } else if (cfg.mode === 'steep') {
+        this.initSteepPot(cfg);
+        const activeHeat = this.getActiveHeatTarget(cfg);
+        this.setChefReaction(
+          cfg.flames && !this.stoveOn ? 'chef-guide' : 'chef-cook',
+          cfg.flames && !this.stoveOn
+            ? `Ignite the burner to ${activeHeat.targetLabel}, then pop the rising herbal aroma bubbles!`
+            : `Keep gentle ${activeHeat.targetLabel} and pop the glowing aroma bubbles to infuse ${this.dish.name}!`
+        );
       } else if (cfg.mode === 'stir') {
         const activeHeat = this.getActiveHeatTarget(cfg);
         this.swirlGuideRing.setVisible(!cfg.flames || this.stoveOn);
@@ -1832,7 +2033,57 @@ export class KitchenScene extends Phaser.Scene {
       g.fillEllipse(0, 62, 198, 36);
     }
 
-    if (vessel === 'cobek' || vessel === 'mortar') {
+    if (vessel === 'board') {
+      // Butcher-block wooden cutting & dough-kneading board
+      this.vesselSprite.setVisible(false);
+      g.fillStyle(0x5c3618, 1);
+      g.fillRoundedRect(-114, -36, 228, 100, 18);
+      g.fillStyle(0xc9965c, 1);
+      g.lineStyle(2.5, 0x7a4a21, 1);
+      g.fillRoundedRect(-114, -44, 228, 98, 18);
+      g.strokeRoundedRect(-114, -44, 228, 98, 18);
+      // Wood plank grain stripes
+      g.lineStyle(1.2, 0xa8753e, 0.45);
+      for (let y = -28; y <= 38; y += 14) {
+        g.lineBetween(-102, y, 86, y);
+      }
+      // Thumb handle cutout on right edge
+      g.fillStyle(0x6e431f, 0.9);
+      g.fillCircle(96, 5, 9);
+      g.lineStyle(1.5, 0xead4b2, 0.5);
+      g.strokeCircle(96, 5, 9);
+    } else if (vessel === 'stone') {
+      // Authentic Flores volcanic Batu Titi flat pounding anvil stone
+      this.vesselSprite.setVisible(false);
+      g.fillStyle(0x2e2a28, 1);
+      g.fillEllipse(0, 14, 232, 108);
+      g.fillStyle(0x524b47, 1);
+      g.lineStyle(3, 0x2c2725, 1);
+      g.fillEllipse(0, 4, 226, 98);
+      g.strokeEllipse(0, 4, 226, 98);
+      // Flat top anvil surface with subtle volcanic grain speckles
+      g.fillStyle(0x6b635e, 0.9);
+      g.fillEllipse(0, 0, 194, 76);
+      g.fillStyle(0x3d3734, 0.45);
+      [-56, -24, 18, 52, -38, 34].forEach((sx, idx) => {
+        g.fillCircle(sx, (idx % 2 === 0 ? -14 : 16), 2.5 + (idx % 3));
+      });
+    } else if (vessel === 'oven') {
+      // Artisan dark-steel baking sheet lined with warm parchment paper
+      this.vesselSprite.setVisible(false);
+      const oy = flames ? -8 : 2;
+      g.fillStyle(0x3a4046, 1);
+      g.lineStyle(3, 0x22272b, 1);
+      g.fillRoundedRect(-108, oy - 42, 216, 104, 14);
+      g.strokeRoundedRect(-108, oy - 42, 216, 104, 14);
+      g.fillStyle(0x555e66, 1);
+      g.fillRoundedRect(-104, oy - 38, 208, 96, 10);
+      // Warm cream baking parchment sheet
+      g.fillStyle(0xf9f0dc, 0.96);
+      g.lineStyle(1.5, 0xd9c5a0, 1);
+      g.fillRoundedRect(-94, oy - 30, 188, 80, 6);
+      g.strokeRoundedRect(-94, oy - 30, 188, 80, 6);
+    } else if (vessel === 'cobek' || vessel === 'mortar') {
       this.vesselSprite.setTexture('eq-cobek').setVisible(true).setPosition(0, 6);
       this.vesselSprite.setScale(268 / (this.vesselSprite.width || 414));
       // Only show crushed bumbu paste tint once pounding starts (Phase 2+), keep dry stone crisp in Phase 1!
@@ -1846,7 +2097,9 @@ export class KitchenScene extends Phaser.Scene {
       this.vesselSprite.setTexture('eq-wok').setVisible(true).setPosition(0, flames ? -4 : 6);
       this.vesselSprite.setScale(244 / (this.vesselSprite.width || 433));
       const ly = flames ? -12 : -2;
-      liq.fillStyle(fillColor, this.cookStep === 1 ? 0.25 : 0.88);
+      const activeCfg = this.getActivePhaseCfg();
+      const baseColor = activeCfg?.startFillColor ?? fillColor;
+      liq.fillStyle(baseColor, this.cookStep === 1 ? 0.25 : 0.88);
       liq.fillEllipse(0, ly, 146, 52);
       liq.fillStyle(0xfffdf7, 0.22);
       liq.fillEllipse(-24, ly - 10, 52, 12);
@@ -1873,7 +2126,9 @@ export class KitchenScene extends Phaser.Scene {
       g.fillStyle(0x3a2a1e, 0.92);
       g.fillEllipse(0, py - 22, 148, 44);
       if (this.cookStep >= 2 || flames) {
-        liq.fillStyle(fillColor, 0.9);
+        const activeCfg = this.getActivePhaseCfg();
+        const baseColor = activeCfg?.startFillColor ?? fillColor;
+        liq.fillStyle(baseColor, 0.9);
         liq.fillEllipse(0, py - 20, 142, 40);
         liq.fillStyle(0xfffdf7, 0.24);
         liq.fillEllipse(-22, py - 28, 48, 10);
@@ -1970,7 +2225,46 @@ export class KitchenScene extends Phaser.Scene {
   private drawTool(tool: CookingPhaseDef['tool']): void {
     this.toolContainer.removeAll(true);
     const g = this.add.graphics();
-    if (tool === 'pestle') {
+    if (tool === 'knife') {
+      // Gleaming stainless-steel chef slicing knife with wooden grip
+      g.fillStyle(0x5c3416, 1);
+      g.fillRoundedRect(-6, -46, 12, 24, 5);
+      g.fillStyle(0xd9a441, 1);
+      g.fillCircle(0, -39, 2);
+      g.fillCircle(0, -29, 2);
+      g.fillStyle(0xd8e0e6, 1);
+      g.lineStyle(1.8, 0x6b7780, 1);
+      g.beginPath();
+      g.moveTo(-4, -22);
+      g.lineTo(10, -22);
+      g.lineTo(8, 22);
+      g.lineTo(-7, 14);
+      g.closePath();
+      g.fillPath();
+      g.strokePath();
+      g.lineStyle(1.5, 0xffffff, 0.85);
+      g.lineBetween(-4, -16, -5, 11);
+    } else if (tool === 'pin') {
+      // Hardwood rolling pin for dough kneading & shaping
+      g.fillStyle(0x7a4b22, 1);
+      g.fillRoundedRect(-44, -6, 88, 12, 6);
+      g.fillStyle(0xd6a66c, 1);
+      g.lineStyle(2, 0x855325, 1);
+      g.fillRoundedRect(-28, -11, 56, 22, 8);
+      g.strokeRoundedRect(-28, -11, 56, 22, 8);
+      g.fillStyle(0xf2d3a2, 0.6);
+      g.fillRoundedRect(-22, -7, 44, 6, 3);
+    } else if (tool === 'sieve') {
+      // Traditional perforated coconut-shell ladle (tempurung kelapa) for lacy Kue Rambut drizzle
+      g.fillStyle(0x7a4a21, 1);
+      g.fillRoundedRect(-3.5, -48, 7, 36, 3);
+      g.fillStyle(0x6e3f1c, 1);
+      g.lineStyle(2, 0x3b1f0b, 1);
+      g.fillEllipse(0, -4, 34, 24);
+      g.strokeEllipse(0, -4, 34, 24);
+      g.fillStyle(0xf7c957, 0.9);
+      [-8, 0, 8].forEach((hx) => g.fillCircle(hx, 3, 2.2));
+    } else if (tool === 'pestle') {
       // Shaded volcanic stone ulekan with curved grip & specular edge
       g.fillStyle(0x494038, 1);
       g.fillRoundedRect(-9, -34, 18, 58, 9);
@@ -2100,6 +2394,25 @@ export class KitchenScene extends Phaser.Scene {
       this.isMovingVessel = true;
       this.vesselMovedDist = 0;
       this.vesselDragStart = { x: ptr.x - this.workbenchCenter.x, y: ptr.y - this.workbenchCenter.y };
+    } else if (cfg.mode === 'slice') {
+      this.sliceSwipeStartY = ptr.y;
+      this.executeSliceChop();
+    } else if (cfg.mode === 'knead') {
+      this.lastSwipeX = ptr.x;
+      this.swipeAccum = 0;
+      this.executeKneadStroke(this.lastKneadDir === 1 ? -1 : 1);
+    } else if (cfg.mode === 'drizzle') {
+      this.isDraggingArena = true;
+      const lx = Phaser.Math.Clamp(ptr.x - this.workbenchCenter.x, -64, 64);
+      const ly = Phaser.Math.Clamp(ptr.y - this.workbenchCenter.y, -32, 16);
+      this.drizzleLastPt = { x: lx, y: ly };
+      this.advanceDrizzle(lx, ly, true);
+    } else if (cfg.mode === 'bake') {
+      this.rotateBakeTray();
+    } else if (cfg.mode === 'steep') {
+      if (!this.tryPopSteepBubbleAt(ptr.x, ptr.y)) {
+        this.popNextSteepBubble();
+      }
     } else if (cfg.mode === 'stir') {
       this.isDraggingArena = true;
       this.lastPointerAngle = Math.atan2(ptr.y - this.workbenchCenter.y, ptr.x - this.workbenchCenter.x);
@@ -2166,7 +2479,37 @@ export class KitchenScene extends Phaser.Scene {
     const cfg = this.getActivePhaseCfg();
     if (!cfg) return;
 
-    if (cfg.mode === 'stir' && this.isDraggingArena && this.lastPointerAngle !== null) {
+    if (cfg.mode === 'slice' && ptr.isDown && this.sliceSwipeStartY !== null) {
+      if (Math.abs(ptr.y - this.sliceSwipeStartY) >= 48) {
+        this.sliceSwipeStartY = ptr.y;
+        this.executeSliceChop();
+      }
+      return;
+    } else if (cfg.mode === 'knead' && ptr.isDown) {
+      if (this.lastSwipeX === null) this.lastSwipeX = ptr.x;
+      const dx = ptr.x - this.lastSwipeX;
+      this.lastSwipeX = ptr.x;
+      this.toolContainer.setPosition(Phaser.Math.Clamp(ptr.x - this.workbenchCenter.x, -56, 56), -22);
+      if (Math.abs(dx) >= 18) {
+        const dir: -1 | 1 = dx > 0 ? 1 : -1;
+        if (dir !== this.lastKneadDir) {
+          this.executeKneadStroke(dir);
+          this.swipeAccum = 0;
+          return;
+        }
+      }
+      this.swipeAccum += Math.abs(dx);
+      if (this.swipeAccum >= 52) {
+        this.swipeAccum = 0;
+        this.executeKneadStroke(dx >= 0 ? 1 : -1);
+      }
+      return;
+    } else if (cfg.mode === 'drizzle' && this.isDraggingArena && ptr.isDown) {
+      const lx = Phaser.Math.Clamp(ptr.x - this.workbenchCenter.x, -62, 62);
+      const ly = Phaser.Math.Clamp(ptr.y - this.workbenchCenter.y, -28, 12);
+      this.advanceDrizzle(lx, ly, false);
+      return;
+    } else if (cfg.mode === 'stir' && this.isDraggingArena && this.lastPointerAngle !== null) {
       const ang = Math.atan2(ptr.y - this.workbenchCenter.y, ptr.x - this.workbenchCenter.x);
       let diff = ang - this.lastPointerAngle;
       while (diff > Math.PI) diff -= Math.PI * 2;
@@ -2250,6 +2593,8 @@ export class KitchenScene extends Phaser.Scene {
     this.isDraggingArena = false;
     this.lastPointerAngle = null;
     this.lastSwipeX = null;
+    this.sliceSwipeStartY = null;
+    this.drizzleLastPt = null;
     if (this.isHoldingPour) {
       this.releasePour();
     }
@@ -2342,6 +2687,13 @@ export class KitchenScene extends Phaser.Scene {
       return;
     }
     if (cfg.mode === 'pound') this.executePoundHit();
+    else if (cfg.mode === 'slice') this.executeSliceChop();
+    else if (cfg.mode === 'knead') this.executeKneadStroke(this.lastKneadDir === 1 ? -1 : 1);
+    else if (cfg.mode === 'drizzle') {
+      const a = this.drizzleStrokes * 1.15;
+      this.advanceDrizzle(Math.cos(a) * 42, -10 + Math.sin(a * 2) * 14, true);
+    } else if (cfg.mode === 'bake') this.rotateBakeTray();
+    else if (cfg.mode === 'steep') this.popNextSteepBubble();
     else if (cfg.mode === 'stir') this.advanceStir(6);
     else if (cfg.vessel === 'plate' || cfg.vessel === 'mug') {
       if (this.pourCompletedStage) this.placeNextGarnish();
@@ -2371,7 +2723,7 @@ export class KitchenScene extends Phaser.Scene {
   }
 
   private executePoundHit(): void {
-    const cfg = this.dish.step2;
+    const cfg = this.getActivePhaseCfg() || this.dish.step2;
     const diff = Math.abs(this.rhythmScale - 1.0);
     const isPerfect = diff <= 0.28;
     if (isPerfect) {
@@ -2436,8 +2788,14 @@ export class KitchenScene extends Phaser.Scene {
       });
     });
 
-    // Gradually expand rich ground spice paste pool in the cobek/mortar
-    if (crushRatio > 0.12) {
+    // Gradually expand rich ground spice paste pool in the cobek/mortar — or flattened golden corn flakes on Batu Titi stone!
+    if (cfg.vessel === 'stone') {
+      const flake = this.add.ellipse(tx + (Math.random() - 0.5) * 18, (Math.random() - 0.5) * 16, 15, 9, isPerfect ? 0xf7c957 : 0xe3b23c);
+      flake.setStrokeStyle(1, 0x8c5b1a, 0.85);
+      flake.setRotation((Math.random() - 0.5) * 0.9);
+      this.mechanicLayer.add(flake);
+      this.tweens.add({ targets: flake, scaleX: { from: 0.4, to: 1.1 }, scaleY: { from: 1.5, to: 0.72 }, duration: 180, ease: 'Back.easeOut' });
+    } else if (crushRatio > 0.12) {
       const pasteW = 48 + crushRatio * 84;
       const pasteH = 20 + crushRatio * 28;
       this.liquidGfx.fillStyle(cfg.fillColor, 0.25 + crushRatio * 0.52);
@@ -2547,6 +2905,11 @@ export class KitchenScene extends Phaser.Scene {
     this.phaseProgress = Math.min(100, this.phaseProgress + inc);
     const newBucket = Math.floor(this.phaseProgress / 25);
     if (this.phaseProgress >= 18) this.swirlGuideRing.setVisible(false);
+
+    // Smooth real-time culinary color transformation (e.g., Rendang white santan -> golden kalio -> dark caramelized dedak!)
+    if (cfg.startFillColor != null) {
+      this.updateLiveLiquidColor(cfg);
+    }
 
     // Non-heated Kacang batter toss builds visible crispy golden glaze in bowl
     if (!cfg.flames && cfg.vessel === 'bowl') {
@@ -3112,6 +3475,516 @@ export class KitchenScene extends Phaser.Scene {
     }
   }
 
+  private updateLiveLiquidColor(cfg: CookingPhaseDef): void {
+    const startCol = cfg.startFillColor ?? cfg.fillColor;
+    const ratio = Phaser.Math.Clamp(this.phaseProgress / 100, 0, 1);
+    const curCol = lerpHexColor(startCol, cfg.fillColor, ratio);
+    this.liquidGfx.clear();
+    if (cfg.vessel === 'pot') {
+      const py = cfg.flames ? -6 : 4;
+      this.liquidGfx.fillStyle(curCol, 0.92);
+      this.liquidGfx.fillEllipse(0, py - 20, 142, 40);
+      this.liquidGfx.fillStyle(0xfffdf7, 0.24);
+      this.liquidGfx.fillEllipse(-22, py - 28, 48, 10);
+    } else if (cfg.vessel === 'wok') {
+      const ly = cfg.flames ? -12 : -2;
+      this.liquidGfx.fillStyle(curCol, 0.9);
+      this.liquidGfx.fillEllipse(0, ly, 146, 52);
+      this.liquidGfx.fillStyle(0xfffdf7, 0.22);
+      this.liquidGfx.fillEllipse(-24, ly - 10, 52, 12);
+    }
+
+    if (cfg.stageCallouts) {
+      const milestone = this.phaseProgress >= 85 ? 2 : this.phaseProgress >= 48 ? 1 : 0;
+      if (milestone > this.lastStageMilestone) {
+        this.lastStageMilestone = milestone;
+        const msg = cfg.stageCallouts[milestone];
+        this.spawnCallout(msg, this.workbenchCenter.x, this.workbenchCenter.y - 84, '#0F3D2E');
+        this.toastText.setText(msg);
+        this.toastText.setColor('#0F3D2E');
+      }
+    }
+  }
+
+  // ── MECHANIC 1: PRECISION SLICING (Keripik Pisang, Keripik Keladi) ──
+  private initSliceBoard(cfg: CookingPhaseDef): void {
+    this.mechanicLayer.removeAll(true);
+    this.contentsLayer.setVisible(false);
+    this.sliceCount = 0;
+    this.sliceGuideX = -46;
+    this.sliceGuideDir = 1;
+
+    this.sliceLogGfx = this.add.graphics();
+    this.sliceStackLayer = this.add.container(58, 6);
+    this.sliceGuideLine = this.add.graphics();
+    this.mechanicLayer.add([this.sliceLogGfx, this.sliceStackLayer, this.sliceGuideLine]);
+    this.redrawSliceLog(cfg);
+
+    this.toolContainer.setPosition(-16, -42).setRotation(-0.18);
+    this.pourCueTxt
+      .setPosition(this.workbenchCenter.x, this.workbenchCenter.y + 84)
+      .setText('SWIPE DOWN or TAP to slice crisp wafer-thin chips (0/8)')
+      .setColor('#0F3D2E')
+      .setBackgroundColor('#E4F5EC')
+      .setVisible(true);
+  }
+
+  private redrawSliceLog(cfg: CookingPhaseDef): void {
+    if (!this.sliceLogGfx) return;
+    this.sliceLogGfx.clear();
+    const remainRatio = Math.max(0.12, 1 - this.sliceCount / 8);
+    const logW = Math.round(112 * remainRatio);
+    const isTaro = this.dish.id === 'keripikkeladi';
+    const outerCol = isTaro ? 0x8e6b8e : 0xe3b838;
+    const innerCol = isTaro ? 0xf2e4f2 : 0xfff3b8;
+    const edgeCol = isTaro ? 0x5c3e5e : 0xa37818;
+
+    this.sliceLogGfx.fillStyle(outerCol, 1);
+    this.sliceLogGfx.lineStyle(2.5, edgeCol, 1);
+    this.sliceLogGfx.fillRoundedRect(-82, -16, logW, 38, 16);
+    this.sliceLogGfx.strokeRoundedRect(-82, -16, logW, 38, 16);
+    // Cut cross-section face on the right end
+    this.sliceLogGfx.fillStyle(innerCol, 1);
+    this.sliceLogGfx.fillEllipse(-82 + logW - 4, 3, 18, 34);
+    this.sliceLogGfx.lineStyle(1.5, edgeCol, 0.85);
+    this.sliceLogGfx.strokeEllipse(-82 + logW - 4, 3, 18, 34);
+    if (isTaro) {
+      this.sliceLogGfx.fillStyle(0x7c4a82, 0.65);
+      [-5, 2, 8].forEach((dy, i) => this.sliceLogGfx!.fillCircle(-82 + logW - 4 + (i - 1) * 2, dy, 1.8));
+    } else {
+      this.sliceLogGfx.fillStyle(cfg.fillColor, 0.45);
+      this.sliceLogGfx.fillCircle(-82 + logW - 4, 3, 5);
+    }
+  }
+
+  private executeSliceChop(): void {
+    const cfg = this.getActivePhaseCfg();
+    if (!cfg || cfg.mode !== 'slice' || this.transitioning || this.dishFinished) return;
+
+    this.sliceCount = Math.min(8, this.sliceCount + 1);
+    this.combo++;
+    sfx.sliceChop(this.combo);
+
+    const cutX = -82 + Math.max(14, Math.round(112 * (1 - (this.sliceCount - 1) / 8)));
+    this.tweens.killTweensOf(this.toolContainer);
+    this.toolContainer.setPosition(cutX, -48).setRotation(-0.22);
+    this.tweens.add({
+      targets: this.toolContainer,
+      y: -8,
+      rotation: 0.14,
+      duration: 85,
+      yoyo: true,
+      ease: 'Cubic.easeIn'
+    });
+    this.tweens.add({ targets: this.vesselContainer, scaleY: 0.96, scaleX: 1.02, duration: 75, yoyo: true });
+
+    // Drop a freshly cut wafer into the neat side stack
+    if (this.sliceStackLayer) {
+      const isTaro = this.dish.id === 'keripikkeladi';
+      const chip = this.add.ellipse(
+        (this.sliceCount % 3 - 1) * 10,
+        14 - this.sliceCount * 3.5,
+        30,
+        16,
+        isTaro ? 0xf5e8f7 : 0xfff2a8
+      );
+      chip.setStrokeStyle(1.8, isTaro ? 0x7c4a82 : 0xc99624, 0.95);
+      chip.setScale(0.4);
+      this.sliceStackLayer.add(chip);
+      this.tweens.add({ targets: chip, scale: 1, duration: 180, ease: 'Back.easeOut' });
+    }
+
+    this.redrawSliceLog(cfg);
+    this.spiceEmitter.setParticleTint(cfg.particleColors);
+    this.spiceEmitter.explode(8, this.workbenchCenter.x + cutX, this.workbenchCenter.y);
+    this.addArcadeScore(130, this.sliceCount === 8 ? 'CRISP!' : '');
+
+    this.phaseProgress = Math.min(100, Math.round((this.sliceCount / 8) * 100));
+    this.updateProgressBar();
+    const word = cfg.callouts[(this.sliceCount - 1) % cfg.callouts.length];
+    this.spawnCallout(`${word} (${this.sliceCount}/8)`, this.workbenchCenter.x, this.workbenchCenter.y - 76, '#175743');
+    this.pourCueTxt.setText(
+      this.sliceCount < 8
+        ? `SWIPE DOWN or TAP to slice thin wafers (${this.sliceCount}/8)`
+        : `All 8 uniform ${this.dish.name} wafers sliced!`
+    );
+    this.setChefReaction(
+      this.sliceCount >= 8 ? 'chef-happy' : 'chef-cook',
+      this.sliceCount >= 8 ? 'Paper-thin and even! Ready for crispy frying!' : `Crisp chop! ${8 - this.sliceCount} more slices to go!`
+    );
+    this.renderDomHud(true);
+
+    if (this.sliceCount >= 8) {
+      this.contentsLayer.setVisible(true);
+      this.time.delayedCall(260, () => this.completeCurrentPhase());
+    }
+  }
+
+  // ── MECHANIC 2: DOUGH KNEAD & SHAPE (Kerupuk Tulang Ikan, Amplang, Sagu Cookies) ──
+  private initKneadBoard(cfg: CookingPhaseDef): void {
+    this.mechanicLayer.removeAll(true);
+    this.contentsLayer.setVisible(false);
+    this.kneadStrokes = 0;
+    this.lastKneadDir = 0;
+
+    this.doughContainer = this.add.container(0, 4);
+    this.doughGfx = this.add.graphics();
+    this.doughContainer.add(this.doughGfx);
+    this.mechanicLayer.add(this.doughContainer);
+    this.redrawDough(cfg);
+
+    this.toolContainer.setPosition(0, -34).setRotation(0);
+    this.pourCueTxt
+      .setPosition(this.workbenchCenter.x, this.workbenchCenter.y + 84)
+      .setText('DRAG LEFT ↔ RIGHT (or tap) to knead & shape dough (0/10)')
+      .setColor('#0F3D2E')
+      .setBackgroundColor('#E4F5EC')
+      .setVisible(true);
+  }
+
+  private redrawDough(cfg: CookingPhaseDef): void {
+    if (!this.doughGfx) return;
+    this.doughGfx.clear();
+    const t = this.kneadStrokes / 10;
+    // Dough transforms from lumpy mound into sleek rolled cylinder / smooth dough log
+    const w = 104 + t * 44;
+    const h = 64 - t * 18;
+    const doughCol = lerpHexColor(0xf7efe0, cfg.fillColor, 0.35 + t * 0.55);
+    this.doughGfx.fillStyle(doughCol, 1);
+    this.doughGfx.lineStyle(2.5, 0x9c7b52, 0.9);
+    this.doughGfx.fillRoundedRect(-w / 2, -h / 2, w, h, Math.min(28, h / 2));
+    this.doughGfx.strokeRoundedRect(-w / 2, -h / 2, w, h, Math.min(28, h / 2));
+    // Soft highlight & flour dusting
+    this.doughGfx.fillStyle(0xffffff, 0.35);
+    this.doughGfx.fillEllipse(-w * 0.14, -h * 0.2, w * 0.45, h * 0.26);
+    // Show nugget division marks near completion for Amplang / Sagu
+    if (t >= 0.7) {
+      this.doughGfx.lineStyle(2, 0x8c6840, 0.55);
+      [-w * 0.25, 0, w * 0.25].forEach((mx) => {
+        this.doughGfx!.lineBetween(mx, -h * 0.38, mx, h * 0.38);
+      });
+    }
+  }
+
+  private executeKneadStroke(dir: -1 | 1): void {
+    const cfg = this.getActivePhaseCfg();
+    if (!cfg || cfg.mode !== 'knead' || this.transitioning || this.dishFinished) return;
+
+    this.lastKneadDir = dir;
+    this.kneadStrokes = Math.min(10, this.kneadStrokes + 1);
+    sfx.doughKnead(dir > 0);
+
+    if (this.doughContainer) {
+      this.tweens.killTweensOf(this.doughContainer);
+      this.tweens.add({
+        targets: this.doughContainer,
+        scaleX: 1.2,
+        scaleY: 0.78,
+        x: dir * 10,
+        duration: 110,
+        yoyo: true,
+        ease: 'Sine.easeOut',
+        onComplete: () => this.doughContainer?.setPosition(0, 4).setScale(1)
+      });
+    }
+    this.tweens.killTweensOf(this.toolContainer);
+    this.tweens.add({
+      targets: this.toolContainer,
+      x: dir * 32,
+      y: -14,
+      duration: 115,
+      yoyo: true,
+      ease: 'Quad.easeOut'
+    });
+
+    this.redrawDough(cfg);
+    this.spiceEmitter.setParticleTint([0xfffdf7, ...cfg.particleColors]);
+    this.spiceEmitter.explode(7, this.workbenchCenter.x + dir * 20, this.workbenchCenter.y);
+    this.addArcadeScore(110);
+
+    this.phaseProgress = Math.min(100, Math.round((this.kneadStrokes / 10) * 100));
+    this.updateProgressBar();
+    if (this.kneadStrokes % 2 === 0 || this.kneadStrokes === 10) {
+      const word = cfg.callouts[Math.floor((this.kneadStrokes - 1) / 2) % cfg.callouts.length];
+      this.spawnCallout(word, this.workbenchCenter.x, this.workbenchCenter.y - 76, '#175743');
+    }
+    this.pourCueTxt.setText(
+      this.kneadStrokes < 10
+        ? `DRAG LEFT ↔ RIGHT (or tap) to knead smooth dough (${this.kneadStrokes}/10)`
+        : `Smooth, elastic ${this.dish.name} dough ready!`
+    );
+    this.setChefReaction(
+      this.kneadStrokes >= 10 ? 'chef-happy' : 'chef-cook',
+      this.kneadStrokes < 5
+        ? 'Keep kneading back and forth until the starch & flavors bind smoothly!'
+        : this.kneadStrokes < 10
+        ? 'Lovely elasticity! Almost shaped and ready!'
+        : 'Silky smooth dough — ready for the next cooking step!'
+    );
+    this.renderDomHud(true);
+
+    if (this.kneadStrokes >= 10) {
+      this.contentsLayer.setVisible(true);
+      this.time.delayedCall(260, () => this.completeCurrentPhase());
+    }
+  }
+
+  // ── MECHANIC 3: GOLDEN LACY THREAD DRIZZLE-WEAVE (Kue Rambut) ──
+  private initDrizzleWok(_cfg: CookingPhaseDef): void {
+    this.mechanicLayer.removeAll(true);
+    this.contentsLayer.setVisible(false);
+    this.drizzleGfx = this.add.graphics();
+    this.mechanicLayer.add(this.drizzleGfx);
+    this.drizzleLastPt = null;
+    this.drizzleDist = 0;
+    this.drizzleStrokes = 0;
+
+    this.pourCueTxt
+      .setPosition(this.workbenchCenter.x, this.workbenchCenter.y + 84)
+      .setText('Ignite oil, then DRAG LOOPS over the wok to weave golden threads!')
+      .setColor('#0F3D2E')
+      .setBackgroundColor('#E4F5EC')
+      .setVisible(true);
+  }
+
+  private advanceDrizzle(lx: number, ly: number, fromTap: boolean): void {
+    const cfg = this.getActivePhaseCfg();
+    if (!cfg || cfg.mode !== 'drizzle' || this.transitioning || this.dishFinished) return;
+
+    if (cfg.flames && !this.stoveOn) {
+      sfx.pickWrong();
+      this.setChefReaction('chef-oops', 'Heat the oil first! Click Turn ON on the stove panel!');
+      this.spawnCallout('TURN ON BURNER FIRST!', this.workbenchCenter.x, this.workbenchCenter.y - 78, '#B8522E');
+      return;
+    }
+
+    const activeHeat = this.getActiveHeatTarget(cfg);
+    const inZone = !cfg.flames || Math.abs(this.currentHeat - activeHeat.targetHeat) <= activeHeat.tol;
+    this.toolContainer.setPosition(lx, ly - 44).setRotation(Phaser.Math.Clamp(lx * 0.004, -0.25, 0.25));
+
+    if (this.drizzleGfx) {
+      const prev = this.drizzleLastPt || { x: lx - 14, y: ly };
+      const dist = Math.hypot(lx - prev.x, ly - prev.y);
+      if (fromTap || dist >= 6) {
+        const strandCol = inZone ? 0xf2b73b : 0xc97b28;
+        this.drizzleGfx.lineStyle(3.2, strandCol, 0.92);
+        this.drizzleGfx.beginPath();
+        this.drizzleGfx.moveTo(prev.x, prev.y);
+        this.drizzleGfx.lineTo(lx, ly);
+        this.drizzleGfx.strokePath();
+        // Fine inner caramel thread highlight
+        this.drizzleGfx.lineStyle(1.4, 0xffe69c, 0.78);
+        this.drizzleGfx.lineBetween(prev.x, prev.y - 1.5, lx, ly - 1.5);
+        this.drizzleLastPt = { x: lx, y: ly };
+        this.drizzleDist += fromTap ? 28 : dist;
+      }
+    }
+
+    if (this.drizzleDist >= 26) {
+      this.drizzleDist = 0;
+      this.drizzleStrokes++;
+      if (this.sizzleCooldown <= 0) {
+        sfx.sizzle(this.currentHeat);
+        this.sizzleCooldown = 120;
+      }
+      const inc = inZone ? 7 : 3;
+      this.phaseProgress = Math.min(100, this.phaseProgress + inc);
+      this.updateProgressBar();
+      this.spiceEmitter.setParticleTint(cfg.particleColors);
+      this.spiceEmitter.explode(inZone ? 6 : 3, this.workbenchCenter.x + lx, this.workbenchCenter.y + ly);
+      this.addArcadeScore(inZone ? 85 : 35);
+      if (this.drizzleStrokes % 3 === 0 || this.phaseProgress >= 100) {
+        const word = inZone ? cfg.callouts[this.drizzleStrokes % cfg.callouts.length] : 'ADJUST HEAT!';
+        this.spawnCallout(word, this.workbenchCenter.x, this.workbenchCenter.y - 78, inZone ? '#175743' : '#B8522E');
+      }
+      this.pourCueTxt.setText(`Weaving golden Kue Rambut lace... (${this.phaseProgress}%)`);
+      this.syncStoveDomState();
+      if (this.phaseProgress >= 100) {
+        this.contentsLayer.setVisible(true);
+        this.completeCurrentPhase();
+      }
+    }
+  }
+
+  // ── MECHANIC 4: ARTISAN OVEN BAKING (Sagu Cookies) ──
+  private initBakeTray(_cfg: CookingPhaseDef): void {
+    this.mechanicLayer.removeAll(true);
+    this.contentsLayer.setVisible(false);
+    this.bakeCookies = [];
+    this.bakeProgressFloat = this.phaseProgress;
+    this.bakeRotations = 0;
+
+    const oy = -8;
+    for (let r = 0; r < 2; r++) {
+      for (let c = 0; c < 3; c++) {
+        const cx = -56 + c * 56;
+        const cy = oy - 10 + r * 38;
+        const edge = this.add.circle(cx, cy, 17, 0xe8d9be, 1).setStrokeStyle(1.5, 0xcab38b, 0.9);
+        const body = this.add.circle(cx, cy, 13, 0xf7efe0, 1);
+        this.mechanicLayer.add([edge, body]);
+        this.bakeCookies.push({ body, edge, cx, cy });
+      }
+    }
+    this.toolContainer.setVisible(false);
+    this.pourCueTxt
+      .setPosition(this.workbenchCenter.x, this.workbenchCenter.y + 84)
+      .setText('Turn ON oven heat, hold Warm Bake zone & tap tray to rotate evenly!')
+      .setColor('#0F3D2E')
+      .setBackgroundColor('#E4F5EC')
+      .setVisible(true);
+  }
+
+  private updateBakeVisuals(): void {
+    const t = Phaser.Math.Clamp(this.phaseProgress / 100, 0, 1);
+    const edgeCol = lerpHexColor(0xe8d9be, 0xb8742a, t);
+    const bodyCol = lerpHexColor(0xf7efe0, 0xe5b869, t);
+    const scale = 1 + t * 0.2;
+    this.bakeCookies.forEach((ck) => {
+      ck.edge.setFillStyle(edgeCol, 1).setScale(scale);
+      ck.body.setFillStyle(bodyCol, 1).setScale(scale);
+    });
+  }
+
+  private rotateBakeTray(): void {
+    const cfg = this.getActivePhaseCfg();
+    if (!cfg || cfg.mode !== 'bake' || this.transitioning || this.dishFinished) return;
+    if (cfg.flames && !this.stoveOn) {
+      sfx.pickWrong();
+      this.setChefReaction('chef-oops', 'Oven heat is OFF! Click Turn ON first!');
+      this.spawnCallout('TURN ON OVEN FIRST!', this.workbenchCenter.x, this.workbenchCenter.y - 78, '#B8522E');
+      return;
+    }
+    const activeHeat = this.getActiveHeatTarget(cfg);
+    const inZone = Math.abs(this.currentHeat - activeHeat.targetHeat) <= activeHeat.tol;
+    this.bakeRotations++;
+    sfx.tabSwitch();
+    this.tweens.add({ targets: this.vesselContainer, angle: { from: -3.5, to: 3.5 }, duration: 110, yoyo: true });
+    const boost = inZone ? 14 : 5;
+    this.bakeProgressFloat = Math.min(100, this.bakeProgressFloat + boost);
+    this.phaseProgress = Math.round(this.bakeProgressFloat);
+    this.updateBakeVisuals();
+    this.updateProgressBar();
+    this.spiceEmitter.setParticleTint(cfg.particleColors);
+    this.spiceEmitter.explode(inZone ? 10 : 4, this.workbenchCenter.x, this.workbenchCenter.y - 8);
+    this.addArcadeScore(inZone ? 120 : 45, inZone ? 'EVEN BAKE!' : '');
+    this.spawnCallout(
+      inZone ? cfg.callouts[this.bakeRotations % cfg.callouts.length] : 'CHECK OVEN HEAT!',
+      this.workbenchCenter.x,
+      this.workbenchCenter.y - 78,
+      inZone ? '#175743' : '#B8522E'
+    );
+    this.syncStoveDomState();
+    if (this.phaseProgress >= 100) {
+      sfx.ovenDing();
+      this.contentsLayer.setVisible(true);
+      this.completeCurrentPhase();
+    }
+  }
+
+  // ── MECHANIC 5: HERBAL INFUSION STEEP & AROMA BUBBLE POP (Teh Bajakah, Jamu, Sarabba) ──
+  private initSteepPot(cfg: CookingPhaseDef): void {
+    this.mechanicLayer.removeAll(true);
+    this.steepBubbles = [];
+    this.steepSpawnTimer = 0;
+    this.steepPops = 0;
+    this.updateLiveLiquidColor(cfg);
+    this.pourCueTxt
+      .setPosition(this.workbenchCenter.x, this.workbenchCenter.y + 84)
+      .setText('Ignite gentle simmer & POP rising aroma bubbles to infuse!')
+      .setColor('#0F3D2E')
+      .setBackgroundColor('#E4F5EC')
+      .setVisible(true);
+  }
+
+  private spawnSteepBubble(cfg: CookingPhaseDef): void {
+    if (this.steepBubbles.length >= 4) return;
+    const bx = (Math.random() - 0.5) * 104;
+    const by = -18 + (Math.random() - 0.5) * 20;
+    const col = cfg.particleColors[this.steepPops % cfg.particleColors.length] || 0xf7c957;
+
+    const node = this.add.container(bx, by);
+    const outer = this.add.circle(0, 0, 16, col, 0.32).setStrokeStyle(2.5, 0xfffdf7, 0.92);
+    const core = this.add.circle(-4, -5, 4.5, 0xffffff, 0.72);
+    node.add([outer, core]);
+    node.setScale(0.2);
+    this.tweens.add({ targets: node, scale: 1, duration: 220, ease: 'Back.easeOut' });
+    this.mechanicLayer.add(node);
+    this.steepBubbles.push({ node, vx: (Math.random() - 0.5) * 14, vy: -14 - Math.random() * 10, life: 3600 });
+  }
+
+  private tryPopSteepBubbleAt(ptrX: number, ptrY: number): boolean {
+    const lx = ptrX - this.workbenchCenter.x;
+    const ly = ptrY - this.workbenchCenter.y;
+    for (let i = this.steepBubbles.length - 1; i >= 0; i--) {
+      const b = this.steepBubbles[i];
+      if (Math.hypot(lx - b.node.x, ly - b.node.y) <= 28) {
+        this.popSteepBubbleIndex(i);
+        return true;
+      }
+    }
+    return false;
+  }
+
+  private popNextSteepBubble(): void {
+    const cfg = this.getActivePhaseCfg();
+    if (!cfg || cfg.mode !== 'steep') return;
+    if (cfg.flames && !this.stoveOn) {
+      sfx.pickWrong();
+      this.setChefReaction('chef-oops', 'Burner is OFF! Click Turn ON to start steeping!');
+      this.spawnCallout('TURN ON BURNER FIRST!', this.workbenchCenter.x, this.workbenchCenter.y - 78, '#B8522E');
+      return;
+    }
+    if (this.steepBubbles.length > 0) {
+      this.popSteepBubbleIndex(0);
+    } else {
+      this.spawnSteepBubble(cfg);
+      if (this.steepBubbles.length > 0) this.popSteepBubbleIndex(0);
+    }
+  }
+
+  private popSteepBubbleIndex(index: number): void {
+    const cfg = this.getActivePhaseCfg();
+    const b = this.steepBubbles[index];
+    if (!cfg || !b || this.transitioning || this.dishFinished) return;
+
+    this.steepBubbles.splice(index, 1);
+    const bx = b.node.x;
+    const by = b.node.y;
+    b.node.destroy();
+
+    const activeHeat = this.getActiveHeatTarget(cfg);
+    const inZone = !cfg.flames || Math.abs(this.currentHeat - activeHeat.targetHeat) <= activeHeat.tol;
+    this.steepPops++;
+    sfx.bubblePop(this.steepPops);
+
+    this.tweens.killTweensOf(this.toolContainer);
+    this.tweens.add({ targets: this.toolContainer, x: bx * 0.5, y: -44, rotation: bx * 0.005, duration: 120, yoyo: true });
+
+    const ring = this.add.circle(this.workbenchCenter.x + bx, this.workbenchCenter.y + by, 14, 0xf7c957, 0).setStrokeStyle(2.5, 0xfffdf7, 0.95).setDepth(32);
+    this.tweens.add({ targets: ring, scale: 2.1, alpha: 0, duration: 280, onComplete: () => ring.destroy() });
+
+    this.spiceEmitter.setParticleTint(cfg.particleColors);
+    this.spiceEmitter.explode(inZone ? 10 : 5, this.workbenchCenter.x + bx, this.workbenchCenter.y + by);
+    this.addArcadeScore(inZone ? 115 : 50, inZone ? 'AROMA!' : '');
+
+    const inc = inZone ? 13 : 6;
+    this.phaseProgress = Math.min(100, this.phaseProgress + inc);
+    this.updateLiveLiquidColor(cfg);
+    this.updateProgressBar();
+
+    const word = inZone ? cfg.callouts[this.steepPops % cfg.callouts.length] : 'ADJUST SIMMER!';
+    this.spawnCallout(word, this.workbenchCenter.x + bx, this.workbenchCenter.y + by - 24, inZone ? '#175743' : '#B8522E');
+    this.pourCueTxt.setText(
+      this.phaseProgress < 100
+        ? `Infusing herbal essence... POP rising bubbles (${this.phaseProgress}%)`
+        : `Rich aromatic ${this.dish.name} infusion complete!`
+    );
+    this.syncStoveDomState();
+    if (this.phaseProgress >= 100) {
+      this.completeCurrentPhase();
+    }
+  }
+
   private updateProgressBar(): void {
     const maxW = (this.progressFillRect.getData('maxW') as number) || 300;
     this.progressFillRect.width = Math.max(4, (this.phaseProgress / 100) * maxW);
@@ -3264,6 +4137,10 @@ export class KitchenScene extends Phaser.Scene {
     this.liquidGfx.clear();
     this.swirlGfx.clear();
     this.pourStreamGfx.clear();
+    this.mechanicLayer.removeAll(true);
+    this.steepBubbles = [];
+    this.bakeCookies = [];
+    this.contentsLayer.setVisible(true);
     this.bubbleEmitter.stop();
 
     this.workbenchCenter.x = this.baseWorkbenchX;
@@ -3350,13 +4227,70 @@ export class KitchenScene extends Phaser.Scene {
     const cfg = this.getActivePhaseCfg();
     if (!cfg) return;
 
-    // Rhythm Ring Shrink Loop (Phase 2 pound)
+    // Rhythm Ring Shrink Loop (Phase 2/3 pound)
     if (cfg.mode === 'pound') {
       this.rhythmScale -= delta * 0.00105;
       if (this.rhythmScale < 0.45) this.rhythmScale = 1.8;
       this.rhythmRing.setScale(this.rhythmScale);
       const inGreen = Math.abs(this.rhythmScale - 1.0) <= 0.28;
       this.rhythmRing.setStrokeStyle(4, inGreen ? 0x2c9b76 : 0xf7c957, 1);
+    }
+
+    // Precision Slicing oscillating guide line (Keripik Pisang / Keladi)
+    if (cfg.mode === 'slice' && this.sliceGuideLine) {
+      const cutX = -82 + Math.max(14, Math.round(112 * (1 - this.sliceCount / 8)));
+      this.sliceGuideX += this.sliceGuideDir * delta * 0.035;
+      if (Math.abs(this.sliceGuideX - cutX) > 10) this.sliceGuideDir *= -1;
+      const gx = Phaser.Math.Clamp(cutX, -68, 30);
+      this.sliceGuideLine.clear();
+      this.sliceGuideLine.lineStyle(2.5, 0x2c9b76, 0.65 + Math.sin(time * 0.01) * 0.25);
+      for (let y = -28; y <= 30; y += 10) {
+        this.sliceGuideLine.lineBetween(gx, y, gx, y + 5);
+      }
+    }
+
+    // Artisan Oven Baking auto-rise & browning while heat stays in target zone
+    if (cfg.mode === 'bake' && cfg.flames && this.stoveOn) {
+      const activeHeat = this.getActiveHeatTarget(cfg);
+      const inZone = Math.abs(this.currentHeat - activeHeat.targetHeat) <= activeHeat.tol;
+      const rate = inZone ? 0.011 : 0.0025;
+      this.bakeProgressFloat = Math.min(100, this.bakeProgressFloat + delta * rate);
+      const rounded = Math.round(this.bakeProgressFloat);
+      if (rounded !== this.phaseProgress) {
+        this.phaseProgress = rounded;
+        this.updateBakeVisuals();
+        this.updateProgressBar();
+        this.pourCueTxt.setText(
+          inZone
+            ? `Baking golden & crisp (${this.phaseProgress}%) — tap tray to rotate!`
+            : `Adjust oven to ${activeHeat.targetLabel} (${this.phaseProgress}%)`
+        );
+        if (this.phaseProgress >= 100) {
+          sfx.ovenDing();
+          this.contentsLayer.setVisible(true);
+          this.completeCurrentPhase();
+          return;
+        }
+      }
+    }
+
+    // Herbal Infusion Steeping floating aroma bubbles
+    if (cfg.mode === 'steep' && (!cfg.flames || this.stoveOn)) {
+      this.steepSpawnTimer += delta;
+      if (this.steepSpawnTimer >= 920) {
+        this.steepSpawnTimer = 0;
+        this.spawnSteepBubble(cfg);
+      }
+      for (let i = this.steepBubbles.length - 1; i >= 0; i--) {
+        const b = this.steepBubbles[i];
+        b.life -= delta;
+        b.node.x += (b.vx * delta) / 1000;
+        b.node.y += (b.vy * delta) / 1000;
+        if (b.life <= 0 || b.node.y < -76) {
+          b.node.destroy();
+          this.steepBubbles.splice(i, 1);
+        }
+      }
     }
 
     // Live Stove Flame Animation, Thermal Glide & Gauge Update
@@ -3509,7 +4443,15 @@ export class KitchenScene extends Phaser.Scene {
     }
     if (step3) {
       step3.className = `stove-step-row ${this.phaseProgress >= 100 ? 'done' : inZone ? 'active' : ''}`;
-      step3.textContent = `3. Swirl in circles (${this.phaseProgress}%)`;
+      const step3Verb =
+        cfg.mode === 'drizzle'
+          ? 'Weave golden threads'
+          : cfg.mode === 'bake'
+          ? 'Bake & rotate tray'
+          : cfg.mode === 'steep'
+          ? 'Pop herbal bubbles'
+          : 'Swirl in circles';
+      step3.textContent = `3. ${step3Verb} (${this.phaseProgress}%)`;
     }
 
     // Highlight closest preset pill
@@ -3543,7 +4485,12 @@ export class KitchenScene extends Phaser.Scene {
     if (this.dishFinished) actionBtnText = `${uiIcon('sparkle', 14)} Ready to Taste ${this.dish.name} →`;
     else if (this.cookStep === 1) actionBtnText = `Picked ${this.pickedIds.size} / ${reqTotal}`;
     else if (cfg?.flames && !this.stoveOn) actionBtnText = `${uiIcon('power', 14)} Click Turn ON to Ignite`;
-    else if (cfg?.mode === 'pound') actionBtnText = `${uiIcon('touch', 14)} Pound Target on Green Ring! (Space)`;
+    else if (cfg?.mode === 'pound') actionBtnText = `${uiIcon('touch', 14)} ${cfg.vessel === 'stone' ? 'Flatten Corn on Green Ring!' : 'Pound Target on Green Ring!'} (Space)`;
+    else if (cfg?.mode === 'slice') actionBtnText = `${uiIcon('touch', 14)} Slice Thin Wafer (${this.sliceCount}/8) • Space`;
+    else if (cfg?.mode === 'knead') actionBtnText = `${uiIcon('touch', 14)} Knead & Shape Dough (${this.kneadStrokes}/10) • Space`;
+    else if (cfg?.mode === 'drizzle') actionBtnText = `${uiIcon('touch', 14)} Weave Golden Threads (${this.phaseProgress}%)`;
+    else if (cfg?.mode === 'bake') actionBtnText = `${uiIcon('touch', 14)} Rotate Baking Tray (${this.phaseProgress}%)`;
+    else if (cfg?.mode === 'steep') actionBtnText = `${uiIcon('touch', 14)} Pop Herbal Aroma Bubble (${this.phaseProgress}%)`;
     else if (cfg?.mode === 'stir') actionBtnText = `${uiIcon('refresh', 14)} Swirl Vessel in Circles (or Tap)`;
     else if (cfg?.vessel === 'plate' || cfg?.vessel === 'mug') {
       actionBtnText = !this.pourCompletedStage
