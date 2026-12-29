@@ -13,6 +13,14 @@ interface MascotProfile {
   fact: string;
 }
 
+interface FloraProfile {
+  name: string;
+  latin: string;
+  imgPath: string;
+  heightPx: number;
+  fact: string;
+}
+
 const MASCOT_BY_KEY: Record<'home' | IslandId, MascotProfile> = {
   home: {
     key: 'home',
@@ -21,8 +29,8 @@ const MASCOT_BY_KEY: Record<'home' | IslandId, MascotProfile> = {
     imgPath: 'assets/shared/mascots/garuda-flying.png',
     naturalFacing: 'left',
     gait: 'fly',
-    speedPx: 44,
-    heightPx: 30,
+    speedPx: 46,
+    heightPx: 42,
     fact: 'Indonesia’s national crest inspiration — soaring across the Nusantara archipelago!'
   },
   sumatra: {
@@ -33,7 +41,7 @@ const MASCOT_BY_KEY: Record<'home' | IslandId, MascotProfile> = {
     naturalFacing: 'left',
     gait: 'walk',
     speedPx: 36,
-    heightPx: 30,
+    heightPx: 40,
     fact: 'Sumatra’s proud highland forest guardian, roaming the same fertile slopes that grow Rendang spices.'
   },
   java: {
@@ -44,7 +52,7 @@ const MASCOT_BY_KEY: Record<'home' | IslandId, MascotProfile> = {
     naturalFacing: 'left',
     gait: 'walk',
     speedPx: 26,
-    heightPx: 28,
+    heightPx: 38,
     fact: 'Protected exclusively in Ujung Kulon, Banten — one of Earth’s rarest endemic wildlife treasures.'
   },
   kalimantan: {
@@ -55,7 +63,7 @@ const MASCOT_BY_KEY: Record<'home' | IslandId, MascotProfile> = {
     naturalFacing: 'right',
     gait: 'fly',
     speedPx: 48,
-    heightPx: 32,
+    heightPx: 44,
     fact: 'Sacred Dayak emblem of unity gliding above Borneo’s ancient rainforest canopy.'
   },
   sulawesi: {
@@ -66,7 +74,7 @@ const MASCOT_BY_KEY: Record<'home' | IslandId, MascotProfile> = {
     naturalFacing: 'left',
     gait: 'hop',
     speedPx: 34,
-    heightPx: 30,
+    heightPx: 40,
     fact: 'Sulawesi’s iconic Wallacea bird that incubates its eggs in warm volcanic sands!'
   },
   'east-indonesia': {
@@ -77,18 +85,115 @@ const MASCOT_BY_KEY: Record<'home' | IslandId, MascotProfile> = {
     naturalFacing: 'right',
     gait: 'walk',
     speedPx: 28,
-    heightPx: 26,
+    heightPx: 36,
     fact: 'The world’s largest living lizard — UNESCO World Heritage guardian of Flores & Komodo, NTT.'
   }
 };
 
+const FLORA_BY_KEY: Record<'home' | IslandId, FloraProfile[]> = {
+  home: [
+    {
+      name: 'Rafflesia arnoldii',
+      latin: 'Padma Raksasa',
+      imgPath: 'assets/sumatra/heritage/flora-rafflesia.png',
+      heightPx: 36,
+      fact: 'Earth’s largest single flower blooming in Sumatra’s rainforests — symbol of Indonesia’s botanical wonder.'
+    },
+    {
+      name: 'Edelweiss Jawa',
+      latin: 'Anaphalis javanica',
+      imgPath: 'assets/java/heritage/flora-edelweiss.png',
+      heightPx: 38,
+      fact: 'Java’s “Eternal Flower” thriving high on volcanic ridges above highland spice valleys.'
+    },
+    {
+      name: 'Anggrek Hitam',
+      latin: 'Coelogyne pandurata',
+      imgPath: 'assets/kalimantan/heritage/flora-anggrek-hitam.png',
+      heightPx: 38,
+      fact: 'Borneo’s rare emerald-and-obsidian orchid flourishing along Kalimantan’s forest rivers.'
+    }
+  ],
+  sumatra: [
+    {
+      name: 'Rafflesia arnoldii',
+      latin: 'Padma Raksasa • Sumatra',
+      imgPath: 'assets/sumatra/heritage/flora-rafflesia.png',
+      heightPx: 38,
+      fact: 'The world’s largest individual bloom, native to Bengkulu and Sumatra’s misty highland forests.'
+    }
+  ],
+  java: [
+    {
+      name: 'Edelweiss Jawa',
+      latin: 'Anaphalis javanica',
+      imgPath: 'assets/java/heritage/flora-edelweiss.png',
+      heightPx: 40,
+      fact: 'Known as Bunga Abadi, blooming atop Java’s volcanic peaks above Bandung and Central Java’s Jamu valleys.'
+    }
+  ],
+  kalimantan: [
+    {
+      name: 'Anggrek Hitam',
+      latin: 'Coelogyne pandurata',
+      imgPath: 'assets/kalimantan/heritage/flora-anggrek-hitam.png',
+      heightPx: 40,
+      fact: 'East Kalimantan’s provincial floral mascot — famed for its striking dark-marked lip and lush scent.'
+    }
+  ],
+  sulawesi: [
+    {
+      name: 'Pohon Lontar',
+      latin: 'Borassus flabellifer',
+      imgPath: 'assets/sulawesi/heritage/flora-lontar.png',
+      heightPx: 44,
+      fact: 'Sulawesi’s iconic multi-use palm yielding sweet sap, traditional manuscripts, and woven crafts.'
+    }
+  ],
+  'east-indonesia': [
+    {
+      name: 'Bunga Flamboyan',
+      latin: 'Delonix regia • NTT',
+      imgPath: 'assets/east-indonesia/heritage/flora-flamboyan.png',
+      heightPx: 40,
+      fact: 'Fiery crimson blossoms crowning Kupang and Flores streets across East Nusa Tenggara.'
+    },
+    {
+      name: 'Cengkeh & Pala',
+      latin: 'Maluku Spice Islands',
+      imgPath: 'assets/east-indonesia/heritage/flora-cengkeh-pala.png',
+      heightPx: 38,
+      fact: 'Endemic clove and nutmeg botanicals of Maluku that shaped centuries of maritime spice diplomacy.'
+    },
+    {
+      name: 'Anggrek Papua',
+      latin: 'Dendrobium lasianthera',
+      imgPath: 'assets/east-indonesia/heritage/flora-anggrek-papua.png',
+      heightPx: 40,
+      fact: 'Vibrant tropical orchid blooming across Papua’s emerald rainforest canopies.'
+    }
+  ]
+};
+
+interface ActiveFloraSlot {
+  slotIdx: number;
+  btn: HTMLButtonElement;
+  stem: HTMLSpanElement;
+  img: HTMLImageElement;
+  profile: FloraProfile;
+  xPct: number;
+  cycleTimer: number | null;
+  phase: 'sprout' | 'bloom' | 'recede';
+}
+
 /**
- * Google Colab-style playful roaming fauna mascot along the top header ledge.
- * Automatically transforms to match the active island (or soaring Garuda on Home)
- * without ever cluttering the culinary maps or blocking UI controls.
+ * Google Colab-style playful roaming fauna mascot + living sprouting/blooming flora garden
+ * along the top header ledge. Fauna walks/hops/flies while endemic island flora visibly
+ * sprouts from tiny shoots, grows tall, sways in full bloom, and regrows in new spots.
  */
 export class MascotWalker {
   private trackEl: HTMLElement | null;
+  private floraLayerEl: HTMLDivElement | null = null;
   private runnerEl: HTMLButtonElement | null = null;
   private flipEl: HTMLSpanElement | null = null;
   private imgEl: HTMLImageElement | null = null;
@@ -96,6 +201,9 @@ export class MascotWalker {
 
   private activeKey: 'home' | IslandId | null = null;
   private profile: MascotProfile = MASCOT_BY_KEY.home;
+  private floraSlots: ActiveFloraSlot[] = [];
+  private floraCursor = 0;
+
   private x = 180;
   private dir: 1 | -1 = 1;
   private pauseUntil = 0;
@@ -107,6 +215,9 @@ export class MascotWalker {
   constructor() {
     this.trackEl = document.getElementById('mascotTrack');
     if (!this.trackEl) return;
+
+    this.floraLayerEl = document.createElement('div');
+    this.floraLayerEl.className = 'flora-garden-layer';
 
     this.runnerEl = document.createElement('button');
     this.runnerEl.type = 'button';
@@ -126,6 +237,7 @@ export class MascotWalker {
     this.bubbleEl.className = 'mascot-bubble';
     this.bubbleEl.setAttribute('aria-live', 'polite');
 
+    this.trackEl.appendChild(this.floraLayerEl);
     this.trackEl.appendChild(this.runnerEl);
     this.trackEl.appendChild(this.bubbleEl);
 
@@ -153,7 +265,6 @@ export class MascotWalker {
     this.runnerEl.classList.remove('gait-walk', 'gait-fly', 'gait-hop');
     this.runnerEl.classList.add(`gait-${this.profile.gait}`);
 
-    // Hide any stale speech bubble from previous island
     this.hideBubble();
 
     // Gentle entrance pop when island mascot swaps
@@ -162,11 +273,147 @@ export class MascotWalker {
     this.runnerEl.classList.add('mascot-jump');
 
     this.applyFlip();
+    this.rebuildFloraGarden(nextKey);
+  }
+
+  private clearFloraGarden(): void {
+    this.floraSlots.forEach((slot) => {
+      if (slot.cycleTimer !== null) window.clearTimeout(slot.cycleTimer);
+      slot.btn.remove();
+    });
+    this.floraSlots = [];
+    if (this.floraLayerEl) this.floraLayerEl.innerHTML = '';
+  }
+
+  private rebuildFloraGarden(key: 'home' | IslandId): void {
+    this.clearFloraGarden();
+    if (!this.floraLayerEl) return;
+
+    const list = FLORA_BY_KEY[key] || FLORA_BY_KEY.home;
+    this.floraCursor = 0;
+
+    // 2 balanced living growth zones along the ledge (left-center & right-center)
+    const zones = [
+      { minPct: 18, maxPct: 36, initialDelayMs: 350 },
+      { minPct: 62, maxPct: 80, initialDelayMs: 2600 }
+    ];
+
+    zones.forEach((zone, slotIdx) => {
+      const floraProfile = list[this.floraCursor % list.length];
+      this.floraCursor++;
+
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'colab-flora phase-seed';
+      btn.setAttribute('data-sfx', 'custom');
+
+      const stem = document.createElement('span');
+      stem.className = 'colab-flora-sprout';
+
+      const img = document.createElement('img');
+      img.className = 'colab-flora-img';
+      img.draggable = false;
+
+      btn.appendChild(stem);
+      btn.appendChild(img);
+      this.floraLayerEl!.appendChild(btn);
+
+      const xPct = zone.minPct + Math.random() * (zone.maxPct - zone.minPct);
+      const slot: ActiveFloraSlot = {
+        slotIdx,
+        btn,
+        stem,
+        img,
+        profile: floraProfile,
+        xPct,
+        cycleTimer: null,
+        phase: 'sprout'
+      };
+
+      this.applyFloraProfile(slot, floraProfile, xPct);
+
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        this.onFloraTapped(slot);
+      });
+
+      this.floraSlots.push(slot);
+      slot.cycleTimer = window.setTimeout(() => {
+        this.runFloraLifecycle(slot, key, zone.minPct, zone.maxPct);
+      }, zone.initialDelayMs);
+    });
+  }
+
+  private applyFloraProfile(slot: ActiveFloraSlot, prof: FloraProfile, xPct: number): void {
+    slot.profile = prof;
+    slot.xPct = xPct;
+    slot.img.src = prof.imgPath;
+    slot.img.alt = prof.name;
+    slot.img.style.height = `${prof.heightPx}px`;
+    slot.btn.style.left = `${xPct.toFixed(1)}%`;
+    slot.btn.title = `${prof.name} (${prof.latin}) — Click to bloom!`;
+  }
+
+  private runFloraLifecycle(slot: ActiveFloraSlot, key: 'home' | IslandId, minPct: number, maxPct: number): void {
+    if (this.activeKey !== key) return;
+
+    // 1. Sprout from tiny shoot -> grow tall
+    slot.phase = 'sprout';
+    slot.btn.classList.remove('phase-seed', 'phase-bloom', 'phase-recede');
+    void slot.btn.offsetWidth;
+    slot.btn.classList.add('phase-sprout');
+
+    // 2. Full bloom & gentle breeze sway after 2.0s growth
+    slot.cycleTimer = window.setTimeout(() => {
+      if (this.activeKey !== key) return;
+      slot.phase = 'bloom';
+      slot.btn.classList.remove('phase-sprout');
+      slot.btn.classList.add('phase-bloom');
+
+      // 3. Stay in lush bloom for 11-14s, then gently tuck down & sprout anew in a fresh spot
+      const bloomHoldMs = 11000 + Math.round(Math.random() * 3500);
+      slot.cycleTimer = window.setTimeout(() => {
+        if (this.activeKey !== key) return;
+        slot.phase = 'recede';
+        slot.btn.classList.remove('phase-bloom');
+        slot.btn.classList.add('phase-recede');
+
+        slot.cycleTimer = window.setTimeout(() => {
+          if (this.activeKey !== key) return;
+          const list = FLORA_BY_KEY[key] || FLORA_BY_KEY.home;
+          const nextProf = list[this.floraCursor % list.length];
+          this.floraCursor++;
+          const nextPct = minPct + Math.random() * (maxPct - minPct);
+          this.applyFloraProfile(slot, nextProf, nextPct);
+          this.runFloraLifecycle(slot, key, minPct, maxPct);
+        }, 1200);
+      }, bloomHoldMs);
+    }, 2000);
+  }
+
+  private onFloraTapped(slot: ActiveFloraSlot): void {
+    if (!this.bubbleEl || !this.trackEl) return;
+    sfx.tabSwitch();
+
+    // Playful bloom burst + petal pop animation
+    slot.btn.classList.remove('flora-pop');
+    void slot.btn.offsetWidth;
+    slot.btn.classList.add('flora-pop');
+
+    const trackW = this.trackEl.clientWidth || 1000;
+    const floraPx = (slot.xPct / 100) * trackW;
+    const clampedLeft = Math.max(155, Math.min(trackW - 155, floraPx));
+
+    this.bubbleEl.innerHTML = `<strong>${slot.profile.name}</strong> <em>(${slot.profile.latin})</em> — ${slot.profile.fact}`;
+    this.bubbleEl.style.left = `${clampedLeft}px`;
+    this.bubbleEl.classList.add('show');
+
+    if (this.bubbleTimer !== null) window.clearTimeout(this.bubbleTimer);
+    this.bubbleTimer = window.setTimeout(() => this.hideBubble(), 4000);
   }
 
   private applyFlip(): void {
     if (!this.flipEl) return;
-    // Flip horizontally when moving opposite to the sprite's natural facing
     const needsFlip =
       (this.profile.naturalFacing === 'left' && this.dir === 1) ||
       (this.profile.naturalFacing === 'right' && this.dir === -1);
@@ -177,21 +424,19 @@ export class MascotWalker {
     if (!this.runnerEl || !this.bubbleEl || !this.trackEl) return;
     sfx.avatarCheer();
 
-    // Playful jump animation + brief happy pause
     this.runnerEl.classList.remove('mascot-jump');
     void this.runnerEl.offsetWidth;
     this.runnerEl.classList.add('mascot-jump');
     this.pauseUntil = performance.now() + 2600;
 
-    // Show crisp mini conservation tooltip right under the mascot
     this.bubbleEl.innerHTML = `<strong>${this.profile.name}</strong> <em>(${this.profile.latin})</em> — ${this.profile.fact}`;
     const trackW = this.trackEl.clientWidth || 1000;
-    const clampedLeft = Math.max(150, Math.min(trackW - 150, this.x + 22));
+    const clampedLeft = Math.max(155, Math.min(trackW - 155, this.x + 24));
     this.bubbleEl.style.left = `${clampedLeft}px`;
     this.bubbleEl.classList.add('show');
 
     if (this.bubbleTimer !== null) window.clearTimeout(this.bubbleTimer);
-    this.bubbleTimer = window.setTimeout(() => this.hideBubble(), 3800);
+    this.bubbleTimer = window.setTimeout(() => this.hideBubble(), 4000);
   }
 
   private hideBubble(): void {
@@ -210,7 +455,7 @@ export class MascotWalker {
 
       if (this.trackEl && this.runnerEl) {
         const trackW = this.trackEl.clientWidth;
-        const maxX = Math.max(60, trackW - 72);
+        const maxX = Math.max(60, trackW - 84);
 
         if (now < this.pauseUntil) {
           this.runnerEl.classList.add('is-paused');
@@ -241,6 +486,18 @@ export class MascotWalker {
           }
 
           this.runnerEl.style.transform = `translate3d(${this.x.toFixed(1)}px, 0, 0)`;
+
+          // Subtle playful rustle when roaming fauna walks right past a blooming flora!
+          if (trackW > 200) {
+            this.floraSlots.forEach((slot) => {
+              if (slot.phase !== 'bloom') return;
+              const floraX = (slot.xPct / 100) * trackW;
+              if (Math.abs(this.x + 22 - floraX) < 18 && !slot.btn.classList.contains('flora-rustle')) {
+                slot.btn.classList.add('flora-rustle');
+                window.setTimeout(() => slot.btn.classList.remove('flora-rustle'), 520);
+              }
+            });
+          }
         }
       }
 
@@ -250,6 +507,7 @@ export class MascotWalker {
   }
 
   public destroy(): void {
+    this.clearFloraGarden();
     if (this.rafId !== null) cancelAnimationFrame(this.rafId);
   }
 }
