@@ -506,6 +506,213 @@ body[data-stage="3"] .ambient-world.vibe-3 {
   0% { box-shadow: 0 0 0 0 rgba(247, 201, 87, 0.75); border-color: rgba(247, 201, 87, 0.9); }
   100% { box-shadow: 0 0 0 8px rgba(247, 201, 87, 0); border-color: rgba(255, 255, 255, 0.24); }
 }
+
+/* Clean Topbar Settings Button + Audio Popover */
+.settings-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+.util-settings-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.util-settings-btn.active {
+  background: rgba(247, 201, 87, 0.28);
+  border-color: rgba(247, 201, 87, 0.75);
+}
+.util-settings-btn.is-muted {
+  opacity: 0.72;
+}
+.settings-popover {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  width: 268px;
+  background: #FFFDF7;
+  color: var(--spice-brown);
+  border: 1.5px solid #D8C5A0;
+  border-radius: 16px;
+  padding: 13px 14px;
+  box-shadow: 0 18px 40px rgba(11, 39, 64, 0.28);
+  z-index: 80;
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+.settings-popover[hidden] {
+  display: none !important;
+}
+.settings-pop-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 8px;
+  border-bottom: 1px solid #EFE4CE;
+}
+.settings-pop-head strong {
+  font-family: var(--font-display);
+  font-size: 14px;
+  color: var(--navy);
+}
+.settings-auto-tag {
+  font-size: 9.5px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  background: #E4F5EC;
+  color: #0F3D2E;
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+.settings-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.settings-row-label {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--spice-brown);
+}
+.settings-toggle-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: #123B5D;
+  color: #FFFDF7;
+  border: none;
+  border-radius: 999px;
+  padding: 4px 11px;
+  font-family: var(--font-sans);
+  font-size: 10.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.settings-toggle-btn.is-muted {
+  background: #9B8D7E;
+}
+.settings-now-playing {
+  background: #F8F3E6;
+  border: 1px solid #E3D4B6;
+  border-radius: 12px;
+  padding: 9px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.settings-track-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+.settings-track-kicker {
+  font-size: 9px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: #8A5800;
+}
+.settings-track-meta strong {
+  font-size: 12.5px;
+  font-weight: 800;
+  color: var(--navy);
+}
+.settings-track-meta em {
+  font-style: normal;
+  font-size: 10.5px;
+  color: var(--muted);
+}
+.settings-track-actions {
+  display: flex;
+  gap: 6px;
+}
+.settings-ctl-btn {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 6px 10px;
+  border-radius: 9px;
+  border: 1px solid #D5C3A1;
+  background: #FFFFFF;
+  color: var(--navy);
+  font-family: var(--font-sans);
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+.settings-ctl-btn:hover { background: #F1E9D6; }
+.settings-ctl-btn.primary {
+  background: #123B5D;
+  color: #FFFDF7;
+  border-color: #123B5D;
+}
+.settings-ctl-btn.primary:hover { background: #194E7A; }
+.settings-vol-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.settings-vol-row label {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--spice-brown);
+  white-space: nowrap;
+}
+.settings-vol-row input[type="range"] {
+  flex: 1;
+  accent-color: #123B5D;
+  cursor: pointer;
+}
+.settings-playlist-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.settings-playlist-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-height: 132px;
+  overflow-y: auto;
+}
+.settings-track-item {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  width: 100%;
+  text-align: left;
+  padding: 5px 8px;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--spice-brown);
+  font-family: var(--font-sans);
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+.settings-track-item:hover { background: #F4EDE0; }
+.settings-track-item.active {
+  background: #E8F2FA;
+  border-color: #B4D0E8;
+  color: #123B5D;
+  font-weight: 800;
+}
+.st-dot {
+  width: 16px;
+  text-align: center;
+  font-size: 10px;
+  font-weight: 800;
+  color: #8A5800;
+}
 .bgm-pill.paused .bgm-play-btn {
   opacity: 0.68;
 }

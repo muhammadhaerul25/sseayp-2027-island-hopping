@@ -50,12 +50,48 @@
           <span class="timer-clock" id="timerDisplay">03:00</span>
           <span class="timer-seg-badge" id="timerSegBadge">Explore</span>
         </div>
-        <button type="button" class="util-btn" id="soundBtn" data-sfx="custom" title="Toggle all game sound & music">Sound</button>
-        <div class="bgm-pill" id="bgmPill" title="Traditional Instrumental Playlist (1 min / track rotation)">
-          <button type="button" class="bgm-play-btn" id="bgmPlayBtn" data-sfx="custom" title="Play / Pause traditional background music">Music</button>
-          <button type="button" class="bgm-next-btn" id="bgmNextBtn" data-sfx="custom" title="Next folk song" aria-label="Next track">
-            <svg class="ui-ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 4 15 12 5 20 5 4"/><line x1="19" y1="5" x2="19" y2="19"/></svg>
+        <div class="settings-wrap" id="settingsWrap">
+          <button type="button" class="util-btn util-settings-btn" id="settingsBtn" data-sfx="custom" title="Audio &amp; Music Settings" aria-label="Settings" aria-expanded="false">
+            <svg class="ui-ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+            Settings
           </button>
+
+          <div class="settings-popover" id="settingsPopover" role="dialog" aria-label="Audio &amp; Music Settings" hidden>
+            <div class="settings-pop-head">
+              <strong>Audio &amp; Music</strong>
+              <span class="settings-auto-tag">Auto-Play</span>
+            </div>
+
+            <div class="settings-row">
+              <span class="settings-row-label">Sound &amp; Effects</span>
+              <button type="button" class="settings-toggle-btn" id="soundBtn" data-sfx="custom">Sound ON</button>
+            </div>
+
+            <div class="settings-now-playing" id="bgmPill">
+              <div class="settings-track-meta">
+                <span class="settings-track-kicker">Now Playing (Auto-Rotates)</span>
+                <strong id="bgmTrackTitle">Gending Nyawiji</strong>
+                <em id="bgmTrackOrigin">Nusantara Archipelago</em>
+              </div>
+              <div class="settings-track-actions">
+                <button type="button" class="settings-ctl-btn" id="bgmPlayBtn" data-sfx="custom" title="Play / Pause Music">Pause</button>
+                <button type="button" class="settings-ctl-btn primary" id="bgmNextBtn" data-sfx="custom" title="Next Folk Song" aria-label="Next track">
+                  Next
+                  <svg class="ui-ico" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 4 15 12 5 20 5 4"/><line x1="19" y1="5" x2="19" y2="19"/></svg>
+                </button>
+              </div>
+            </div>
+
+            <div class="settings-vol-row">
+              <label for="bgmVolSlider">Music Volume</label>
+              <input type="range" id="bgmVolSlider" min="0" max="100" value="70" />
+            </div>
+
+            <div class="settings-playlist-wrap">
+              <span class="settings-track-kicker">Regional Playlist</span>
+              <div class="settings-playlist-list" id="bgmPlaylistList"></div>
+            </div>
+          </div>
         </div>
         <button class="util-btn util-home-btn" id="islandsBtn" title="Return to Indonesia 5-Island Home Map" style="display:none;">
           <svg class="ui-ico" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/></svg> All Islands

@@ -20,6 +20,7 @@ import { bgm } from './audio/RegionalMusic';
 sfx.attachGlobalUiInteractions(() => {
   bgm.unlockAndStart();
 });
+bgm.tryAutoplayOnBoot();
 
 const host = document.getElementById('phaserHost');
 const initW = host?.clientWidth || 1280;

@@ -38,21 +38,81 @@ export class HudController {
     const soundBtn = document.getElementById('soundBtn');
     const bgmPill = document.getElementById('bgmPill');
     const playBtn = document.getElementById('bgmPlayBtn');
+    const titleEl = document.getElementById('bgmTrackTitle');
+    const originEl = document.getElementById('bgmTrackOrigin');
+    const volEl = document.getElementById('bgmVolSlider') as HTMLInputElement | null;
+    const listEl = document.getElementById('bgmPlaylistList');
+    const settingsBtn = document.getElementById('settingsBtn');
     const track = bgm.getCurrentTrack();
 
     if (soundBtn) {
-      soundBtn.innerHTML = sfx.enabled ? `${uiIcon('soundOn', 13)} Sound` : `${uiIcon('soundOff', 13)} Muted`;
+      soundBtn.classList.toggle('is-muted', !sfx.enabled);
+      soundBtn.innerHTML = sfx.enabled ? `${uiIcon('soundOn', 13)} ON` : `${uiIcon('soundOff', 13)} Muted`;
+    }
+    if (settingsBtn) {
+      settingsBtn.classList.toggle('is-muted', !sfx.enabled);
+      settingsBtn.title = `Settings • ${track.title} (${bgm.isPlaying() ? 'Playing' : 'Paused'})`;
     }
     if (bgmPill) {
       bgmPill.classList.toggle('paused', !bgm.isPlaying());
-      bgmPill.title = `${track.title} (${track.origin}) — 1 min auto-rotation`;
     }
+    if (titleEl) titleEl.textContent = track.title;
+    if (originEl) originEl.textContent = track.origin;
     if (playBtn) {
-      playBtn.innerHTML = bgm.isPlaying() ? `${uiIcon('music', 13)} ${track.title}` : `${uiIcon('pause', 13)} ${track.title}`;
+      playBtn.innerHTML = bgm.isPlaying() ? `${uiIcon('pause', 12)} Pause` : `${uiIcon('music', 12)} Play`;
+    }
+    if (volEl && document.activeElement !== volEl) {
+      volEl.value = String(Math.round(bgm.getVolume() * 100));
+    }
+    if (listEl) {
+      const playlist = bgm.getPlaylist();
+      const activeIdx = bgm.getTrackIndex();
+      listEl.innerHTML = playlist
+        .map(
+          (t, i) => `
+          <button type="button" class="settings-track-item ${i === activeIdx ? 'active' : ''}" data-pick-track="${i}" data-sfx="custom">
+            <span class="st-dot">${i === activeIdx ? '♪' : String(i + 1)}</span>
+            <span class="st-name">${t.title}</span>
+          </button>`
+        )
+        .join('');
+      listEl.querySelectorAll<HTMLButtonElement>('[data-pick-track]').forEach((btn) => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const idx = Number(btn.dataset.pickTrack);
+          sfx.enabled = true;
+          bgm.selectTrack(idx);
+          sfx.tabSwitch();
+          this.syncMusicUI();
+        });
+      });
     }
   }
 
   private bindHeaderControls(): void {
+    const settingsBtn = document.getElementById('settingsBtn');
+    const settingsPopover = document.getElementById('settingsPopover');
+    const closeSettings = () => {
+      if (!settingsPopover || settingsPopover.hidden) return;
+      settingsPopover.hidden = true;
+      settingsBtn?.setAttribute('aria-expanded', 'false');
+      settingsBtn?.classList.remove('active');
+    };
+
+    settingsBtn?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (!settingsPopover) return;
+      const willOpen = settingsPopover.hidden;
+      settingsPopover.hidden = !willOpen;
+      settingsBtn.setAttribute('aria-expanded', String(willOpen));
+      settingsBtn.classList.toggle('active', willOpen);
+      if (willOpen) this.syncMusicUI();
+      sfx.uiTap();
+    });
+
+    settingsPopover?.addEventListener('click', (e) => e.stopPropagation());
+    document.addEventListener('click', () => closeSettings());
+
     document.getElementById('soundBtn')?.addEventListener('click', () => {
       sfx.enabled = !sfx.enabled;
       bgm.onGlobalSoundToggle(sfx.enabled);
@@ -79,6 +139,11 @@ export class HudController {
         void pill.offsetWidth;
         pill.classList.add('track-flash');
       }
+    });
+
+    const volSlider = document.getElementById('bgmVolSlider') as HTMLInputElement | null;
+    volSlider?.addEventListener('input', () => {
+      bgm.setVolume(Number(volSlider.value) / 100);
     });
 
     const goHomeToIslands = () => {
@@ -114,6 +179,13 @@ export class HudController {
           document.exitFullscreen?.().catch(() => {});
         }
       } else if (e.key === 'Escape' && !document.fullscreenElement) {
+        const pop = document.getElementById('settingsPopover');
+        if (pop && !pop.hidden) {
+          pop.hidden = true;
+          document.getElementById('settingsBtn')?.classList.remove('active');
+          document.getElementById('settingsBtn')?.setAttribute('aria-expanded', 'false');
+          return;
+        }
         if (store.state.currentStage === 2) this.navigateToStage(1);
         else if (store.state.currentStage === 1) this.navigateToStage(0);
       }

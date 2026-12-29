@@ -63,7 +63,47 @@ class RegionalMusicEngine {
   private audio: HTMLAudioElement | null = null;
   private loadedSrc = '';
   private playGeneration = 0;
+  private userVolume = 0.7; // 0..1 slider -> scales max 0.35 (0.7 => ~0.245)
   private switchingSegment = false;
+
+  private getTargetVolume(): number {
+    return Math.max(0, Math.min(0.42, this.userVolume * 0.35));
+  }
+
+  public getVolume(): number {
+    return this.userVolume;
+  }
+
+  public setVolume(v: number): void {
+    this.userVolume = Math.max(0, Math.min(1, v));
+    if (this.audio) {
+      this.audio.volume = this.getTargetVolume();
+    }
+    this.emit();
+  }
+
+  public getPlaylist(): RegionalTrack[] {
+    return this.playlist;
+  }
+
+  public getTrackIndex(): number {
+    return this.trackIndex;
+  }
+
+  public selectTrack(idx: number): void {
+    if (idx < 0 || idx >= this.playlist.length) return;
+    if (this.fadeTimer !== null) {
+      window.clearInterval(this.fadeTimer);
+      this.fadeTimer = null;
+    }
+    this.unlocked = true;
+    this.trackIndex = idx;
+    if (sfx.enabled) {
+      this.playing = true;
+      this.loadAndPlayCurrent(true);
+    }
+    this.emit();
+  }
   private synthTimer: number | null = null;
   private synthStep = 0;
   private synthStartedAt = 0;
@@ -124,7 +164,7 @@ class RegionalMusicEngine {
           }
           if (el) {
             el.pause();
-            el.volume = BASE_VOLUME;
+            el.volume = this.getTargetVolume();
           }
           this.loadedSrc = '';
           if (sfx.enabled && (this.playing || this.unlocked)) {
@@ -406,16 +446,17 @@ class RegionalMusicEngine {
       el.addEventListener('timeupdate', () => {
         if (!this.playing || !sfx.enabled || this.switchingSegment) return;
         const t = el.currentTime;
+        const targetVol = this.getTargetVolume();
         if (t >= SEGMENT_DURATION_SEC) {
           this.switchingSegment = true;
           this.nextTrack();
         } else if (t >= SEGMENT_DURATION_SEC - 1.5) {
-          const fadeOut = Math.max(0.05, ((SEGMENT_DURATION_SEC - t) / 1.5) * BASE_VOLUME);
+          const fadeOut = Math.max(0.02, ((SEGMENT_DURATION_SEC - t) / 1.5) * targetVol);
           el.volume = fadeOut;
         } else if (t < 1.0) {
-          el.volume = Math.min(BASE_VOLUME, 0.1 + t * (BASE_VOLUME - 0.1));
+          el.volume = Math.min(targetVol, Math.max(0.05, t * targetVol));
         } else {
-          el.volume = BASE_VOLUME;
+          el.volume = targetVol;
         }
       });
       this.audio = el;
@@ -447,7 +488,7 @@ class RegionalMusicEngine {
         el.currentTime = 0;
       } catch {}
     }
-    el.volume = BASE_VOLUME;
+    el.volume = this.getTargetVolume();
     el.play()
       .then(() => {
         if (gen === this.playGeneration) {
@@ -458,11 +499,24 @@ class RegionalMusicEngine {
         if (gen !== this.playGeneration) return;
         this.switchingSegment = false;
         const name = err && typeof err === 'object' && 'name' in err ? String((err as { name: string }).name) : '';
+        // If browser blocked pre-gesture autoplay, stay quietly armed until first click!
+        if (name === 'NotAllowedError') {
+          this.playing = false;
+          this.emit();
+          return;
+        }
         if (name === 'AbortError') return;
         if (this.playing && sfx.enabled) {
           this.startSynthArrangement();
         }
       });
+  }
+
+  public tryAutoplayOnBoot(): void {
+    if (!sfx.enabled || this.playing) return;
+    this.playing = true;
+    this.loadAndPlayCurrent(false);
+    this.emit();
   }
 
   public startIfAllowed(): void {
