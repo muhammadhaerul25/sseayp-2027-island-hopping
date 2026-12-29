@@ -104,6 +104,7 @@ export const KALIMANTAN_ISLAND: IslandConfig = {
       badgeClass: 'b-gold',
       iconKey: 'dish-amplang',
       iconPath: 'assets/kalimantan/amplang.png',
+      realPhotoPath: 'assets/kalimantan/real/amplang.jpg',
       wholeKernelFry: true,
       story:
         'East Kalimantan’s most iconic riverside & coastal cracker from Samarinda and Balikpapan: minced Spanish mackerel (tenggiri) and savory Kalimantan crab are kneaded with tapioca starch and garlic, then gently slow-puffed into airy golden nuggets.',
@@ -218,6 +219,7 @@ export const KALIMANTAN_ISLAND: IslandConfig = {
       badgeClass: 'b-terra',
       iconKey: 'dish-mantaukepiting',
       iconPath: 'assets/kalimantan/mantau-kepiting.png',
+      realPhotoPath: 'assets/kalimantan/real/mantaukepiting.jpg',
       story:
         'Balikpapan’s celebrated culinary fusion: golden pillowy-crisp Mantau bread (also crafted into crunchy oven-baked UMKM Mantau sticks) paired with sweet-and-sour East Kalimantan mangrove crab glazed in glossy chili-tomato asam manis sauce.',
       themeLink:
@@ -336,6 +338,7 @@ export const KALIMANTAN_ISLAND: IslandConfig = {
       badgeClass: 'b-green',
       iconKey: 'dish-tehbajakah',
       iconPath: 'assets/kalimantan/teh-bajakah.png',
+      realPhotoPath: 'assets/kalimantan/real/tehbajakah.jpg',
       story:
         'Passed down through generations of Dayak ethnobotanical wisdom in Borneo’s peatland rainforests, Teh Bajakah steeps dried strips of wild Akar Bajakah (Spatholobus littoralis) woody vine into a luminous ruby-amber antioxidant herbal infusion.',
       themeLink:

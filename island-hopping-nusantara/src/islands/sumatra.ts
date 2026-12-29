@@ -104,6 +104,7 @@ export const SUMATRA_ISLAND: IslandConfig = {
       badgeClass: 'b-terra',
       iconKey: 'dish-rendang',
       iconPath: 'assets/sumatra/rendang.png',
+      realPhotoPath: 'assets/sumatra/real/rendang.jpg',
       story:
         'Born in the Minangkabau highlands of West Sumatra, Rendang slow-cooks beef in thick coconut milk and ground spices until caramelized into aromatic dark dedak.',
       themeLink:
@@ -199,6 +200,7 @@ export const SUMATRA_ISLAND: IslandConfig = {
       badgeClass: 'b-green',
       iconKey: 'dish-kerupuk',
       iconPath: 'assets/sumatra/kerupuk-tenggiri.png',
+      realPhotoPath: 'assets/sumatra/real/kerupuk.jpg',
       wholeKernelFry: true,
       story:
         'Crafted across South Sumatra’s Musi River and Bangka coast, this crispy cracker upcycles pressure-softened Spanish mackerel (tenggiri) bones with tapioca starch and garlic.',

@@ -12,6 +12,7 @@ export class RewardScene extends Phaser.Scene {
   private resizeTimer?: number;
   private lastSize = { w: 0, h: 0 };
   private giftHostPose: 'host-gift' | 'host-gift-cheer' = 'host-gift';
+  private rewardViewMode: 'photo' | 'illustration' = 'photo';
 
   constructor() {
     super({ key: 'RewardScene' });
@@ -147,7 +148,16 @@ export class RewardScene extends Phaser.Scene {
               .map(
                 (item) => `
               <div class="gift-card-hero">
-                <img src="${item.iconPath}" alt="${item.name}" />
+                ${
+                  item.realPhotoPath
+                    ? `<div class="gift-card-media">
+                        <img src="${item.realPhotoPath}" alt="Authentic ${item.name}" class="gift-card-photo" />
+                        <div class="gift-card-mini-illus" title="Illustrated ${item.name}">
+                          <img src="${item.iconPath}" alt="${item.name} illustration" />
+                        </div>
+                      </div>`
+                    : `<img src="${item.iconPath}" alt="${item.name}" />`
+                }
                 <div style="font-family:var(--font-display); font-size:16px; font-weight:800; color:var(--spice-brown);">${item.name}</div>
                 <div style="font-size:10.8px; font-weight:700; color:var(--emerald);">Ready to Taste • ${item.rewardName}</div>
               </div>
@@ -219,9 +229,29 @@ export class RewardScene extends Phaser.Scene {
             <span class="score-chip">${uiIcon('flame', 12)} Heat Control: ${score.heatAccuracyPct}%</span>
           </div>
 
-          <div class="reward-icon-big">
-            <img src="${d.iconPath}" alt="${d.rewardName}"/>
-          </div>
+          ${
+            d.realPhotoPath
+              ? `<div class="dish-view-toggle reward-view-toggle" role="tablist" aria-label="Reward Dish Visual Mode">
+                  <button type="button" class="dish-view-btn ${this.rewardViewMode === 'photo' ? 'active' : ''}" data-reward-view="photo" data-sfx="custom" role="tab" aria-selected="${this.rewardViewMode === 'photo'}">
+                    ${uiIcon('camera', 12)} Real Dish
+                  </button>
+                  <button type="button" class="dish-view-btn ${this.rewardViewMode === 'illustration' ? 'active' : ''}" data-reward-view="illustration" data-sfx="custom" role="tab" aria-selected="${this.rewardViewMode === 'illustration'}">
+                    ${uiIcon('sparkle', 12)} Illustrated
+                  </button>
+                </div>`
+              : ''
+          }
+
+          ${
+            d.realPhotoPath && this.rewardViewMode === 'photo'
+              ? `<div class="reward-photo-frame">
+                  <img src="${d.realPhotoPath}" alt="Authentic ${d.rewardName}" class="reward-photo-img" />
+                  <span class="reward-photo-badge">${uiIcon('camera', 11)} Real Dish</span>
+                </div>`
+              : `<div class="reward-icon-big">
+                  <img src="${d.iconPath}" alt="${d.rewardName}"/>
+                </div>`
+          }
 
           <div class="reward-claim-box">
             <div style="font-size:10.5px; font-weight:800; text-transform:uppercase; letter-spacing:0.8px; color:var(--turmeric-light);">
@@ -290,6 +320,17 @@ export class RewardScene extends Phaser.Scene {
         </div>
       </div>
     `;
+
+    overlay.querySelectorAll<HTMLButtonElement>('[data-reward-view]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const mode = btn.dataset.rewardView as 'photo' | 'illustration';
+        if (mode && mode !== this.rewardViewMode) {
+          sfx.tabSwitch();
+          this.rewardViewMode = mode;
+          this.renderDom();
+        }
+      });
+    });
 
     document.getElementById('rewardHostBtn')?.addEventListener('click', () => {
       const btn = document.getElementById('rewardHostBtn');

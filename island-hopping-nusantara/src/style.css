@@ -1031,6 +1031,144 @@ body[data-stage="3"] .ambient-world.vibe-3 {
   color: var(--text-main);
   transition: all 0.2s ease;
 }
+.anatomy-detail-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.detail-switch-link {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border: 1px solid rgba(184, 82, 46, 0.32);
+  background: #FFFDF7;
+  color: var(--terracotta);
+  font-family: var(--font-sans);
+  font-size: 10.4px;
+  font-weight: 800;
+  padding: 4px 9px;
+  border-radius: 999px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.18s ease;
+}
+.detail-switch-link:hover {
+  background: var(--terracotta);
+  color: #FFFDF7;
+  border-color: var(--terracotta);
+}
+
+/* Dual-View Toggle (Animated Illustration ↔ Real Dish Photo) */
+.dish-view-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2.5px;
+  background: #EFE4CE;
+  border: 1.5px solid #D5B88E;
+  border-radius: 999px;
+  flex-shrink: 0;
+  box-shadow: inset 0 1px 2px rgba(42, 32, 24, 0.08);
+}
+.dish-view-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border: none;
+  background: transparent;
+  color: var(--spice-brown);
+  font-family: var(--font-sans);
+  font-size: 10.4px;
+  font-weight: 800;
+  padding: 4px 10px;
+  border-radius: 999px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.2s ease;
+}
+.dish-view-btn:hover:not(.active) {
+  background: rgba(255, 253, 247, 0.7);
+  color: var(--terracotta);
+}
+.dish-view-btn.active {
+  background: var(--terracotta);
+  color: #FFFDF7;
+  box-shadow: 0 2px 7px rgba(184, 82, 46, 0.32);
+}
+.dish-view-btn[data-dish-view="photo"].active,
+.dish-view-btn[data-reward-view="photo"].active {
+  background: var(--emerald);
+  box-shadow: 0 2px 7px rgba(23, 87, 67, 0.32);
+}
+
+.dish-anatomy-stage.mode-photo {
+  background: #1C1612;
+  border-color: #C7A370;
+  cursor: zoom-in;
+  padding: 0;
+}
+.dish-anatomy-stage.mode-photo.is-photo-zoomed {
+  cursor: zoom-out;
+  border-color: var(--emerald);
+}
+.dish-real-photo-wrap {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+.dish-real-photo-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  display: block;
+  transition: transform 0.52s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.dish-anatomy-stage.mode-photo:hover:not(.is-photo-zoomed) .dish-real-photo-img {
+  transform: scale(1.03);
+}
+.dish-anatomy-stage.mode-photo.is-photo-zoomed .dish-real-photo-img {
+  transform: scale(1.26);
+}
+.dish-real-photo-caption {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 20px 12px 9px 12px;
+  background: linear-gradient(180deg, rgba(18, 12, 8, 0) 0%, rgba(18, 12, 8, 0.72) 100%);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  pointer-events: none;
+  z-index: 4;
+}
+.dish-real-photo-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: rgba(255, 253, 247, 0.94);
+  color: var(--spice-brown);
+  font-size: 10.4px;
+  font-weight: 800;
+  padding: 3.5px 10px;
+  border-radius: 999px;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.28);
+}
+.dish-real-photo-zoom-hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: #FFFDF7;
+  font-size: 10.2px;
+  font-weight: 700;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.65);
+}
 
 .badge {
   display: inline-block;
@@ -1484,6 +1622,41 @@ body[data-stage="3"] .ambient-world.vibe-3 {
   object-fit: contain;
   filter: drop-shadow(0 8px 14px rgba(42, 24, 16, 0.16));
 }
+.reward-view-toggle {
+  margin-top: 2px;
+}
+.reward-photo-frame {
+  position: relative;
+  width: min(306px, 100%);
+  aspect-ratio: 16 / 10;
+  border-radius: 16px;
+  overflow: hidden;
+  border: 2.5px solid var(--turmeric-light);
+  background: #1C1612;
+  box-shadow: 0 12px 28px rgba(42, 24, 16, 0.18);
+  margin: 4px 0;
+}
+.reward-photo-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.reward-photo-badge {
+  position: absolute;
+  left: 9px;
+  bottom: 9px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: rgba(15, 61, 46, 0.9);
+  color: #FFFDF7;
+  font-size: 10px;
+  font-weight: 800;
+  padding: 3px 9px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 253, 247, 0.35);
+}
 .reward-claim-box {
   background: var(--emerald);
   color: #FFFDF7;
@@ -1631,6 +1804,44 @@ body[data-stage="3"] .ambient-world.vibe-3 {
   height: 128px;
   object-fit: contain;
   filter: drop-shadow(0 6px 12px rgba(42, 24, 16, 0.14));
+}
+.gift-card-media {
+  position: relative;
+  width: 196px;
+  height: 124px;
+  border-radius: 12px;
+  overflow: visible;
+  margin-bottom: 6px;
+}
+.gift-card-media .gift-card-photo {
+  width: 100%;
+  height: 100%;
+  border-radius: 12px;
+  object-fit: cover;
+  border: 1.5px solid #D9C4A0;
+  box-shadow: 0 6px 14px rgba(42, 24, 16, 0.16);
+  filter: none;
+}
+.gift-card-mini-illus {
+  position: absolute;
+  right: -8px;
+  bottom: -8px;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: #FFFDF7;
+  border: 2px solid var(--turmeric);
+  box-shadow: 0 4px 10px rgba(42, 24, 16, 0.22);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px;
+}
+.gift-card-mini-illus img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: none;
 }
 .grand-master-banner {
   background: linear-gradient(135deg, #175743 0%, #0D3628 100%);

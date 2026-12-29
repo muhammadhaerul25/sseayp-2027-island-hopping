@@ -104,6 +104,7 @@ export const SULAWESI_ISLAND: IslandConfig = {
       badgeClass: 'b-terra',
       iconKey: 'dish-coto',
       iconPath: 'assets/sulawesi/coto-makassar.png',
+      realPhotoPath: 'assets/sulawesi/real/coto.jpg',
       story:
         'Rich beef broth built on Indonesia’s White Spice Paste and thickened with roasted peanuts—crafted in small batches by Makassar makers.',
       themeLink:
@@ -199,6 +200,7 @@ export const SULAWESI_ISLAND: IslandConfig = {
       badgeClass: 'b-gold',
       iconKey: 'dish-sarabba',
       iconPath: 'assets/sulawesi/sarabba-instant.png',
+      realPhotoPath: 'assets/sulawesi/real/sarabba.jpg',
       story:
         'Originated in the 17th-century Gowa–Tallo Sultanate, Sarabba brews bruised fresh ginger, palm sugar, and coastal spices.',
       themeLink:
@@ -293,6 +295,7 @@ export const SULAWESI_ISLAND: IslandConfig = {
       badgeClass: 'b-green',
       iconKey: 'dish-kacang',
       iconPath: 'assets/sulawesi/kacang-disko.png',
+      realPhotoPath: 'assets/sulawesi/real/kacang.jpg',
       wholeKernelFry: true,
       story:
         'Born along Makassar’s Jalan Sulawesi since 1977, Kacang Disko coats whole peanuts in savory garlic-chili batter and fries them crisp.',
@@ -383,6 +386,7 @@ export const SULAWESI_ISLAND: IslandConfig = {
       badgeClass: 'b-green',
       iconKey: 'dish-macoa',
       iconPath: 'assets/sulawesi/coklat-macoa.png',
+      realPhotoPath: 'assets/sulawesi/real/macoa.jpg',
       bainMarieRim: true,
       story:
         'Crafted in Polewali Mandar, West Sulawesi—turning single-origin Mandar cacao (“Macoa”) by local farming families into silky chocolate.',
@@ -481,6 +485,7 @@ export const SULAWESI_ISLAND: IslandConfig = {
       badgeClass: 'b-gold',
       iconKey: 'dish-abonikan',
       iconPath: 'assets/sulawesi/abon-ikan.png',
+      realPhotoPath: 'assets/sulawesi/real/abonikan.jpg',
       wholeKernelFry: true,
       story:
         'Crafted by Mandar coastal fishing families in Mamuju and Majene, West Sulawesi—steaming and finely shredding Makassar Strait tuna/skipjack, then slow-toasting with lemongrass, galangal, shallots, and coconut milk into fluffy golden fish floss.',

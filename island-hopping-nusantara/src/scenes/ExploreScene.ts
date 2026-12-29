@@ -24,6 +24,8 @@ export class ExploreScene extends Phaser.Scene {
   private hostPose: 'welcome' | 'point' | 'thumbs' | 'wave' = 'welcome';
   private hostQuoteIdx = 0;
   private activeHeritageId: string | null = null;
+  private dishViewMode: 'illustration' | 'photo' = 'illustration';
+  private photoZoomed = false;
 
   constructor() {
     super({ key: 'ExploreScene' });
@@ -791,6 +793,7 @@ export class ExploreScene extends Phaser.Scene {
 
     if (this.lastRenderedDishId !== d.id) {
       this.zoomedCalloutId = null;
+      this.photoZoomed = false;
       this.activeCalloutId = d.callouts[0]?.id || null;
       this.lastRenderedDishId = d.id;
     } else if (!this.activeCalloutId || !d.callouts.some((c) => c.id === this.activeCalloutId)) {
@@ -798,6 +801,8 @@ export class ExploreScene extends Phaser.Scene {
       this.zoomedCalloutId = null;
     }
     const activeCallout = d.callouts.find((c) => c.id === this.activeCalloutId) || d.callouts[0];
+    const hasRealPhoto = Boolean(d.realPhotoPath);
+    const activeViewMode: 'illustration' | 'photo' = hasRealPhoto ? this.dishViewMode : 'illustration';
 
     const fxHtml =
       d.motionType === 'steam'
@@ -861,59 +866,100 @@ export class ExploreScene extends Phaser.Scene {
                 <span class="badge ${d.badgeClass}">${d.category}</span>
                 <span class="taste-tag">${d.taste}</span>
               </div>
-              <span id="anatomyHintLabel" style="font-size:10px; font-weight:700; color:var(--terracotta);">
-                ${this.zoomedCalloutId ? `${uiIcon('zoomOut', 12)} Tap again or background to zoom out` : `${uiIcon('touch', 12)} Tap labels or dots to zoom in`}
-              </span>
+              ${
+                hasRealPhoto
+                  ? `<div class="dish-view-toggle" role="tablist" aria-label="Dish Visual Mode">
+                      <button type="button" class="dish-view-btn ${activeViewMode === 'illustration' ? 'active' : ''}" data-dish-view="illustration" data-sfx="custom" role="tab" aria-selected="${activeViewMode === 'illustration'}">
+                        ${uiIcon('sparkle', 12)} Animated
+                      </button>
+                      <button type="button" class="dish-view-btn ${activeViewMode === 'photo' ? 'active' : ''}" data-dish-view="photo" data-sfx="custom" role="tab" aria-selected="${activeViewMode === 'photo'}">
+                        ${uiIcon('camera', 12)} Real Photo
+                      </button>
+                    </div>`
+                  : `<span id="anatomyHintLabel" style="font-size:10px; font-weight:700; color:var(--terracotta);">
+                      ${this.zoomedCalloutId ? `${uiIcon('zoomOut', 12)} Tap again or background to zoom out` : `${uiIcon('touch', 12)} Tap labels or dots to zoom in`}
+                    </span>`
+              }
             </div>
             <p style="font-size:11.6px; line-height:1.38; color:var(--text-main);">${d.story}</p>
           </div>
 
-          <div class="dish-anatomy-stage ${this.zoomedCalloutId ? 'is-zoomed' : ''}" id="dishAnatomyStage">
-            <svg class="anatomy-lines-svg" id="anatomyLinesSvg"></svg>
-            ${fxHtml}
-            <div class="dish-camera-rig" id="dishCameraRig">
-              <div class="dish-img-wrap motion-${d.motionType}" id="dishHeroImgWrap" title="Tap dish or part to zoom in">
-                <img src="${d.iconPath}" alt="${d.name}" id="dishHeroImg"/>
-                ${d.callouts
-                  .map(
-                    (c) => `
-                  <button
-                    class="anatomy-dot ${c.id === activeCallout?.id ? 'active' : ''}"
-                    data-callout-dot="${c.id}"
-                    data-sfx="custom"
-                    style="left:${c.dot.x}%; top:${c.dot.y}%;"
-                    aria-label="${c.label}"
-                  ></button>
-                `
-                  )
-                  .join('')}
-              </div>
-            </div>
+          ${
+            activeViewMode === 'photo' && d.realPhotoPath
+              ? `<div class="dish-anatomy-stage mode-photo ${this.photoZoomed ? 'is-photo-zoomed' : ''}" id="dishAnatomyStage" title="Tap photo to zoom in or out">
+                  <div class="dish-real-photo-wrap">
+                    <img src="${d.realPhotoPath}" alt="Authentic ${d.name}" class="dish-real-photo-img" id="dishRealPhotoImg" />
+                  </div>
+                  <div class="dish-real-photo-caption">
+                    <span class="dish-real-photo-pill">${uiIcon('camera', 11)} Real Dish • ${d.name}</span>
+                    <span class="dish-real-photo-zoom-hint">${
+                      this.photoZoomed
+                        ? `${uiIcon('zoomOut', 11)} Tap to reset`
+                        : `${uiIcon('zoomIn', 11)} Tap photo to zoom`
+                    }</span>
+                  </div>
+                </div>
 
-            ${d.callouts
-              .map(
-                (c) => `
-              <button
-                class="anatomy-pill ${c.id === activeCallout?.id ? 'active' : ''}"
-                data-callout-pill="${c.id}"
-                data-sfx="custom"
-                data-align="${c.pill.align}"
-                style="left:${c.pill.x}%; top:${c.pill.y}%; margin-left:${c.pill.align === 'right' ? '-1px' : '0'}; transform: translate(${c.pill.align === 'right' ? '-100%' : '0%'}, -50%);"
-              >
-                ${c.label}
-              </button>
-            `
-              )
-              .join('')}
+                <div class="anatomy-detail-box anatomy-detail-row" id="anatomyDetailBox">
+                  <span><strong>${uiIcon('camera', 12)} Authentic Real Dish:</strong> Served fresh as <em>${d.name}</em> (${d.origin}).</span>
+                  <button type="button" class="detail-switch-link" data-dish-view="illustration" data-sfx="custom">
+                    ${uiIcon('sparkle', 11)} Interactive Anatomy →
+                  </button>
+                </div>`
+              : `<div class="dish-anatomy-stage ${this.zoomedCalloutId ? 'is-zoomed' : ''}" id="dishAnatomyStage">
+                  <svg class="anatomy-lines-svg" id="anatomyLinesSvg"></svg>
+                  ${fxHtml}
+                  <div class="dish-camera-rig" id="dishCameraRig">
+                    <div class="dish-img-wrap motion-${d.motionType}" id="dishHeroImgWrap" title="Tap dish or part to zoom in">
+                      <img src="${d.iconPath}" alt="${d.name}" id="dishHeroImg"/>
+                      ${d.callouts
+                        .map(
+                          (c) => `
+                        <button
+                          class="anatomy-dot ${c.id === activeCallout?.id ? 'active' : ''}"
+                          data-callout-dot="${c.id}"
+                          data-sfx="custom"
+                          style="left:${c.dot.x}%; top:${c.dot.y}%;"
+                          aria-label="${c.label}"
+                        ></button>
+                      `
+                        )
+                        .join('')}
+                    </div>
+                  </div>
 
-            <button class="anatomy-zoom-reset ${this.zoomedCalloutId ? 'visible' : ''}" id="anatomyZoomResetBtn" data-sfx="custom" type="button">
-              ${uiIcon('zoomOut', 12)} Zoom Out (1x)
-            </button>
-          </div>
+                  ${d.callouts
+                    .map(
+                      (c) => `
+                    <button
+                      class="anatomy-pill ${c.id === activeCallout?.id ? 'active' : ''}"
+                      data-callout-pill="${c.id}"
+                      data-sfx="custom"
+                      data-align="${c.pill.align}"
+                      style="left:${c.pill.x}%; top:${c.pill.y}%; margin-left:${c.pill.align === 'right' ? '-1px' : '0'}; transform: translate(${c.pill.align === 'right' ? '-100%' : '0%'}, -50%);"
+                    >
+                      ${c.label}
+                    </button>
+                  `
+                    )
+                    .join('')}
 
-          <div class="anatomy-detail-box" id="anatomyDetailBox">
-            <strong>${uiIcon('zoomIn', 12)} ${activeCallout?.label}:</strong> ${activeCallout?.desc}
-          </div>
+                  <button class="anatomy-zoom-reset ${this.zoomedCalloutId ? 'visible' : ''}" id="anatomyZoomResetBtn" data-sfx="custom" type="button">
+                    ${uiIcon('zoomOut', 12)} Zoom Out (1x)
+                  </button>
+                </div>
+
+                <div class="anatomy-detail-box anatomy-detail-row" id="anatomyDetailBox">
+                  <span><strong>${uiIcon('zoomIn', 12)} ${activeCallout?.label}:</strong> ${activeCallout?.desc}</span>
+                  ${
+                    hasRealPhoto
+                      ? `<button type="button" class="detail-switch-link" data-dish-view="photo" data-sfx="custom">
+                          ${uiIcon('camera', 11)} See Real Dish →
+                        </button>`
+                      : ''
+                  }
+                </div>`
+          }
 
           <div style="display:flex; flex-direction:column; gap:5px; flex-shrink:0;">
             <div class="ing-chip-list">
@@ -1027,7 +1073,24 @@ export class ExploreScene extends Phaser.Scene {
       });
       const detail = document.getElementById('anatomyDetailBox');
       if (detail) {
-        detail.innerHTML = `<strong>${uiIcon('zoomIn', 12)} ${found.label}:</strong> ${found.desc}`;
+        detail.innerHTML = `<span><strong>${uiIcon('zoomIn', 12)} ${found.label}:</strong> ${found.desc}</span>${
+          hasRealPhoto
+            ? `<button type="button" class="detail-switch-link" data-dish-view="photo" data-sfx="custom">${uiIcon('camera', 11)} See Real Dish →</button>`
+            : ''
+        }`;
+        detail.querySelectorAll<HTMLButtonElement>('[data-dish-view]').forEach((btn) => {
+          btn.onclick = (ev) => {
+            ev.stopPropagation();
+            const mode = btn.dataset.dishView as 'illustration' | 'photo';
+            if (mode && mode !== this.dishViewMode) {
+              sfx.tabSwitch();
+              this.dishViewMode = mode;
+              this.zoomedCalloutId = null;
+              this.photoZoomed = false;
+              this.renderDomPanel();
+            }
+          };
+        });
       }
 
       if (toggleZoom) {
@@ -1069,13 +1132,42 @@ export class ExploreScene extends Phaser.Scene {
 
     const anatomyStageEl = document.getElementById('dishAnatomyStage');
     if (anatomyStageEl) {
-      anatomyStageEl.addEventListener('click', (e) => {
-        if (this.zoomedCalloutId && e.target === anatomyStageEl) {
-          sfx.zoomOut();
-          applyZoomState(null);
-        }
-      });
+      if (activeViewMode === 'photo') {
+        anatomyStageEl.addEventListener('click', () => {
+          this.photoZoomed = !this.photoZoomed;
+          if (this.photoZoomed) sfx.zoomIn();
+          else sfx.zoomOut();
+          anatomyStageEl.classList.toggle('is-photo-zoomed', this.photoZoomed);
+          const hint = anatomyStageEl.querySelector('.dish-real-photo-zoom-hint');
+          if (hint) {
+            hint.innerHTML = this.photoZoomed
+              ? `${uiIcon('zoomOut', 11)} Tap to reset`
+              : `${uiIcon('zoomIn', 11)} Tap photo to zoom`;
+          }
+        });
+      } else {
+        anatomyStageEl.addEventListener('click', (e) => {
+          if (this.zoomedCalloutId && e.target === anatomyStageEl) {
+            sfx.zoomOut();
+            applyZoomState(null);
+          }
+        });
+      }
     }
+
+    overlay.querySelectorAll<HTMLButtonElement>('[data-dish-view]').forEach((btn) => {
+      btn.onclick = (e) => {
+        e.stopPropagation();
+        const mode = btn.dataset.dishView as 'illustration' | 'photo';
+        if (mode && mode !== this.dishViewMode) {
+          sfx.tabSwitch();
+          this.dishViewMode = mode;
+          this.zoomedCalloutId = null;
+          this.photoZoomed = false;
+          this.renderDomPanel();
+        }
+      };
+    });
 
     const heroWrap = document.getElementById('dishHeroImgWrap');
     const heroImg = document.getElementById('dishHeroImg') as HTMLImageElement | null;
@@ -1096,7 +1188,7 @@ export class ExploreScene extends Phaser.Scene {
     }
 
     // Re-apply zoom transform if DOM re-rendered while zoomed (e.g. timer tick)
-    if (this.zoomedCalloutId) {
+    if (activeViewMode === 'illustration' && this.zoomedCalloutId) {
       const target = d.callouts.find((c) => c.id === this.zoomedCalloutId);
       const rig = document.getElementById('dishCameraRig');
       if (target && rig) {
@@ -1106,20 +1198,22 @@ export class ExploreScene extends Phaser.Scene {
       }
     }
 
-    const redrawNow = () => this.drawAnatomyLines(this.activeCalloutId);
-    if (heroImg && !heroImg.complete) {
-      heroImg.addEventListener('load', redrawNow, { once: true });
-    }
     if (this.anatomyObserver) this.anatomyObserver.disconnect();
-    const anatomyStage = document.getElementById('dishAnatomyStage');
-    if (anatomyStage && typeof ResizeObserver !== 'undefined') {
-      this.anatomyObserver = new ResizeObserver(() => redrawNow());
-      this.anatomyObserver.observe(anatomyStage);
-      if (heroWrap) this.anatomyObserver.observe(heroWrap);
+    if (activeViewMode === 'illustration') {
+      const redrawNow = () => this.drawAnatomyLines(this.activeCalloutId);
+      if (heroImg && !heroImg.complete) {
+        heroImg.addEventListener('load', redrawNow, { once: true });
+      }
+      const anatomyStage = document.getElementById('dishAnatomyStage');
+      if (anatomyStage && typeof ResizeObserver !== 'undefined') {
+        this.anatomyObserver = new ResizeObserver(() => redrawNow());
+        this.anatomyObserver.observe(anatomyStage);
+        if (heroWrap) this.anatomyObserver.observe(heroWrap);
+      }
+      requestAnimationFrame(redrawNow);
+      setTimeout(redrawNow, 120);
+      setTimeout(redrawNow, 380);
     }
-    requestAnimationFrame(redrawNow);
-    setTimeout(redrawNow, 120);
-    setTimeout(redrawNow, 380);
 
     overlay.querySelectorAll<HTMLButtonElement>('[data-select-dish]').forEach((btn) => {
       btn.onclick = () => {

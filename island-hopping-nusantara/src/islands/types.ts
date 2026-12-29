@@ -59,6 +59,7 @@ export interface DishConfig {
   badgeClass: 'b-terra' | 'b-gold' | 'b-green';
   iconKey: string;
   iconPath: string;
+  realPhotoPath?: string;
   story: string;
   themeLink: string;
   allergen: string;

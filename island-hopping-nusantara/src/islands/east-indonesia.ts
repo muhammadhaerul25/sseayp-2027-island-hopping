@@ -137,6 +137,7 @@ export const EAST_INDONESIA_ISLAND: IslandConfig = {
       badgeClass: 'b-gold',
       iconKey: 'dish-jagungtiti',
       iconPath: 'assets/east-indonesia/jagung-titi.png',
+      realPhotoPath: 'assets/east-indonesia/real/jagungtiti.jpg',
       wholeKernelFry: true,
       story:
         'A proud Lamaholot culinary heritage from East Flores: heirloom flint corn kernels are dry-roasted in a clay skillet until blistered, then pounded flat while piping hot on a flat volcanic stone (batu titi) into Indonesia’s original crunchy cornflakes.',
@@ -227,6 +228,7 @@ export const EAST_INDONESIA_ISLAND: IslandConfig = {
       badgeClass: 'b-terra',
       iconKey: 'dish-kuerambut',
       iconPath: 'assets/east-indonesia/kue-rambut.png',
+      realPhotoPath: 'assets/east-indonesia/real/kuerambut.jpg',
       story:
         'Known locally as Kue Jawada across Alor and Flores, this ceremonial golden-brown triangle pastry is spun from rice flour, palm sugar (gula lontar), and coconut milk drizzled through a perforated coconut shell into lacy crispy strands.',
       themeLink:
@@ -316,6 +318,7 @@ export const EAST_INDONESIA_ISLAND: IslandConfig = {
       badgeClass: 'b-terra',
       iconKey: 'dish-gulagulaasam',
       iconPath: 'assets/east-indonesia/gula-gula-asam.png',
+      realPhotoPath: 'assets/east-indonesia/real/gulagulaasam.jpg',
       story:
         'A nostalgic sweet-and-tangy confection from Timor and Eastern Indonesia: ripe seeded tamarind pulp is slow-cooked with palm sugar and cane sugar into glossy chewy gems rolled in sparkling sugar crystals.',
       themeLink:
@@ -407,6 +410,7 @@ export const EAST_INDONESIA_ISLAND: IslandConfig = {
       badgeClass: 'b-green',
       iconKey: 'dish-sagucookies',
       iconPath: 'assets/east-indonesia/sagu-cookies.png',
+      realPhotoPath: 'assets/east-indonesia/real/sagucookies.jpg',
       story:
         'Inspired by Maluku and Papua’s beloved Kue Bagea & Sagu Kenari: wild-harvested sago starch is blended with Spice Islands nutmeg, cinnamon, and crunchy roasted kenari nuts into crisp cookies that melt effortlessly on the tongue.',
       themeLink:
@@ -498,6 +502,7 @@ export const EAST_INDONESIA_ISLAND: IslandConfig = {
       badgeClass: 'b-green',
       iconKey: 'dish-keripikkeladi',
       iconPath: 'assets/east-indonesia/keripik-keladi.png',
+      realPhotoPath: 'assets/east-indonesia/real/keripikkeladi.jpg',
       wholeKernelFry: true,
       story:
         'Papua’s most beloved culinary souvenir from Sorong to Jayapura: fresh highland keladi (taro) tubers are shaved wafer-thin, washed in salted water to remove natural sap, and fried crisp with savory garlic-salt seasoning.',

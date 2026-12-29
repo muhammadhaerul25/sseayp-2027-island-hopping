@@ -104,6 +104,7 @@ export const JAVA_ISLAND: IslandConfig = {
       badgeClass: 'b-terra',
       iconKey: 'dish-cuanki',
       iconPath: 'assets/java/bakso-cuanki.png',
+      realPhotoPath: 'assets/java/real/cuanki.jpg',
       story:
         'Born on Bandung’s misty highland streets (“Cari Uang Jalan Kaki”), Bakso Cuanki pairs bouncy meatballs, crispy fried wontons, siomay, and tofu in fragrant clear garlic-celery broth.',
       themeLink:
@@ -199,6 +200,7 @@ export const JAVA_ISLAND: IslandConfig = {
       badgeClass: 'b-gold',
       iconKey: 'dish-jamu',
       iconPath: 'assets/java/jamu.png',
+      realPhotoPath: 'assets/java/real/jamu.jpg',
       story:
         'Recognized by UNESCO as Intangible Cultural Heritage, Javanese Jamu Kunyit Asam brews fresh turmeric, tangy tamarind, ginger, and palm sugar into a golden wellness tonic.',
       themeLink:
@@ -293,6 +295,7 @@ export const JAVA_ISLAND: IslandConfig = {
       badgeClass: 'b-green',
       iconKey: 'dish-keripikpisang',
       iconPath: 'assets/java/keripik-pisang.png',
+      realPhotoPath: 'assets/java/real/keripikpisang.jpg',
       wholeKernelFry: true,
       story:
         'Thinly shaved green-ripe Kepok bananas lightly kissed with Javanese sugar-salt glaze and fried golden crisp—a classic East Java artisan oleh-oleh snack.',
