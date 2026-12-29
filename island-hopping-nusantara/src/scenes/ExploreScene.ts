@@ -812,12 +812,8 @@ export class ExploreScene extends Phaser.Scene {
 
         <div class="story-panel">
           <div class="story-header-compact">
-            <div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center; justify-content:space-between;">
-              <div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center;">
-                <h2 style="font-family:var(--font-display); font-size:21px; color:var(--spice-brown); line-height:1.1;">${d.name}</h2>
-                <span class="badge ${d.badgeClass}">${d.category}</span>
-                <span class="taste-tag">${d.taste}</span>
-              </div>
+            <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center; justify-content:space-between;">
+              <h2 style="font-family:var(--font-display); font-size:21px; color:var(--spice-brown); line-height:1.1;">${d.name}</h2>
               ${
                 hasRealPhoto
                   ? `<div class="dish-view-toggle" role="tablist" aria-label="Dish Visual Mode">
