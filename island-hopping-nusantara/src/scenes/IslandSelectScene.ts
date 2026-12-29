@@ -6,6 +6,45 @@ import { sfx } from '../audio/SoundManager';
 import { bgm } from '../audio/RegionalMusic';
 import { uiIcon } from '../ui/icons';
 
+const OPENING_TEAM = [
+  {
+    id: 'elsy',
+    name: 'Elsy',
+    role: 'MC',
+    fullRole: 'Master of Ceremonies',
+    origin: 'East Nusa Tenggara',
+    avatar: 'assets/shared/team/elsy.png',
+    desc: 'Opens the seminar, welcomes ASEAN–Japan youth delegates, and bridges the keynote into Island Hopping Nusantara.'
+  },
+  {
+    id: 'fhiza',
+    name: 'Fhiza',
+    role: 'Speaker',
+    fullRole: 'Keynote Speaker',
+    origin: 'East Kalimantan',
+    avatar: 'assets/shared/team/fhiza.png',
+    desc: 'Presents Indonesia’s gastrodiplomacy, dietary diversity, and indigenous local food wisdom across the archipelago.'
+  },
+  {
+    id: 'fiki',
+    name: 'Fiki',
+    role: 'Usher & Doc',
+    fullRole: 'Usher & Documentation',
+    origin: 'East Java',
+    avatar: 'assets/shared/team/fiki.png',
+    desc: 'Guides delegates into the venue, manages guest flow between sessions, and captures key seminar moments.'
+  },
+  {
+    id: 'ainal',
+    name: 'Ainal',
+    role: 'Program & Ops',
+    fullRole: 'Program & Logistics Lead',
+    origin: 'North Sumatra',
+    avatar: 'assets/shared/team/ainal.png',
+    desc: 'Coordinates seminar operations, stage readiness, and logistics from opening keynote through the island booths.'
+  }
+] as const;
+
 export class IslandSelectScene extends Phaser.Scene {
   constructor() {
     super({ key: 'IslandSelectScene' });
@@ -117,6 +156,28 @@ export class IslandSelectScene extends Phaser.Scene {
               <h2 class="nusantara-title">Dis(h)cover Indonesia: Island Hopping Nusantara</h2>
             </div>
           </div>
+
+          <div class="opening-team-dock" aria-label="Opening & Seminar Session Team">
+            <div class="opening-team-label">
+              <span>PRE-SESSION</span>
+              <strong>Opening &amp; Seminar</strong>
+            </div>
+            <div class="opening-team-row">
+              ${OPENING_TEAM.map(
+                (m) => `
+                <button type="button" class="opening-member-chip" data-open-team="${m.id}" title="${m.name} — ${m.fullRole} (${m.origin})">
+                  <span class="opening-avatar-ring">
+                    <img src="${m.avatar}" alt="${m.name} — ${m.fullRole}" />
+                  </span>
+                  <span class="opening-member-meta">
+                    <strong>${m.name}</strong>
+                    <em>${m.role}</em>
+                  </span>
+                </button>
+              `
+              ).join('')}
+            </div>
+          </div>
         </div>
 
         <div class="archipelago-stage" id="archStage">
@@ -130,8 +191,67 @@ export class IslandSelectScene extends Phaser.Scene {
         <div class="island-cards-row">
           ${cardsHtml}
         </div>
+        <div class="passport-modal-backdrop" id="openingTeamModal" aria-hidden="true"></div>
       </div>
     `;
+
+    const openTeamModal = (highlightId?: string) => {
+      const modal = document.getElementById('openingTeamModal');
+      if (!modal) return;
+      modal.innerHTML = `
+        <div class="opening-modal-card" role="dialog" aria-label="Opening & Seminar Session">
+          <div class="opening-modal-head">
+            <div>
+              <div style="font-size:9.5px; font-weight:800; color:#F7C957; letter-spacing:0.9px; text-transform:uppercase;">
+                BEFORE ISLAND HOPPING • PEER LEARNING SEMINAR
+              </div>
+              <h3 style="font-family:var(--font-display); font-size:21px; color:#FFFFFF; line-height:1.15;">
+                Opening &amp; Main Seminar Session
+              </h3>
+            </div>
+            <button type="button" class="passport-close-btn" id="closeOpeningModalBtn" aria-label="Close">✕</button>
+          </div>
+          <div class="opening-modal-grid">
+            ${OPENING_TEAM.map(
+              (m) => `
+              <div class="opening-profile-card ${highlightId === m.id ? 'highlighted' : ''}">
+                <div class="opening-profile-img-wrap">
+                  <img src="${m.avatar}" alt="${m.name} — ${m.fullRole}" />
+                </div>
+                <span class="badge b-gold" style="font-size:9.5px;">${m.fullRole}</span>
+                <div class="opening-profile-name">${m.name}</div>
+                <div class="opening-profile-origin">${m.origin}</div>
+                <p class="opening-profile-desc">${m.desc}</p>
+              </div>
+            `
+            ).join('')}
+          </div>
+          <div class="opening-modal-foot">
+            <button type="button" class="primary-btn emerald" id="startHoppingFromModalBtn" style="padding:8px 20px; font-size:12.5px;">
+              Continue to Island Hopping Map →
+            </button>
+          </div>
+        </div>
+      `;
+      modal.classList.add('open');
+      modal.setAttribute('aria-hidden', 'false');
+      const close = () => {
+        modal.classList.remove('open');
+        modal.setAttribute('aria-hidden', 'true');
+      };
+      document.getElementById('closeOpeningModalBtn')?.addEventListener('click', close);
+      document.getElementById('startHoppingFromModalBtn')?.addEventListener('click', close);
+      modal.onclick = (e) => {
+        if (e.target === modal) close();
+      };
+    };
+
+    overlay.querySelectorAll<HTMLButtonElement>('[data-open-team]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        sfx.tabSwitch();
+        openTeamModal(btn.dataset.openTeam);
+      });
+    });
 
     const showToast = (msg: string) => {
       const el = document.getElementById('archToast');
