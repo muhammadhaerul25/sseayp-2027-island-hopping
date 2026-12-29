@@ -582,8 +582,7 @@ export class ExploreScene extends Phaser.Scene {
         </div>
 
         <div class="explore-drawer">
-          <div class="explore-welcome-card" ${island.heritage ? `style="background-image:linear-gradient(rgba(255,253,247,0.93), rgba(255,253,247,0.94)), url('${island.heritage.watermarkPath}'); background-size:cover; background-position:center;"` : ''}>
-            ${island.heritage ? `<img src="${island.heritage.ribbonPath}" alt="${island.heritage.wastraName}" class="welcome-wastra-ribbon" />` : ''}
+          <div class="explore-welcome-card" ${island.heritage ? `style="background-image:linear-gradient(rgba(255,253,247,0.95), rgba(255,253,247,0.96)), url('${island.heritage.watermarkPath}'); background-size:cover; background-position:center;"` : ''}>
             <img
               src="${island.avatarBasePath}/host-${this.hostPose}.png"
               alt="${island.hostName} — ${island.name} Culinary Host"
@@ -811,8 +810,7 @@ export class ExploreScene extends Phaser.Scene {
             .join('')}
         </div>
 
-        <div class="story-panel" ${island.heritage ? `style="background-image:linear-gradient(rgba(255,253,247,0.95), rgba(255,253,247,0.96)), url('${island.heritage.watermarkPath}'); background-size:cover; background-position:center;"` : ''}>
-          ${island.heritage ? `<img src="${island.heritage.ribbonPath}" alt="${island.heritage.wastraName}" class="story-wastra-ribbon" />` : ''}
+        <div class="story-panel">
           <div class="story-header-compact">
             <div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center; justify-content:space-between;">
               <div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center;">
