@@ -8,6 +8,24 @@ import { uiIcon } from '../ui/icons';
 
 const OPENING_TEAM = [
   {
+    id: 'ainal',
+    name: 'Ainal',
+    role: 'Program & Ops',
+    fullRole: 'Program & Logistics Lead',
+    origin: 'North Sumatra',
+    avatar: 'assets/shared/team/ainal.png',
+    desc: 'Coordinates seminar operations, stage readiness, and logistics from opening keynote through the island booths.'
+  },
+  {
+    id: 'fiki',
+    name: 'Fiki',
+    role: 'Usher & Doc',
+    fullRole: 'Usher & Documentation',
+    origin: 'East Java',
+    avatar: 'assets/shared/team/fiki.png',
+    desc: 'Guides delegates into the venue, manages guest flow between sessions, and captures key seminar moments.'
+  },
+  {
     id: 'elsy',
     name: 'Elsy',
     role: 'MC',
@@ -24,24 +42,6 @@ const OPENING_TEAM = [
     origin: 'East Kalimantan',
     avatar: 'assets/shared/team/fhiza.png',
     desc: 'Presents Indonesia’s gastrodiplomacy, dietary diversity, and indigenous local food wisdom across the archipelago.'
-  },
-  {
-    id: 'fiki',
-    name: 'Fiki',
-    role: 'Usher & Doc',
-    fullRole: 'Usher & Documentation',
-    origin: 'East Java',
-    avatar: 'assets/shared/team/fiki.png',
-    desc: 'Guides delegates into the venue, manages guest flow between sessions, and captures key seminar moments.'
-  },
-  {
-    id: 'ainal',
-    name: 'Ainal',
-    role: 'Program & Ops',
-    fullRole: 'Program & Logistics Lead',
-    origin: 'North Sumatra',
-    avatar: 'assets/shared/team/ainal.png',
-    desc: 'Coordinates seminar operations, stage readiness, and logistics from opening keynote through the island booths.'
   }
 ] as const;
 
